@@ -263,18 +263,18 @@ export const MarketplaceMonetizationPanel: React.FC<Props> = ({ currentUser, pro
               {plans.filter(p => p.is_active).map(plan => {
                 const visual = planVisuals[plan.code] || planVisuals.product_feature_24h;
                 return (
-                  <button key={plan.code} type="button" onClick={() => setPlanCode(plan.code)} aria-pressed={planCode === plan.code} className={`group overflow-hidden text-left rounded-2xl border bg-white transition duration-200 hover:-translate-y-0.5 hover:shadow-lg ${planCode === plan.code ? 'border-[#0866FF] ring-2 ring-blue-100 shadow-md' : 'border-slate-200 hover:border-blue-300'}`}>
+                  <button key={plan.code} type="button" onClick={() => setPlanCode(plan.code)} aria-pressed={planCode === plan.code} className={`cv-plan-card group overflow-hidden text-left rounded-2xl border bg-white transition duration-200 hover:-translate-y-0.5 hover:shadow-lg ${planCode === plan.code ? 'border-[#0866FF] ring-2 ring-blue-100 shadow-md' : 'border-slate-200 hover:border-blue-300'}`}>
                     <div className="relative h-36 overflow-hidden bg-blue-50">
                       <img src={visual.image} alt={plan.name} loading="lazy" className="h-full w-full object-cover transition duration-300 group-hover:scale-105" />
                       <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-black uppercase tracking-wide text-[#0866FF] shadow-sm">{visual.eyebrow}</span>
                     </div>
                     <div className="p-4">
                       <div className="flex items-start justify-between gap-2"><span className="font-extrabold leading-snug text-slate-900">{plan.name}</span>{plan.benefit_type === 'store_pro' ? <Building2 className="w-5 h-5 shrink-0 text-[#0866FF]"/> : plan.benefit_type === 'sponsored_campaign' ? <Megaphone className="w-5 h-5 shrink-0 text-[#0866FF]"/> : <Package className="w-5 h-5 shrink-0 text-[#0866FF]"/>}</div>
-                      <div className="mt-3 rounded-xl border border-blue-200 bg-blue-50 px-3 py-2.5">
+                      <div className="cv-plan-price mt-3 rounded-xl border border-blue-200 bg-blue-50 px-3 py-2.5">
                         <span className="block text-[10px] font-extrabold uppercase tracking-wider text-blue-700">Preço do plano</span>
-                        <p className="mt-0.5 text-3xl font-black leading-tight text-[#064FC4]">{money(plan.amount,plan.currency)}</p>
+                        <p className="cv-plan-amount mt-0.5 text-3xl font-black leading-tight text-[#064FC4]">{money(plan.amount,plan.currency)}</p>
                       </div>
-                      <p className="mt-2 min-h-10 text-xs leading-relaxed text-slate-500">{plan.description}</p>
+                      <p className="cv-plan-description mt-2 min-h-10 text-xs leading-relaxed text-slate-600">{plan.description}</p>
                       <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3"><span className="text-xs font-semibold text-slate-600">{plan.duration_days} dia(s)</span><span className="text-xs font-extrabold text-[#0866FF]">{planCode === plan.code ? 'Selecionado' : 'Ver plano'}</span></div>
                     </div>
                   </button>
