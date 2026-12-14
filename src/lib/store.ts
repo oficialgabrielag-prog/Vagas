@@ -2115,6 +2115,121 @@ export const StoreService = {
     return newJob;
   },
 
+  async createRecruitmentExam(
+    job: Job,
+    exam: Exam,
+    draftQuestions: Array<{ question_text: string; question_type: 'multiple_choice' | 'true_false' | 'short_answer'; options: string[]; correct_answer: string; points: number; explanation?: string }>
+  ): Promise<void> {
+    const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    if (!uuidPattern.test(job.id) || !uuidPattern.test(exam.id)) {
+      throw new Error('Não foi possível preparar o identificador do exame.');
+    }
+    const { data: companyByUser, error: companyError } = await supabase
+      .from('companies').select('id').eq('user_id', job.employer_id).maybeSingle();
+    if (companyError) throw companyError;
+    let companyId = companyByUser?.id;
+    if (!companyId) {
+      const { data: companyById, error } = await supabase
+        .from('companies').select('id').eq('id', job.employer_id).maybeSingle();
+      if (error) throw error;
+      companyId = companyById?.id;
+    }
+    if (!companyId) {
+      throw new Error('Complete primeiro o registo da empresa para associar exames às vagas.');
+    }
+
+    const questionRows = exam.questions.map((question, index) => {
+      const draft = draftQuestions[index];
+      if (!draft || draft.question_type === 'short_answer') {
+        throw new Error('Nesta versão, os exames automáticos aceitam perguntas de escolha múltipla ou verdadeiro/falso.');
+      }
+      const correctOption = draft.options.findIndex(option =>
+        option.trim().toLocaleLowerCase() === draft.correct_answer.trim().toLocaleLowerCase()
+      );
+      if (correctOption < 0) {
+        throw new Error(`Seleciona a resposta correta da pergunta ${index + 1}.`);
+      }
+      return {
+        question: {
+          id: question.id,
+          exam_id: exam.id,
+          question_text: draft.question_text.trim(),
+          question_type: draft.question_type,
+          options: draft.options,
+          points: Math.max(1, Number(draft.points) || 1),
+          position: index
+        },
+        answerKey: {
+          question_id: question.id,
+          correct_option: correctOption,
+          explanation: draft.explanation || null
+        }
+      };
+    });
+
+    const { error: examError } = await supabase.from('recruitment_exams').insert({
+      id: exam.id,
+      company_id: companyId,
+      job_id: job.id,
+      title: exam.title,
+      description: exam.description,
+      duration_minutes: exam.time_limit_minutes,
+      passing_score: exam.passing_score,
+      max_attempts: exam.max_attempts || 1,
+      status: 'published'
+    });
+    if (examError) throw examError;
+
+    try {
+      const { error: questionsError } = await supabase
+        .from('recruitment_exam_questions')
+        .insert(questionRows.map(row => row.question));
+      if (questionsError) throw questionsError;
+      const { error: keysError } = await supabase
+        .from('recruitment_exam_answer_keys')
+        .insert(questionRows.map(row => row.answerKey));
+      if (keysError) throw keysError;
+    } catch (error) {
+      await supabase.from('recruitment_exams').delete().eq('id', exam.id);
+      throw error;
+    }
+  },
+
+  async fetchRecruitmentExamAttempts(candidateId?: string, examId?: string): Promise<ExamAttempt[]> {
+    try {
+      let query = supabase.from('recruitment_exam_attempts').select('*').order('started_at', { ascending: false });
+      if (candidateId) query = query.eq('candidate_id', candidateId);
+      if (examId) query = query.eq('exam_id', examId);
+      const { data, error } = await query;
+      if (error) throw error;
+      const remote: ExamAttempt[] = (data || []).map((row: any) => ({
+        id: row.id,
+        exam_id: row.exam_id,
+        candidate_id: row.candidate_id,
+        job_id: row.job_id || '',
+        application_id: row.application_id || undefined,
+        score: Number(row.score || 0),
+        total_points: Number(row.max_score || 0),
+        percentage: Number(row.percentage || 0),
+        passed: Boolean(row.passed),
+        time_spent_seconds: Number(row.time_spent_seconds || 0),
+        status: row.status === 'completed' ? 'completed' : 'in_progress',
+        answers: row.answers || {},
+        is_simulated: false,
+        created_at: row.submitted_at || row.started_at
+      }));
+      const local = this.getExamAttempts();
+      const byId = new Map<string, ExamAttempt>();
+      [...remote, ...local].forEach(attempt => byId.set(attempt.id, attempt));
+      const merged = Array.from(byId.values()).sort((a,b) => new Date(b.created_at).getTime()-new Date(a.created_at).getTime());
+      safeSetItem(STORAGE_KEYS.ATTEMPTS, JSON.stringify(merged));
+      return merged.filter(attempt => (!candidateId || attempt.candidate_id === candidateId) && (!examId || attempt.exam_id === examId));
+    } catch (error) {
+      console.warn('Não foi possível sincronizar as tentativas dos exames:', error);
+      return this.getExamAttempts().filter(attempt => (!candidateId || attempt.candidate_id === candidateId) && (!examId || attempt.exam_id === examId));
+    }
+  },
+
   async updateJob(jobId: string, updates: Partial<Job>): Promise<Job | null> {
     const jobs = this.getJobs();
     let updatedJob: Job | null = null;
@@ -3301,6 +3416,55 @@ export const StoreService = {
   // Exams - PRODUCTION SECURE LOGIC
   async submitExamAttempt(attemptData: Omit<ExamAttempt, 'id' | 'created_at' | 'passed' | 'percentage' | 'score' | 'total_points'>, answers: Record<string, string>, job: Job): Promise<ExamAttempt> {
     if (!job.exam) throw new Error('Exame não encontrado para esta vaga.');
+
+    const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    const isSimulatedExam = !!(
+      attemptData.is_simulated || job.id === 'practice-general' ||
+      job.exam.is_simulated || job.exam.id.startsWith('free-') ||
+      attemptData.exam_id.startsWith('free-') || attemptData.job_id === 'practice-general'
+    );
+    if (!isSimulatedExam && uuidPattern.test(attemptData.exam_id)) {
+      const indexedAnswers: Record<string, number> = {};
+      job.exam.questions.forEach(question => {
+        const selected = answers[question.id];
+        const optionIndex = (question.options || []).findIndex(option => option === selected);
+        if (optionIndex >= 0) indexedAnswers[question.id] = optionIndex;
+      });
+      const { data, error } = await supabase.rpc('submit_recruitment_exam_attempt', {
+        p_exam_id: attemptData.exam_id,
+        p_answers: indexedAnswers,
+        p_time_spent_seconds: attemptData.time_spent_seconds || 0,
+        p_application_id: attemptData.application_id || null
+      });
+      if (error) throw error;
+      const result = typeof data === 'string' ? JSON.parse(data) : data;
+      const serverAttempt: ExamAttempt = {
+        ...attemptData,
+        id: result.id,
+        score: Number(result.score || 0),
+        total_points: Number(result.max_score || 0),
+        percentage: Number(result.percentage || 0),
+        passed: Boolean(result.passed),
+        candidate_name: this.getCurrentUser()?.full_name || 'Candidato',
+        job_title: job.title,
+        answers,
+        is_simulated: false,
+        created_at: result.submitted_at || new Date().toISOString(),
+        exam: { ...job.exam, questions: job.exam.questions.map(q => ({ ...q, correct_answer: '' })) }
+      };
+      const current = this.getExamAttempts().filter(item => item.id !== serverAttempt.id);
+      safeSetItem(STORAGE_KEYS.ATTEMPTS, JSON.stringify([serverAttempt, ...current]));
+      this.addNotification({
+        id: 'exam-result-' + serverAttempt.id,
+        user_id: attemptData.candidate_id,
+        title: serverAttempt.passed ? 'Exame aprovado' : 'Resultado do exame',
+        message: `Terminaste o exame de ${job.title} com ${serverAttempt.percentage}%.`,
+        read: false,
+        created_at: serverAttempt.created_at,
+        link: 'dashboard'
+      });
+      return serverAttempt;
+    }
 
     let score = 0;
     let totalPoints = 0;
