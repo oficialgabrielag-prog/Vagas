@@ -19,7 +19,7 @@ export const ExamReviewQueue: React.FC = () => {
   const load=async()=>{
     setLoading(true);setError('');
     try{
-      const {data,error:attemptError}=await supabase.from('recruitment_exam_attempts').select('*').eq('status','completed').eq('review_status','pending_manual_review').order('submitted_at',{ascending:true});
+      const {data,error:attemptError}=await supabase.from('recruitment_exam_attempts').select('*').eq('status','submitted').neq('review_status','released').order('submitted_at',{ascending:true});
       if(attemptError)throw attemptError;
       const rows=data||[];
       const ids=[...new Set(rows.map((r:any)=>r.exam_id))];
@@ -29,7 +29,13 @@ export const ExamReviewQueue: React.FC = () => {
     }catch(err:any){setError(err?.message||'Não foi possível carregar as avaliações pendentes.');}
     finally{setLoading(false);}
   };
-  useEffect(()=>{void load();},[]);
+  useEffect(()=>{
+    void load();
+    const channel = supabase.channel('exam-review-queue-realtime')
+      .on('postgres_changes',{event:'*',schema:'public',table:'recruitment_exam_attempts'},()=>{ void load(); })
+      .subscribe();
+    return ()=>{ void supabase.removeChannel(channel); };
+  },[]);
 
   const open=async(item:PendingAttempt)=>{
     setSelected(item);setScores({});setNote('');setFeedback('');setError('');
