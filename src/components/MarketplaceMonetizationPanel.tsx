@@ -3,7 +3,6 @@ import { BadgeCheck, Building2, CheckCircle2, Clock3, CreditCard, Megaphone, Pac
 import { MarketplaceProduct, UserProfile } from '../lib/types';
 import { StoreService } from '../lib/store';
 import { supabase } from '../lib/supabase';
-import { uploadToCloudinary } from '../lib/cloudinary';
 
 type Plan = {
   code: string; name: string; description: string; amount: number;
@@ -13,7 +12,7 @@ type RequestRow = {
   id: string; user_id: string; plan_code: string; plan_name: string; amount: number;
   currency: string; duration_days: number; target_product_id: string | null;
   payment_method: string; payer_name: string; transaction_reference: string;
-  proof_url: string | null; customer_note: string; status: string; submitted_at: string;
+  proof_path: string | null; customer_note: string; status: string; submitted_at: string;
   admin_note?: string | null; expires_at?: string | null;
 };
 
@@ -92,14 +91,17 @@ export const MarketplaceMonetizationPanel: React.FC<Props> = ({ currentUser, pro
     }
     setBusy(true); setMessage('');
     try {
-      const proofUrl = await uploadToCloudinary(proof);
+      const extension = (proof.name.split('.').pop() || 'jpg').toLowerCase();
+      const proofPath = currentUser.id + '/' + Date.now() + '-' + Math.random().toString(36).slice(2) + '.' + extension;
+      const { error: uploadError } = await supabase.storage.from('marketplace-payment-proofs').upload(proofPath, proof, { cacheControl: '3600', upsert: false, contentType: proof.type });
+      if (uploadError) throw uploadError;
       const { error } = await supabase.from('marketplace_plan_requests').insert({
         user_id: currentUser.id, plan_code: selectedPlan.code, plan_name: selectedPlan.name,
         amount: selectedPlan.amount, currency: selectedPlan.currency,
         duration_days: selectedPlan.duration_days,
         target_product_id: selectedPlan.benefit_type === 'store_pro' ? null : productId,
         payment_method: paymentMethod, payer_name: payerName.trim(),
-        transaction_reference: reference.trim(), proof_url: proofUrl,
+        transaction_reference: reference.trim(), proof_path: proofPath,
         customer_note: note.trim(), status: 'pending'
       });
       if (error) throw error;
@@ -138,6 +140,13 @@ export const MarketplaceMonetizationPanel: React.FC<Props> = ({ currentUser, pro
       await load();
     } catch (error: any) { setMessage(error?.message || 'Não foi possível actualizar o plano.'); }
     finally { setBusy(false); }
+  };
+
+  const openProof = async (request: RequestRow) => {
+    if (!isAdmin || !request.proof_path) return;
+    const { data, error } = await supabase.storage.from('marketplace-payment-proofs').createSignedUrl(request.proof_path, 90);
+    if (error) { setMessage(error.message); return; }
+    window.open(data.signedUrl, '_blank', 'noopener,noreferrer');
   };
 
   const review = async (request: RequestRow, approve: boolean) => {
@@ -245,7 +254,7 @@ export const MarketplaceMonetizationPanel: React.FC<Props> = ({ currentUser, pro
               <div className="flex items-center justify-between"><h3 className="font-bold text-slate-900">Pedidos de pagamento</h3><button onClick={load} className="text-sm font-bold text-[#0866FF] inline-flex items-center gap-1"><RefreshCw className="w-4 h-4"/>Actualizar</button></div>
               {requests.length === 0 ? <p className="text-sm text-slate-500 rounded-xl bg-slate-50 p-4">Ainda não existem pedidos.</p> : requests.map(r => <div key={r.id} className="rounded-2xl border border-slate-200 p-4 space-y-3">
                 <div className="flex flex-wrap justify-between gap-2"><div><p className="font-bold text-slate-900">{r.plan_name}</p><p className="text-xs text-slate-500">Utilizador: {r.user_id}</p><p className="text-xs text-slate-500">{r.payer_name} · {r.payment_method} · {r.transaction_reference}</p><p className="text-sm font-black text-[#0866FF] mt-1">{money(r.amount,r.currency)}</p></div><span className="text-xs font-bold text-amber-700">{r.status === 'pending' ? 'Pendente' : r.status}</span></div>
-                {r.proof_url && <a href={r.proof_url} target="_blank" rel="noreferrer" className="inline-flex text-sm font-bold text-[#0866FF] underline">Ver comprovativo</a>}
+                {r.proof_url && <a href={r.proof_path && <button type="button" onClick={() => openProof(r)} className="inline-flex text-sm font-bold text-[#0866FF] underline">Ver comprovativo privado</button>}
                 {r.status === 'pending' && <><textarea rows={2} value={adminNote[r.id] || ''} onChange={e => setAdminNote(v => ({...v,[r.id]:e.target.value}))} className="w-full rounded-xl border border-slate-200 p-3 text-sm" placeholder="Nota administrativa (opcional)"/><div className="flex flex-wrap gap-2"><button onClick={() => review(r,true)} disabled={busy} className="rounded-xl bg-[#0866FF] text-white px-4 py-2.5 text-sm font-bold inline-flex items-center gap-2"><CheckCircle2 className="w-4 h-4"/>Confirmar pagamento e activar</button><button onClick={() => review(r,false)} disabled={busy} className="rounded-xl bg-red-50 text-red-700 px-4 py-2.5 text-sm font-bold inline-flex items-center gap-2"><XCircle className="w-4 h-4"/>Rejeitar</button></div></>}
               </div>)}
             </div>
