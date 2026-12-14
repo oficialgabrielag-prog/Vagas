@@ -165,7 +165,7 @@ export const StoreService = {
     let company = current.company;
     if (targetRole === 'employer' && !company) {
       company = {
-        id: 'comp-' + userId,
+        id: userId,
         user_id: userId,
         name: current.company_name || 'Minha Empresa',
         logo_url: undefined,
@@ -529,8 +529,8 @@ export const StoreService = {
       services: companyObj?.services || cachedRich.services || [],
       cover_url: resolvedCoverUrl,
       marketplace_unlocked: companyObj?.marketplace_unlocked || cachedRich.marketplace_unlocked || (authUser.email === 'oficialgabrielag@gmail.com'),
-      is_email_verified: true,
-      email_confirmed_at: new Date().toISOString()
+      is_email_verified: !!authUser.email_confirmed_at,
+      email_confirmed_at: authUser.email_confirmed_at || null
     };
 
     this.setCurrentUser(mergedUser);
@@ -671,8 +671,8 @@ export const StoreService = {
       experiences: [],
       educations: [],
       created_at: new Date().toISOString(),
-      is_email_verified: true,
-      email_confirmed_at: new Date().toISOString()
+      is_email_verified: !!authUser?.email_confirmed_at,
+      email_confirmed_at: authUser?.email_confirmed_at || null
     };
 
     // Save strictly valid columns to profiles table in Supabase (id, full_name, role, municipio)
@@ -705,7 +705,7 @@ export const StoreService = {
       };
 
       await supabase.from('companies').upsert([{
-        id: 'comp-' + userId,
+        id: userId,
         user_id: userId,
         nif: '000000000',
         setor: 'Comércio e Serviços',
@@ -719,8 +719,8 @@ export const StoreService = {
       company: companyProfile,
       company_name: companyProfile?.name,
       industry: companyProfile?.industry,
-      is_email_verified: true,
-      email_confirmed_at: new Date().toISOString()
+      is_email_verified: !!authUser?.email_confirmed_at,
+      email_confirmed_at: authUser?.email_confirmed_at || null
     };
 
     this.setCurrentUser(newUser);
