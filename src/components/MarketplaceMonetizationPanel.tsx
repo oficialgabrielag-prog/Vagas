@@ -75,17 +75,20 @@ export const MarketplaceMonetizationPanel: React.FC<Props> = ({ currentUser, pro
     try {
       // O catálogo é independente das instruções de pagamento: uma falha nas
       // instruções nunca deve esconder os planos disponíveis.
-      const planResult = await retryTransient(
-        () => supabase.from('marketplace_plan_catalog').select('*').order('sort_order')
-      );
-      if (planResult.error) throw planResult.error;
+      const planResult = await retryTransient(async () => {
+        const result = await supabase.from('marketplace_plan_catalog').select('*').order('sort_order');
+        if (result.error) throw result.error;
+        return result;
+      });
       setPlans((planResult.data || []) as Plan[]);
 
       try {
-        const settingsResult = await retryTransient(
-          () => supabase.from('marketplace_payment_settings').select('id,payment_details,payment_instructions').eq('id', true).maybeSingle()
-        );
-        if (!settingsResult.error && settingsResult.data) {
+        const settingsResult = await retryTransient(async () => {
+          const result = await supabase.from('marketplace_payment_settings').select('id,payment_details,payment_instructions').eq('id', true).maybeSingle();
+          if (result.error) throw result.error;
+          return result;
+        });
+        if (settingsResult.data) {
           setSettings({
             payment_details: settingsResult.data.payment_details || '',
             payment_instructions: settingsResult.data.payment_instructions || ''
