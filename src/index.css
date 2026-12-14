@@ -871,3 +871,152 @@ footer p,footer li,footer span{text-shadow:none!important}
 .cv-candidate-marquee-track:hover{animation-play-state:paused!important}
 @keyframes cvCandidateMarquee{from{transform:translateX(100%)}to{transform:translateX(-100%)}}
 @media(prefers-reduced-motion:reduce){.cv-candidate-marquee-track{animation:none!important}}
+
+
+/* CUNENEVAGAS — AZUL EM DESTAQUE (identidade principal) */
+:root {
+  --cv-blue: #0866FF;
+  --cv-blue-hover: #0757D9;
+  --cv-blue-soft: #EAF2FF;
+  --cv-blue-deep: #0647B8;
+  --cv-line: #CFE0FF;
+  --gold: #0866FF;
+  --gold-light: #0866FF;
+  --gold-dark: #0757D9;
+  --cv-gold: #0866FF;
+  --cv-gold-light: #4C91FF;
+  --accent: #0866FF;
+}
+.cv-header {
+  background: linear-gradient(105deg,#0757D9 0%,#0866FF 58%,#2580FF 100%) !important;
+  border-bottom: 0 !important;
+  box-shadow: 0 5px 22px rgba(8,102,255,.22) !important;
+}
+.cv-header-inner { min-height: 76px; }
+.cv-brand, .cv-brand-name, .cv-brand-name span { color:#FFFFFF !important; }
+.cv-brand-icon {
+  color:#0866FF !important;
+  background:#FFFFFF !important;
+  border:2px solid rgba(255,255,255,.8) !important;
+  box-shadow:0 4px 14px rgba(0,35,110,.18);
+}
+.cv-icon-button {
+  color:#FFFFFF !important;
+  background:rgba(255,255,255,.14) !important;
+  border:1px solid rgba(255,255,255,.28) !important;
+}
+.cv-icon-button:hover { color:#0866FF !important; background:#FFFFFF !important; }
+.cv-login-button {
+  color:#FFFFFF !important;
+  background:rgba(255,255,255,.12) !important;
+  border:1px solid rgba(255,255,255,.55) !important;
+}
+.cv-login-button:hover { color:#0757D9 !important; background:#FFFFFF !important; }
+.cv-register-button {
+  color:#0757D9 !important;
+  background:#FFFFFF !important;
+  border:1px solid #FFFFFF !important;
+  box-shadow:0 5px 16px rgba(0,35,110,.16);
+}
+.cv-register-button:hover { color:#0647B8 !important; background:#EAF2FF !important; }
+.cv-avatar-button { border-color:#FFFFFF !important; }
+.cv-notification-count { color:#0866FF !important; background:#FFFFFF !important; }
+
+.topbar {
+  color:#FFFFFF !important;
+  background:linear-gradient(100deg,#0757D9,#0866FF) !important;
+  border-bottom:0 !important;
+}
+.topbar-user,.topbar-bell { color:#FFFFFF !important; }
+.search-box {
+  background:rgba(255,255,255,.14) !important;
+  border:1px solid rgba(255,255,255,.35) !important;
+}
+.search-box span { color:#FFFFFF !important; }
+.search-box input,.search-box input::placeholder { color:#FFFFFF !important; }
+
+.nav-item.active {
+  color:#FFFFFF !important;
+  background:linear-gradient(100deg,#0866FF,#2580FF) !important;
+  border-color:#0866FF !important;
+  box-shadow:0 5px 15px rgba(8,102,255,.22) !important;
+}
+.nav-item.active .nav-icon { color:#FFFFFF !important; }
+.nav-item:hover { color:#0866FF !important; background:#EAF2FF !important; border-color:#CFE0FF !important; }
+.nav-icon { color:#0866FF !important; }
+
+.hero-banner {
+  color:#FFFFFF !important;
+  background:linear-gradient(115deg,rgba(5,55,145,.98) 0%,rgba(8,102,255,.92) 58%,rgba(38,128,255,.76) 100%) !important;
+  border:0 !important;
+  box-shadow:0 12px 32px rgba(8,102,255,.18) !important;
+}
+.hero-banner::after { border-color:rgba(255,255,255,.35) !important; box-shadow:0 0 0 20px rgba(255,255,255,.08),0 0 0 42px rgba(255,255,255,.04) !important; }
+.hero-content h1,.hero-content h2,.hero-content h1 span,.hero-tags span,.hero-decoration { color:#FFFFFF !important; }
+.eyebrow,.hero-content .gold-text { color:#DCEAFF !important; }
+.gold-button,.btn-primary,.cv-register-button,.cv-fab {
+  background:#0866FF !important;
+  border-color:#0866FF !important;
+  color:#FFFFFF !important;
+  box-shadow:0 6px 18px rgba(8,102,255,.24) !important;
+}
+.gold-button:hover,.btn-primary:hover { background:#0757D9 !important; }
+
+.cv-light-page > div:first-child {
+  background:linear-gradient(110deg,#0757D9 0%,#0866FF 62%,#3A8CFF 100%) !important;
+  border:0 !important;
+  border-radius:0 0 22px 22px;
+  box-shadow:0 10px 28px rgba(8,102,255,.14);
+}
+.cv-light-page > div:first-child h1,
+.cv-light-page > div:first-child p,
+.cv-light-page > div:first-child span { color:#FFFFFF !important; }
+.cv-light-page > div:first-child span { opacity:.9; }
+
+.cv-light-page .cv-card-pressable {
+  border-color:#CFE0FF !important;
+  box-shadow:0 5px 16px rgba(8,102,255,.08) !important;
+}
+.cv-light-page .cv-card-pressable:hover {
+  background:#EAF2FF !important;
+  border-color:#0866FF !important;
+}
+.cv-light-page .cv-card-pressable > div:first-child {
+  color:#FFFFFF !important;
+  background:#0866FF !important;
+  border-color:#0866FF !important;
+}
+.cv-light-page .cv-card-pressable > div:first-child svg { color:#FFFFFF !important; }
+
+.cv-category-row button.selected,
+.cv-category-row button:hover,
+.cv-category-row [aria-pressed="true"] {
+  color:#FFFFFF !important;
+  background:#0866FF !important;
+  border-color:#0866FF !important;
+}
+.cv-post-actions button:hover,.cv-editorial-btn:hover { color:#0866FF !important; background:#EAF2FF !important; }
+.cv-product-price,.cv-cert-title,.cv-video-label { color:#0866FF !important; }
+
+.cv-post-card,.cv-job-card,.cv-company-card,.cv-candidate-card,.cv-product-card,.cv-exam-card,.content-card {
+  border-color:#D7E6FF !important;
+}
+.cv-post-card:hover,.cv-job-card:hover,.cv-company-card:hover,.cv-candidate-card:hover,.cv-product-card:hover,.cv-exam-card:hover,.content-card:hover {
+  border-color:#0866FF !important;
+  box-shadow:0 10px 26px rgba(8,102,255,.12) !important;
+}
+
+.cv-modal-close,.cv-notification-count { background:#0866FF !important; color:#FFFFFF !important; }
+.cv-header .cv-notification-count { background:#FFFFFF !important; color:#0866FF !important; }
+
+/* Navegação móvel com azul claramente visível sem perder contraste */
+nav.md\\:hidden.fixed.bottom-0 {
+  border-top:2px solid #0866FF !important;
+  box-shadow:0 -5px 20px rgba(8,102,255,.12) !important;
+}
+nav.md\\:hidden.fixed.bottom-0 button.text-\\[\\#1877F2\\] {
+  color:#0866FF !important;
+}
+nav.md\\:hidden.fixed.bottom-0 button.text-\\[\\#1877F2\\] svg {
+  filter:drop-shadow(0 2px 4px rgba(8,102,255,.18));
+}
