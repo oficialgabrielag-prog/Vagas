@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   BriefcaseBusiness,
   Search,
@@ -84,6 +84,8 @@ export function Navbar({
 }: NavbarProps) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [avatarError, setAvatarError] = useState(false);
+  const [plansDockVisible, setPlansDockVisible] = useState(false);
+  const touchStartY = useRef<number | null>(null);
 
   const resolvedUser = user ?? currentUser ?? null;
   const resolvedProfile = profile ?? resolvedUser;
@@ -108,6 +110,31 @@ export function Navbar({
   useEffect(() => {
     setAvatarError(false);
   }, [avatarUrl, resolvedMode]);
+  useEffect(() => {
+    const onTouchStart = (event: TouchEvent) => {
+      touchStartY.current = event.touches[0]?.clientY ?? null;
+    };
+    const onTouchEnd = (event: TouchEvent) => {
+      if (touchStartY.current === null) return;
+      const delta = (event.changedTouches[0]?.clientY ?? touchStartY.current) - touchStartY.current;
+      if (delta > 28) setPlansDockVisible(true);
+      else if (delta < -28) setPlansDockVisible(false);
+      touchStartY.current = null;
+    };
+    const onWheel = (event: WheelEvent) => {
+      if (event.deltaY < -8) setPlansDockVisible(true);
+      else if (event.deltaY > 8) setPlansDockVisible(false);
+    };
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchend", onTouchEnd, { passive: true });
+    window.addEventListener("wheel", onWheel, { passive: true });
+    return () => {
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchend", onTouchEnd);
+      window.removeEventListener("wheel", onWheel);
+    };
+  }, []);
+
 
   const handleBrandClick = () => {
     if (setCurrentTab) {
@@ -294,49 +321,6 @@ export function Navbar({
           </div>
         </div>
 
-        {/* Faixa de planos: base branca, destaque azul e acesso directo ao Marketplace */}
-        <div className="px-3 sm:px-5 pb-3">
-          <div className="mx-auto max-w-7xl overflow-hidden rounded-2xl bg-gradient-to-r from-[#0866FF] via-[#1877F2] to-[#0B57D0] text-white shadow-md shadow-blue-900/10">
-            <div className="flex flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-              <div className="flex min-w-0 items-center gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/20">
-                  <Sparkles className="h-5 w-5" />
-                </span>
-                <div className="min-w-0">
-                  <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-blue-100">CuneneVagas · Planos</p>
-                  <p className="text-sm font-extrabold leading-tight sm:text-base">Dá mais visibilidade ao teu negócio</p>
-                  <p className="mt-0.5 text-[11px] text-blue-100">Escolhe um plano e solicita a activação manual.</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
-                {[
-                  { name: "Destaque 24h", price: "500 Kz" },
-                  { name: "Destaque 7 dias", price: "2.000 Kz" },
-                  { name: "Loja Pro 30 dias", price: "5.000 Kz" },
-                  { name: "Campanha 7 dias", price: "10.000 Kz" },
-                ].map((plan) => (
-                  <button
-                    key={plan.name}
-                    type="button"
-                    onClick={() => navigateTo("marketplace")}
-                    className="shrink-0 rounded-xl border border-white/25 bg-white/10 px-3 py-2 text-left transition hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-white"
-                    aria-label={`Ver plano ${plan.name}, ${plan.price}`}
-                  >
-                    <span className="block text-[10px] font-semibold text-blue-100">{plan.name}</span>
-                    <span className="block text-xs font-black text-white">{plan.price}</span>
-                  </button>
-                ))}
-                <button
-                  type="button"
-                  onClick={() => navigateTo("marketplace")}
-                  className="ml-1 shrink-0 rounded-xl bg-white px-3.5 py-2.5 text-xs font-extrabold text-[#0866FF] shadow-sm transition hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-white"
-                >
-                  Ver planos
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
         <div className="mx-auto flex max-w-7xl items-center gap-2 overflow-x-auto px-3 pb-2 sm:px-5">
           <button type="button" onClick={() => navigateTo("featured")} className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-blue-50 px-3.5 py-2 text-xs font-extrabold text-[#0866FF] hover:bg-blue-100">
             <Sparkles size={14} /> Destaques
@@ -346,6 +330,34 @@ export function Navbar({
           </button>
         </div>
       </header>
+
+      <div
+        aria-hidden={!plansDockVisible}
+        className={`fixed inset-x-0 bottom-0 z-[900] px-2 pb-[max(10px,env(safe-area-inset-bottom))] transition-all duration-300 ease-out ${plansDockVisible ? "translate-y-0 opacity-100" : "translate-y-[115%] opacity-0 pointer-events-none"}`}
+      >
+        <div className="mx-auto max-w-5xl overflow-hidden rounded-2xl border border-blue-100 bg-white/95 shadow-[0_12px_40px_rgba(15,23,42,.18)] backdrop-blur-xl">
+          <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-3 py-2">
+            <div className="min-w-0">
+              <p className="text-[10px] font-black uppercase tracking-[.14em] text-[#0866FF]">Planos CuneneVagas</p>
+              <p className="truncate text-xs font-bold text-slate-800">Mais visibilidade para o teu negócio</p>
+            </div>
+            <button type="button" onClick={() => setPlansDockVisible(false)} className="shrink-0 rounded-lg px-2.5 py-1.5 text-[11px] font-bold text-slate-500 hover:bg-slate-100" aria-label="Ocultar planos">Ocultar</button>
+          </div>
+          <div className="flex gap-2 overflow-x-auto p-2.5">
+            {[
+              { name: "Destaque 24h", price: "500 Kz", image: "https://images.pexels.com/photos/36551042/pexels-photo-36551042.jpeg?cs=srgb&dl=pexels-ramyphotographer-36551042.jpg&fm=jpg" },
+              { name: "Destaque 7 dias", price: "2.000 Kz", image: "https://images.pexels.com/photos/6132652/pexels-photo-6132652.jpeg?cs=srgb&dl=pexels-aderawilson-6132652.jpg&fm=jpg" },
+              { name: "Loja Pro 30 dias", price: "5.000 Kz", image: "https://images.pexels.com/photos/20209020/pexels-photo-20209020.jpeg?cs=srgb&dl=pexels-kangangaphoto243-20209020.jpg&fm=jpg" },
+              { name: "Campanha 7 dias", price: "10.000 Kz", image: "https://images.pexels.com/photos/7793635/pexels-photo-7793635.jpeg?cs=srgb&dl=pexels-yankrukov-7793635.jpg&fm=jpg" },
+            ].map((plan) => (
+              <button key={plan.name} type="button" onClick={() => { navigateTo("marketplace"); setPlansDockVisible(false); }} className="flex min-w-[190px] flex-1 items-center gap-2.5 rounded-xl border border-slate-200 bg-white p-2 text-left transition hover:border-[#0866FF] hover:bg-blue-50/50 focus:outline-none focus:ring-2 focus:ring-blue-200">
+                <img src={plan.image} alt="" loading="lazy" className="h-12 w-12 shrink-0 rounded-lg object-cover" />
+                <span className="min-w-0"><span className="block truncate text-[11px] font-extrabold text-slate-800">{plan.name}</span><span className="mt-0.5 block text-xs font-black text-[#0866FF]">{plan.price}</span><span className="mt-0.5 block text-[9px] font-semibold text-slate-400">Ver detalhes</span></span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
 
       {/* Menu Secundário Elegante (Black & Gold Drawer) */}
       {drawerOpen && authenticated && (
