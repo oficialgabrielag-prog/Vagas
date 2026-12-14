@@ -123,6 +123,27 @@ export const ExamModal: React.FC<ExamModalProps> = ({
       if (!targetJob && (!exam.job_id || exam.job_id === 'platform')) {
         targetJob = { id: '', title: exam.title, exam, employer_id: '', company_name: 'CuneneVagas' } as Job;
       }
+      if (!targetJob && (!exam.job_id || exam.job_id === 'pending')) {
+        targetJob = {
+          id: 'platform-exam',
+          title: exam.title,
+          exam,
+          employer_id: '',
+          company_name: 'CuneneVagas',
+          municipality: '',
+          category: 'Avaliação',
+          contract_type: 'Avaliação',
+          experience_level: 'Todos',
+          salary_currency: 'AOA',
+          description: exam.description || '',
+          requirements: [],
+          benefits: [],
+          vacancies_count: 0,
+          status: 'active',
+          has_exam: true,
+          created_at: exam.created_at
+        } as Job;
+      }
       if (!targetJob) throw new Error('A vaga associada a este exame já não está disponível.');
 
       const effectiveJobId = targetJob.id;
