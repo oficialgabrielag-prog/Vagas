@@ -2658,6 +2658,13 @@ export const StoreService = {
     } catch {}
   },
 
+  rollbackCachedPost(postId: string): void {
+    postsFetchEpoch++;
+    recentlyCreatedPosts.delete(postId);
+    this.commitPostsCache(this.getPosts().filter(post => post.id !== postId));
+    try { window.dispatchEvent(new CustomEvent('cunene_post_deleted', { detail: { postId } })); } catch {}
+  },
+
   // Community Posts (Fonte de Verdade: SUPABASE 'community_posts' + suplemento 'feed_publico' + Cache em Memória/Local)
   async fetchPosts(): Promise<CommunityPost[]> {
     if (inFlightPostsFetch) {
