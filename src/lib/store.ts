@@ -1946,16 +1946,16 @@ export const StoreService = {
           exam_id: exam.id,
           question_text: draft.question_text.trim(),
           question_type: draft.question_type,
-          options: isWritten ? [] : draft.options,
+          options: isWritten ? ['Resposta escrita', 'Não aplicável'] : draft.options,
           points: Math.max(1, Number(draft.points) || 1),
           position: index
         },
         answerKey: {
           question_id: question.id,
           correct_option: correctOption,
-          correct_text: isWritten ? (draft.correct_answer?.trim() || null) : null,
-          accepted_text_answers: [],
-          manual_review: isWritten,
+          correct_text: null,
+          accepted_answers: [],
+          requires_manual_review: isWritten,
           explanation: draft.explanation || null
         }
       };
@@ -1964,6 +1964,8 @@ export const StoreService = {
     const { error: examError } = await supabase.from('recruitment_exams').insert({
       id: exam.id,
       company_id: companyId,
+      created_by: job.employer_id,
+      owner_type: 'company',
       job_id: job.id,
       created_by: job.employer_id,
       exam_scope: 'job',
@@ -2010,7 +2012,7 @@ export const StoreService = {
         percentage: Number(row.percentage || 0),
         passed: Boolean(row.passed),
         time_spent_seconds: Number(row.time_spent_seconds || 0),
-        status: row.status === 'completed' ? 'completed' : 'in_progress',
+        status: row.status === 'in_progress' ? 'in_progress' : 'completed',
         review_status: row.review_status || 'not_required',
         provisional_score: Number(row.provisional_score ?? row.score ?? 0),
         provisional_percentage: Number(row.provisional_percentage ?? row.percentage ?? 0),
@@ -2019,6 +2021,16 @@ export const StoreService = {
         review_published: Boolean(row.review_published),
         reviewer_note: row.reviewer_note || undefined,
         answers: row.answers || {},
+        review_status: row.review_status || 'pending_validation',
+        objective_score: Number(row.objective_score ?? row.score ?? 0),
+        objective_max_score: Number(row.objective_max_score || 0),
+        manual_score: row.manual_score == null ? undefined : Number(row.manual_score),
+        manual_max_score: Number(row.manual_max_score || 0),
+        final_score: row.final_score == null ? undefined : Number(row.final_score),
+        final_percentage: row.final_percentage == null ? undefined : Number(row.final_percentage),
+        final_passed: row.final_passed == null ? undefined : Boolean(row.final_passed),
+        review_note: row.review_note || undefined,
+        result_released_at: row.result_released_at || undefined,
         is_simulated: false,
         created_at: row.submitted_at || row.started_at
       }));
@@ -2032,6 +2044,16 @@ export const StoreService = {
       console.warn('Não foi possível sincronizar as tentativas dos exames:', error);
       return this.getExamAttempts().filter(attempt => (!candidateId || attempt.candidate_id === candidateId) && (!examId || attempt.exam_id === examId));
     }
+  },
+
+  async reviewRecruitmentExamAttempt(attemptId: string, manualScores: Record<string, number>, note?: string): Promise<any> {
+    const { data, error } = await supabase.rpc('review_recruitment_exam_attempt', {
+      p_attempt_id: attemptId,
+      p_manual_scores: manualScores || {},
+      p_note: note || null
+    });
+    if (error) throw error;
+    return typeof data === 'string' ? JSON.parse(data) : data;
   },
 
   async updateJob(jobId: string, updates: Partial<Job>): Promise<Job | null> {
@@ -3287,8 +3309,8 @@ export const StoreService = {
       this.addNotification({
         id: 'exam-result-' + serverAttempt.id,
         user_id: attemptData.candidate_id,
-        title: serverAttempt.passed ? 'Exame aprovado' : 'Resultado do exame',
-        message: `Terminaste o exame de ${job.title} com ${serverAttempt.percentage}%.`,
+        title: 'Exame submetido — nota provisória',
+        message: `A nota automática inicial foi ${serverAttempt.percentage}%. O resultado final será publicado após validação.`,
         read: false,
         created_at: serverAttempt.created_at,
         link: 'dashboard'
