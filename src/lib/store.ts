@@ -1931,28 +1931,31 @@ export const StoreService = {
 
     const questionRows = exam.questions.map((question, index) => {
       const draft = draftQuestions[index];
-      if (!draft || draft.question_type === 'short_answer') {
-        throw new Error('Nesta versão, os exames automáticos aceitam perguntas de escolha múltipla ou verdadeiro/falso.');
-      }
-      const correctOption = draft.options.findIndex(option =>
+      if (!draft || !draft.question_text?.trim()) throw new Error(`Preenche o enunciado da pergunta ${index + 1}.`);
+      const isWritten = draft.question_type === 'short_answer';
+      const correctOption = isWritten ? null : draft.options.findIndex(option =>
         option.trim().toLocaleLowerCase() === draft.correct_answer.trim().toLocaleLowerCase()
       );
-      if (correctOption < 0) {
+      if (!isWritten && (correctOption === null || correctOption < 0)) {
         throw new Error(`Seleciona a resposta correta da pergunta ${index + 1}.`);
       }
+      if (!isWritten && draft.options.length < 2) throw new Error(`Adiciona pelo menos duas opções na pergunta ${index + 1}.`);
       return {
         question: {
           id: question.id,
           exam_id: exam.id,
           question_text: draft.question_text.trim(),
           question_type: draft.question_type,
-          options: draft.options,
+          options: isWritten ? [] : draft.options,
           points: Math.max(1, Number(draft.points) || 1),
           position: index
         },
         answerKey: {
           question_id: question.id,
           correct_option: correctOption,
+          correct_text: isWritten ? (draft.correct_answer?.trim() || null) : null,
+          accepted_text_answers: [],
+          manual_review: isWritten,
           explanation: draft.explanation || null
         }
       };
@@ -1962,6 +1965,9 @@ export const StoreService = {
       id: exam.id,
       company_id: companyId,
       job_id: job.id,
+      created_by: job.employer_id,
+      exam_scope: 'job',
+      result_mode: 'mixed',
       title: exam.title,
       description: exam.description,
       duration_minutes: exam.time_limit_minutes,
@@ -2005,6 +2011,13 @@ export const StoreService = {
         passed: Boolean(row.passed),
         time_spent_seconds: Number(row.time_spent_seconds || 0),
         status: row.status === 'completed' ? 'completed' : 'in_progress',
+        review_status: row.review_status || 'not_required',
+        provisional_score: Number(row.provisional_score ?? row.score ?? 0),
+        provisional_percentage: Number(row.provisional_percentage ?? row.percentage ?? 0),
+        final_score: row.final_score === null ? null : Number(row.final_score ?? row.score ?? 0),
+        final_percentage: row.final_percentage === null ? null : Number(row.final_percentage ?? row.percentage ?? 0),
+        review_published: Boolean(row.review_published),
+        reviewer_note: row.reviewer_note || undefined,
         answers: row.answers || {},
         is_simulated: false,
         created_at: row.submitted_at || row.started_at
@@ -3234,8 +3247,12 @@ export const StoreService = {
       const indexedAnswers: Record<string, number> = {};
       job.exam.questions.forEach(question => {
         const selected = answers[question.id];
-        const optionIndex = (question.options || []).findIndex(option => option === selected);
-        if (optionIndex >= 0) indexedAnswers[question.id] = optionIndex;
+        if (question.question_type === 'short_answer') {
+          if (typeof selected === 'string') indexedAnswers[question.id] = selected as any;
+        } else {
+          const optionIndex = (question.options || []).findIndex(option => option === selected);
+          if (optionIndex >= 0) indexedAnswers[question.id] = optionIndex;
+        }
       });
       const { data, error } = await supabase.rpc('submit_recruitment_exam_attempt', {
         p_exam_id: attemptData.exam_id,
@@ -3251,7 +3268,13 @@ export const StoreService = {
         score: Number(result.score || 0),
         total_points: Number(result.max_score || 0),
         percentage: Number(result.percentage || 0),
-        passed: Boolean(result.passed),
+        passed: result.passed === null ? null : Boolean(result.passed),
+        review_status: result.review_status || 'not_required',
+        provisional_score: Number(result.score || 0),
+        provisional_percentage: Number(result.percentage || 0),
+        final_score: result.review_status === 'pending' ? null : Number(result.score || 0),
+        final_percentage: result.review_status === 'pending' ? null : Number(result.percentage || 0),
+        review_published: result.review_status !== 'pending',
         candidate_name: this.getCurrentUser()?.full_name || 'Candidato',
         job_title: job.title,
         answers,
