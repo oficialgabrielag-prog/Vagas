@@ -174,7 +174,7 @@ export const ExamModal: React.FC<ExamModalProps> = ({
           const apps = StoreService.getApplications();
           const app = apps.find(a => (a.job_id === effectiveJobId || a.job_id === exam.job_id) && a.candidate_id === currentUser.id);
           if (app) {
-            StoreService.updateApplicationExamResult(app.id, attempt.score, attempt.percentage, attempt.passed);
+            StoreService.updateApplicationExamResult(app.id, attempt.score, attempt.percentage, attempt.passed === true);
           }
         }
       }
