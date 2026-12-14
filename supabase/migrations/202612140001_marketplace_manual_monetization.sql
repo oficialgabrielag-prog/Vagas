@@ -202,7 +202,7 @@ returns trigger
 language plpgsql
 security invoker
 set search_path = public
-as $
+as $mp_trigger$
 declare
   v_plan public.marketplace_plan_catalog%rowtype;
 begin
