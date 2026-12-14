@@ -23,6 +23,7 @@ import {
   Home,
   Award,
   ExternalLink,
+  Sparkles,
 } from "lucide-react";
 import { UserProfile } from "../lib/types";
 import { StoreService } from "../lib/store";
@@ -290,6 +291,50 @@ export function Navbar({
                 </button>
               </>
             )}
+          </div>
+        </div>
+
+        {/* Faixa de planos: base branca, destaque azul e acesso directo ao Marketplace */}
+        <div className="px-3 sm:px-5 pb-3">
+          <div className="mx-auto max-w-7xl overflow-hidden rounded-2xl bg-gradient-to-r from-[#0866FF] via-[#1877F2] to-[#0B57D0] text-white shadow-md shadow-blue-900/10">
+            <div className="flex flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/20">
+                  <Sparkles className="h-5 w-5" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-blue-100">CuneneVagas · Planos</p>
+                  <p className="text-sm font-extrabold leading-tight sm:text-base">Dá mais visibilidade ao teu negócio</p>
+                  <p className="mt-0.5 text-[11px] text-blue-100">Escolhe um plano e solicita a activação manual.</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
+                {[
+                  { name: "Destaque 24h", price: "500 Kz" },
+                  { name: "Destaque 7 dias", price: "2.000 Kz" },
+                  { name: "Loja Pro 30 dias", price: "5.000 Kz" },
+                  { name: "Campanha 7 dias", price: "10.000 Kz" },
+                ].map((plan) => (
+                  <button
+                    key={plan.name}
+                    type="button"
+                    onClick={() => navigateTo("marketplace")}
+                    className="shrink-0 rounded-xl border border-white/25 bg-white/10 px-3 py-2 text-left transition hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-white"
+                    aria-label={`Ver plano ${plan.name}, ${plan.price}`}
+                  >
+                    <span className="block text-[10px] font-semibold text-blue-100">{plan.name}</span>
+                    <span className="block text-xs font-black text-white">{plan.price}</span>
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => navigateTo("marketplace")}
+                  className="ml-1 shrink-0 rounded-xl bg-white px-3.5 py-2.5 text-xs font-extrabold text-[#0866FF] shadow-sm transition hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-white"
+                >
+                  Ver planos
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </header>
