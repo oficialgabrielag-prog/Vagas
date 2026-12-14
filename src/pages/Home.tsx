@@ -142,27 +142,17 @@ export const Home: React.FC<HomeProps> = ({
   }, [companies, activeCampaigns]);
 
   return (
-    <div className="min-h-screen bg-[#080808] font-sans antialiased text-[#F5F1E7] pb-32 space-y-10 pt-0">
+    <div className="min-h-screen bg-white font-sans antialiased text-slate-900 pb-32 space-y-10 pt-0">
 
-      {/* HEADER EDITORIAL PRETO E DOURADO */}
-      <div className="bg-[#080808] pt-6 pb-4 px-6 max-w-5xl mx-auto border-b border-[#D4AF37]/20">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <div className="space-y-1">
-            <span className="text-[11px] font-black uppercase tracking-widest text-[#D4AF37]">
-              Editorial • CuneneVagas Gold
-            </span>
-            <h1 className="text-3xl sm:text-5xl font-black text-[#F5D77A] tracking-tight font-display">
-              Best of Cunene
-            </h1>
-          </div>
-          <p className="text-xs sm:text-sm text-[#BDB29F] max-w-md leading-relaxed">
-            Destaques da província, oportunidades profissionais e negócios locais com o selo de prestígio e qualidade editorial.
-          </p>
-        </div>
-      </div>
+      {/* Apresentação principal — layout claro inspirado na referência */}
+      <section className="cv-reference-intro">
+        <span className="cv-reference-kicker">OPORTUNIDADES NO CUNENE</span>
+        <h1 className="cv-reference-title">O teu futuro profissional começa aqui.</h1>
+        <p className="cv-reference-copy">Encontra emprego, descobre empresas, acompanha negócios locais e conecta-te a novas oportunidades em toda a província do Cunene.</p>
+      </section>
 
-      {/* CARROSSEL GIGANTE CINEMATOGRÁFICO EDITORIAL */}
-      <div className="w-full overflow-hidden shadow-2xl border-y border-[#D4AF37]/25">
+      {/* Imagem principal com conteúdos reais da plataforma */}
+      <div className="cv-reference-carousel">
         <GiantCinematicCarousel 
           jobs={jobs}
           products={products}
@@ -174,6 +164,12 @@ export const Home: React.FC<HomeProps> = ({
           onNavigateTab={setCurrentTab}
         />
       </div>
+
+      <section className="cv-reference-about">
+        <span className="kicker">QUEM SOMOS</span>
+        <h2>Conectar talentos e empresas é criar possibilidades.</h2>
+        <p>A CuneneVagas aproxima candidatos, empregadores e empreendedores. Aqui, as oportunidades de trabalho, a formação, os serviços e os negócios locais encontram um espaço para crescer.</p>
+      </section>
 
       {/* BARRA DE STORIES */}
       <div className="max-w-5xl mx-auto px-4">
