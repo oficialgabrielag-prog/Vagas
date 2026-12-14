@@ -83,7 +83,7 @@ export const Footer: React.FC<FooterProps> = ({
 
   return (
     <footer className="mt-auto relative w-full bg-[#FFFFFF]">
-      {/* Silhueta superior em raio com detalhe dourado */}
+      {/* Separador gráfico azul da plataforma */}
       <div className="relative w-full overflow-hidden leading-none select-none pointer-events-none -mb-px">
         <svg
           viewBox="0 0 1200 48"
@@ -105,7 +105,7 @@ export const Footer: React.FC<FooterProps> = ({
         </svg>
       </div>
 
-      {/* Corpo do rodapé preto premium */}
+      {/* Rodapé claro da plataforma */}
       <div className="bg-[#FFFFFF] text-[#17233B] pt-8 pb-10 border-t border-[#1877F2]/20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
@@ -115,10 +115,10 @@ export const Footer: React.FC<FooterProps> = ({
               <div className="flex items-center justify-center lg:justify-start gap-2">
                 <span className="w-2 h-2 rounded-full bg-[#1877F2] animate-pulse" />
                 <span className="text-xs font-black tracking-widest text-[#1877F2] uppercase">
-                  Talentos Verificados
+                  Talentos da Comunidade
                 </span>
               </div>
-              <h3 className="text-lg sm:text-xl font-black text-white">
+              <h3 className="text-lg sm:text-xl font-black text-[#111827]">
                 Candidatos em Destaque no Cunene
               </h3>
               <p className="text-xs text-[#667085]">
@@ -212,7 +212,7 @@ export const Footer: React.FC<FooterProps> = ({
           </div>
 
           {/* SECÇÃO 2: GRID COMPLETA DO RODAPÉ (4 COLUNAS) */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-8 pb-10 border-b border-[#26241E]">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-8 pb-10 border-b border-[#E5EAF1]">
             
             {/* Coluna 1: Marca & Plataforma Mãe */}
             <div className="lg:col-span-4 space-y-4">
@@ -240,12 +240,12 @@ export const Footer: React.FC<FooterProps> = ({
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Aceder à plataforma mãe Konecta Angola (abre num novo separador)"
-                  className="cv-card-pressable inline-flex items-center gap-2 text-xs font-bold text-[#1877F2] bg-[#18140E] hover:bg-[#EAF3FF] border border-[#1877F2]/40 hover:border-[#1877F2] px-4 py-2.5 rounded-xl transition active:scale-[0.96] shadow-xs"
+                  className="cv-card-pressable inline-flex items-center gap-2 text-xs font-bold text-[#1877F2] bg-[#EFF6FF] hover:bg-[#EAF3FF] border border-[#1877F2]/40 hover:border-[#1877F2] px-4 py-2.5 rounded-xl transition active:scale-[0.96] shadow-xs"
                 >
                   <span className="text-[10px] uppercase tracking-wider font-extrabold text-[#1877F2]">
                     Plataforma mãe
                   </span>
-                  <span className="text-[#574322]">•</span>
+                  <span className="text-[#667085]">•</span>
                   <span className="tracking-tight text-[#17233B]">Konecta Angola</span>
                   <ExternalLink className="w-3.5 h-3.5 text-[#1877F2] shrink-0" />
                 </a>
@@ -361,9 +361,9 @@ export const Footer: React.FC<FooterProps> = ({
                   </a>
                 </li>
                 <li>
-                  <span className="flex items-center gap-2 text-[#9E9585]">
+                  <span className="flex items-center gap-2 text-[#667085]">
                     <ShieldCheck className="w-3.5 h-3.5 text-[#1877F2] shrink-0" />
-                    <span>Provinha do Cunene, Ondjiva, Angola</span>
+                    <span>Província do Cunene, Ondjiva, Angola</span>
                   </span>
                 </li>
                 <li className="pt-2">
@@ -430,8 +430,8 @@ export const Footer: React.FC<FooterProps> = ({
           </div>
 
           {/* SECÇÃO 4: ECOSSISTEMA & PARCEIROS */}
-          <div className="mt-6 pt-4 border-t border-[#26241E] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
-            <div className="flex items-center gap-2.5 text-[#EAE4D7] flex-wrap justify-center sm:justify-start">
+          <div className="mt-6 pt-4 border-t border-[#E5EAF1] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+            <div className="flex items-center gap-2.5 text-[#344054] flex-wrap justify-center sm:justify-start">
               <span className="bg-[#1877F2] text-[#FFFFFF] font-black px-2.5 py-0.5 rounded-full text-[10px] uppercase tracking-wider">
                 Plataforma mãe
               </span>
@@ -440,7 +440,7 @@ export const Footer: React.FC<FooterProps> = ({
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Konecta Angola — Plataforma mãe (abre num novo separador)"
-                className="cv-card-pressable font-bold text-[#1877F2] hover:text-[#FFF4CC] hover:underline flex items-center gap-1.5 bg-[#EAF3FF] px-3 py-1 rounded-lg border border-[#1877F2]/45 transition hover:border-[#1877F2] active:scale-[0.96]"
+                className="cv-card-pressable font-bold text-[#1877F2] hover:text-[#166FE5] hover:underline flex items-center gap-1.5 bg-[#EAF3FF] px-3 py-1 rounded-lg border border-[#1877F2]/45 transition hover:border-[#1877F2] active:scale-[0.96]"
               >
                 <span>Konecta Angola</span>
                 <ExternalLink className="w-3 h-3 text-[#1877F2]" />
