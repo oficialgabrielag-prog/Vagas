@@ -55,7 +55,7 @@ export const Home: React.FC<HomeProps> = ({
   const visibleFeaturedCandidates = useMemo(() => {
     return featuredCandidates
       .filter((c) => c && c.full_name && c.full_name.trim().length > 1)
-      .slice(0, 6);
+      ;
   }, [featuredCandidates]);
 
   // Attempts for merit ranking
@@ -86,20 +86,10 @@ export const Home: React.FC<HomeProps> = ({
     };
 
     window.addEventListener('cunene_user_stats_updated', handleStatsUpdate);
-    window.addEventListener('focus', fetchStats);
-    window.addEventListener('online', fetchStats);
-
-    const handleVisibility = () => {
-      if (document.visibilityState === 'visible') fetchStats();
-    };
-    document.addEventListener('visibilitychange', handleVisibility);
 
     return () => {
       isMounted = false;
       window.removeEventListener('cunene_user_stats_updated', handleStatsUpdate);
-      window.removeEventListener('focus', fetchStats);
-      window.removeEventListener('online', fetchStats);
-      document.removeEventListener('visibilitychange', handleVisibility);
     };
   }, []);
 
