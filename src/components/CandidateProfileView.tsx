@@ -35,6 +35,7 @@ export const CandidateProfileView: React.FC<CandidateProfileViewProps> = ({
   const [activeTab, setActiveTab] = useState<'profile' | 'applications' | 'saved' | 'exams' | 'posts'>('profile');
   const [showCvViewer, setShowCvViewer] = useState(false);
   const [shareCopied, setShareCopied] = useState(false);
+  const [showFullBio, setShowFullBio] = useState(false);
 
   // Post creation in candidate profile
   const [postContent, setPostContent] = useState('');
@@ -497,9 +498,14 @@ export const CandidateProfileView: React.FC<CandidateProfileViewProps> = ({
                   Editar
                 </button>
               </div>
-              <p className="text-xs sm:text-sm text-[#16213a] leading-relaxed whitespace-pre-line">
+              <p className={`text-xs sm:text-sm text-[#16213a] leading-relaxed whitespace-pre-line ${showFullBio ? '' : 'line-clamp-3'}`}>
                 {currentUser.bio || 'Resumo profissional não informado.'}
               </p>
+              {(currentUser.bio || '').length > 220 && (
+                <button type="button" onClick={() => setShowFullBio(value => !value)} className="text-xs font-bold text-[#1877F2] hover:underline">
+                  {showFullBio ? 'Ver menos' : 'Ver mais'}
+                </button>
+              )}
             </div>
 
             {/* Cartão Competências & Idiomas (como tags) */}
