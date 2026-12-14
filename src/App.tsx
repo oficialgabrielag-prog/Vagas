@@ -201,9 +201,17 @@ export function App() {
         });
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'applications' }, () => {
-        if (currentUser) {
-          StoreService.fetchApplications(currentUser).then(setApplications);
-        }
+        if (currentUser) StoreService.fetchApplications(currentUser).then(setApplications);
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'companies' }, () => {
+        StoreService.fetchCompanies().then(setCompanies);
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, () => {
+        StoreService.fetchFeaturedCandidates().then(setFeaturedCandidates);
+        StoreService.fetchCompanies().then(setCompanies);
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'vagas' }, () => {
+        StoreService.fetchJobs().then(setJobs);
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'notifications' }, () => {
         if (currentUser) {
