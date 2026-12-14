@@ -1504,7 +1504,9 @@ export const StoreService = {
       if (jobsResult.error) {
         console.warn('Erro ao carregar jobs:', jobsResult.error.message);
       }
-      const rawData = (jobsResult.data || []).filter((row: any) => row?.id && !deletedJobIds.has(row.id));
+      // Os IDs apagados guardados apenas no navegador são marcadores antigos;
+      // se a vaga continua na tabela pública, deve continuar visível na plataforma.
+      const rawData = (jobsResult.data || []).filter((row: any) => row?.id);
       const profileIds = Array.from(new Set(rawData.map((job: any) => job.employer_id || job.company_id).filter(Boolean)));
       const profileMap = new Map<string, any>();
       if (profileIds.length) {
@@ -1549,7 +1551,7 @@ export const StoreService = {
       });
 
       const legacyJobs: Job[] = (legacyResult.data || [])
-        .filter((row: any) => row?.id && !deletedJobIds.has(row.id))
+        .filter((row: any) => row?.id)
         .map((row: any) => ({
           id: row.id,
           employer_id: row.empresa_id || '',
@@ -1659,6 +1661,8 @@ export const StoreService = {
   // Fetch applications with clean UUID handling and hydration of candidate data
   async fetchApplications(currentUser?: UserProfile): Promise<JobApplication[]> {
     const localApps = this.getApplications();
+    // Candidaturas são privadas: não consultar a tabela para visitantes anónimos.
+    if (!currentUser) return localApps;
     try {
       let query = supabase
         .from('applications')
@@ -2784,9 +2788,9 @@ export const StoreService = {
 
         if (communityRes.status === 'fulfilled' && !communityRes.value.error && Array.isArray(communityRes.value.data)) {
           communityRes.value.data.forEach(p => {
-            if (p && p.id && !latestDeletedIds.has(p.id)) {
-              uniqueRemoteMap.set(p.id, p);
-            }
+            // O Supabase é a fonte de verdade: marcadores locais antigos não podem
+            // esconder publicações que continuam efectivamente guardadas no servidor.
+            if (p && p.id) uniqueRemoteMap.set(p.id, p);
           });
         }
 
@@ -2794,7 +2798,7 @@ export const StoreService = {
           feedRes.value.data.forEach(item => {
             // feed_publico também projeta community_posts com prefixo post:; esses itens já vieram da consulta primária.
             // Mantemos apenas os produtos publicados, sem duplicar publicações da comunidade.
-            if (item && item.id && item.tipo === 'produto' && !uniqueRemoteMap.has(item.id) && !latestDeletedIds.has(item.id)) {
+            if (item && item.id && item.tipo === 'produto' && !uniqueRemoteMap.has(item.id)) {
               uniqueRemoteMap.set(item.id, {
                 ...item,
                 content: item.content || item.titulo || '',
@@ -2805,10 +2809,14 @@ export const StoreService = {
         }
 
         if (uniqueRemoteMap.size === 0) {
+          // Não esvaziar o feed por causa de falha temporária, RLS ou resposta vazia
+          // inesperada. Mantém os registos locais já conhecidos até nova sincronização.
+          const cachedFallback = latestLocalPosts.filter(post => !latestDeletedIds.has(post.id));
           const recentOnly = Array.from(recentlyCreatedPosts.values())
             .map(entry => entry.post)
             .filter(post => !latestDeletedIds.has(post.id));
-          return this.commitPostsCache(recentOnly);
+          const preserved = cachedFallback.length ? cachedFallback : recentOnly;
+          return this.commitPostsCache(preserved);
         }
 
         const postsData = Array.from(uniqueRemoteMap.values());
