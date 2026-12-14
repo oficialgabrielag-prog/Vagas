@@ -191,9 +191,8 @@ export function App() {
       .channel('cunenevagas-realtime-feed')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'community_posts' }, schedulePostsSync)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'marketplace' }, () => {
-        StoreService.fetchProducts().then((fetched) => {
-          if (fetched && fetched.length > 0) setProducts(fetched);
-        });
+        StoreService.fetchProducts().then((fetched) => setProducts(fetched || []));
+        StoreService.fetchPosts().then(() => setPosts(StoreService.getPosts()));
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'jobs' }, () => {
         StoreService.fetchJobs().then((fetched) => {
