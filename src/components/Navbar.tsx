@@ -195,9 +195,7 @@ export function Navbar({
             onClick={handleBrandClick}
             aria-label="Página inicial"
           >
-            <span className="cv-brand-icon">
-              <BriefcaseBusiness size={29} />
-            </span>
+            <span className="cv-brand-icon cv-brand-mark" aria-hidden="true"><svg viewBox="0 0 48 48" width="30" height="30" fill="none"><path d="M8 13.5A5.5 5.5 0 0 1 13.5 8h21A5.5 5.5 0 0 1 40 13.5v21a5.5 5.5 0 0 1-5.5 5.5h-21A5.5 5.5 0 0 1 8 34.5v-21Z" fill="currentColor" opacity=".12"/><path d="M15 17h18M15 24h13M15 31h9" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round"/><path d="m29 31 3.2 3.2L39 27" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"/></svg></span>
 
             <span className="cv-brand-name">
               Cunene<span>Vagas</span>
