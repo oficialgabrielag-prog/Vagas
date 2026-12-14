@@ -39,8 +39,6 @@ import { ProductDetailModal } from './components/ProductDetailModal';
 import { CompanyPublicModal } from './components/CompanyPublicModal';
 import { CandidatePublicModal } from './components/CandidatePublicModal';
 import { ExamModal } from './components/ExamModal';
-import { AdminExamManager } from './components/AdminExamManager';
-import { PlatformExamsCatalog } from './components/PlatformExamsCatalog';
 import { ExamReviewModal } from './components/ExamReviewModal';
 import { ExamCertificateModal } from './components/ExamCertificateModal';
 import { AuthModal } from './components/AuthModal';
@@ -651,21 +649,14 @@ export function App() {
         )}
 
         {currentTab === 'exams' && (
-          <div className="max-w-6xl mx-auto px-4 py-8 space-y-8">
-            {currentUser && StoreService.isAdmin(currentUser) ? (
-              <AdminExamManager />
-            ) : (
-              <>
-                {currentUser && <PlatformExamsCatalog onOpenExam={handleOpenExam} />}
-                <ExamsCenter
+          <div className="max-w-6xl mx-auto px-4 py-8">
+            <ExamsCenter
               session={currentUser ? { user: { id: currentUser.id, email: currentUser.email } } : undefined}
               canManage={!!currentUser && StoreService.isAdmin(currentUser)}
               onOpenExam={(exam) => handleOpenExam(exam)}
             />
-              </>
-            )}
           </div>
-        )}
+        )}}
 
         {(currentTab === 'legal' || currentTab === 'privacy' || currentTab === 'terms') && (
           <LegalPage
