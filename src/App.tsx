@@ -336,7 +336,7 @@ export function App() {
   };
 
   // Iniciar Exame Profissional (com verificação estrita: não repetir uma vez feito)
-  const handleOpenExam = (exam: Exam, applicationId?: string, job?: Job) => {
+  const handleOpenExam = async (exam: Exam, applicationId?: string, job?: Job) => {
     if (!currentUser) {
       setAuthMode('login');
       setIsAuthModalOpen(true);
@@ -344,12 +344,10 @@ export function App() {
     }
 
     // Verificar se já realizou o exame
-    const previous = StoreService.getExamAttempts().filter((a) =>
-      a.candidate_id === currentUser.id &&
-      (a.exam_id === exam.id || (exam.title && a.exam?.title === exam.title))
-    );
+    const previous = await StoreService.fetchRecruitmentExamAttempts(currentUser.id, exam.id)
+      .catch(() => StoreService.getExamAttempts().filter(a => a.candidate_id === currentUser.id && a.exam_id === exam.id));
 
-    if (previous.length >= 1) {
+    if (previous.length >= Math.max(1, exam.max_attempts || 1)) {
       // Já realizou: não repetir! Abrir diretamente o gabarito ou certificado
       const best = [...previous].sort((a, b) => b.percentage - a.percentage)[0];
       if (best.passed) {
