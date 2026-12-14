@@ -1175,17 +1175,7 @@ export const StoreService = {
         allCompaniesMap.set(d.id, d);
       });
 
-      // 1. Load existing locally cached real companies
-      try {
-        const cached = this.getCompanies();
-        if (Array.isArray(cached)) {
-          cached.forEach(c => {
-            if (c && c.id && !String(c.id).startsWith('comp-')) {
-              allCompaniesMap.set(c.id, c);
-            }
-          });
-        }
-      } catch {}
+      // Diretório público e tabela companies são as fontes canónicas; o cache só é fallback offline.
 
       // 2. Fetch all public employer accounts through the restricted directory view.
       try {
@@ -1571,8 +1561,7 @@ export const StoreService = {
       const allRemote = [...remoteJobs, ...legacyJobs];
       const uniqueRemote = Array.from(new Map(allRemote.map(job => [job.id, job])).values());
       const remoteIds = new Set(uniqueRemote.map(job => job.id));
-      const localOnly = localJobs.filter(job => !remoteIds.has(job.id) && !deletedJobIds.has(job.id) && !job.id?.startsWith('job-fake'));
-      const merged = [...uniqueRemote, ...localOnly].sort((a, b) =>
+      const merged = uniqueRemote.sort((a, b) =>
         new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime()
       );
       safeSetItem(STORAGE_KEYS.JOBS, JSON.stringify(merged));
@@ -2726,11 +2715,10 @@ export const StoreService = {
         }
 
         if (uniqueRemoteMap.size === 0) {
-          const validLocal = latestLocalPosts.filter(p => !latestDeletedIds.has(p.id));
-          if (validLocal.length === 0) {
-            return this.commitPostsCache([]);
-          }
-          return this.commitPostsCache(validLocal);
+          const recentOnly = Array.from(recentlyCreatedPosts.values())
+            .map(entry => entry.post)
+            .filter(post => !latestDeletedIds.has(post.id));
+          return this.commitPostsCache(recentOnly);
         }
 
         const postsData = Array.from(uniqueRemoteMap.values());
@@ -2775,11 +2763,7 @@ export const StoreService = {
             recentNotRemote.push(entry.post);
           }
         }
-        const recentIds = new Set(recentNotRemote.map(p => p.id));
-        const localOnly = latestLocalPosts.filter(
-          p => !remoteIds.has(p.id) && !recentIds.has(p.id) && !latestDeletedIds.has(p.id)
-        );
-        let merged = [...remotePosts, ...recentNotRemote, ...localOnly];
+        let merged = [...remotePosts, ...recentNotRemote];
 
         if (merged.length === 0) {
           merged = [];
