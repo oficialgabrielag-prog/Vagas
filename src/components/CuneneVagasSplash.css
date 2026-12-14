@@ -275,3 +275,16 @@
 
 /* Branding palette: blue and white only */
 .cv-gold-orbit,.cv-gold-orbit::before { border-color:#1877F2 !important; box-shadow:0 0 24px #1877F233 !important; }
+
+/* CuneneVagas — abertura clara e moderna */
+.cv-splash{background:#FFFFFF!important;color:#111827!important}
+.cv-splash-background{background:radial-gradient(ellipse at 50% 42%,rgba(24,119,242,.10),transparent 48%),linear-gradient(180deg,#FFFFFF 0%,#F7FAFF 100%)!important}
+.cv-brand-symbol{color:#1877F2!important;filter:drop-shadow(0 6px 14px rgba(24,119,242,.16))!important}
+.cv-splash-logo{color:#111827!important;background:none!important;-webkit-text-fill-color:#111827!important}
+.cv-splash-logo span{color:#1877F2!important;background:none!important;-webkit-text-fill-color:#1877F2!important}
+.cv-gold-orbit{border-color:rgba(24,119,242,.16)!important}
+.cv-gold-orbit::before{background:conic-gradient(from 0deg,transparent 0deg,transparent 245deg,rgba(24,119,242,.12) 280deg,#1877F2 310deg,#5AA5FF 325deg,transparent 345deg)!important}
+.cv-orbit-light{background:#1877F2!important;box-shadow:0 0 8px rgba(24,119,242,.35),0 0 22px rgba(24,119,242,.22)!important}
+.cv-splash-line{background:linear-gradient(90deg,transparent,#1877F2,#5AA5FF,#1877F2,transparent)!important}
+.cv-splash-tagline{color:#344054!important}.cv-splash-categories{color:#667085!important}.cv-splash-categories i{background:#1877F2!important}
+.cv-loading,.cv-splash-footer{color:#667085!important}.cv-loading-ring{border-color:#D8E7FA!important;border-top-color:#1877F2!important}
