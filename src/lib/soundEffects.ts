@@ -3,7 +3,7 @@
 
 class SoundManager {
   private ctx: AudioContext | null = null;
-  private isMuted: boolean = false;
+  private isMuted: boolean = true;
 
   private getContext(): AudioContext | null {
     if (this.isMuted) return null;
