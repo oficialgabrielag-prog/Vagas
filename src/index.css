@@ -1020,3 +1020,86 @@ nav.fixed.bottom-0 button[class*="text-[#1877F2]"] {
 nav.fixed.bottom-0 button[class*="text-[#1877F2]"] svg {
   filter:drop-shadow(0 2px 4px rgba(8,102,255,.18));
 }
+
+
+/* CUNENEVAGAS — acabamento branco com azul puro apenas nos destaques */
+:root {
+  color-scheme: light;
+  --cv-blue: #0866FF;
+  --cv-blue-hover: #0757D9;
+  --cv-blue-soft: #EFF6FF;
+  --cv-line: #DCE8F8;
+  --bg-main: #FFFFFF;
+  --bg-secondary: #F7FAFF;
+}
+html, body, #root {
+  background: #FFFFFF !important;
+  color: #172033 !important;
+}
+body { color-scheme: light !important; }
+.cv-header, .topbar {
+  color: #172033 !important;
+  background: rgba(255,255,255,.97) !important;
+  border-bottom: 1px solid #E5EAF1 !important;
+  box-shadow: 0 2px 14px rgba(16,24,40,.045) !important;
+  backdrop-filter: blur(16px);
+}
+.cv-brand, .cv-brand-name { color: #172033 !important; }
+.cv-brand-name span { color: #0866FF !important; }
+.cv-brand-icon, .cv-icon-button {
+  color: #0866FF !important;
+  background: #EFF6FF !important;
+  border: 1px solid #DCE8F8 !important;
+}
+.cv-icon-button:hover { color: #FFFFFF !important; background: #0866FF !important; }
+.cv-login-button {
+  color: #0866FF !important;
+  background: #FFFFFF !important;
+  border: 1px solid #CFE0FF !important;
+}
+.cv-register-button, .cv-gold-button, .gold-cta, .btn-gold-action, .gold-button, .canva-btn-yellow, .cv-fab, .btn-primary {
+  color: #FFFFFF !important;
+  background: #0866FF !important;
+  border-color: #0866FF !important;
+}
+.cv-notification-count { color: #FFFFFF !important; background: #0866FF !important; }
+.topbar-user, .topbar-bell, .search-box span { color: #0866FF !important; }
+.search-box {
+  color: #172033 !important;
+  background: #F5F8FD !important;
+  border: 1px solid #E1EAF7 !important;
+}
+.search-box input, .search-box input::placeholder { color: #667085 !important; }
+.hero-banner, .cv-light-page > div:first-child {
+  color: #172033 !important;
+  background: linear-gradient(110deg,#FFFFFF 0%,#F5F9FF 100%) !important;
+  border: 1px solid #E5EFFF !important;
+  box-shadow: none !important;
+}
+.hero-content h1, .hero-content h2, .hero-content h1 span, .hero-tags span, .hero-decoration {
+  color: #172033 !important;
+  text-shadow: none !important;
+}
+.eyebrow, .hero-content .gold-text { color: #0866FF !important; }
+.cv-light-page, main, .page-content, .main-area, .app-shell {
+  color: #172033 !important;
+  background: #FFFFFF !important;
+}
+.content-card, .cv-company-card, .cv-candidate-card, .cv-exam-card, .cv-job-card, .cv-product-card, .cv-post-card, .cv-card-pressable, .panel, .card, .stat-card, .profile-card, .cv-module, .cv-panel, .cv-feed-card {
+  color: #172033 !important;
+  background: #FFFFFF !important;
+  border-color: #E5EAF1 !important;
+  box-shadow: 0 3px 16px rgba(16,24,40,.045) !important;
+}
+.cv-category-row button { color: #475467 !important; background: #FFFFFF !important; border-color: #DCE8F8 !important; }
+.cv-category-row button.selected, .cv-category-row button:hover, .cv-category-row [aria-pressed="true"] {
+  color: #FFFFFF !important; background: #0866FF !important; border-color: #0866FF !important;
+}
+nav.fixed.bottom-0 {
+  color: #172033 !important;
+  background: rgba(255,255,255,.98) !important;
+  border-top: 1px solid #E5EAF1 !important;
+  box-shadow: 0 -4px 18px rgba(16,24,40,.05) !important;
+}
+footer, .footer { color: #667085 !important; background: #FFFFFF !important; }
+footer h3, footer h4 { color: #172033 !important; }
