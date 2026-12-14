@@ -1181,11 +1181,11 @@ export const StoreService = {
       try {
         const { data: directoryData, error: directoryError } = await supabase
           .from('public_user_directory')
-          .select('id,role,display_name,municipality,created_at,avatar_url')
+          .select('id,role,display_name,municipality,created_at,avatar_url,email_verified')
           .eq('role', 'empresa')
           .order('created_at', { ascending: false });
 
-        const publicEmployerIds = new Set((directoryData || []).map(p => p.id));
+        (directoryData || []).forEach(p => publicEmployerIds.add(p.id));
         if (!directoryError && Array.isArray(directoryData)) {
           directoryData.forEach(p => {
             const existing = allCompaniesMap.get(p.id);
@@ -1196,6 +1196,7 @@ export const StoreService = {
               id: p.id,
               full_name: name || 'Novo membro',
               role: 'employer',
+              email: existing?.email || '',
               company_name: name,
               avatar_url: logo,
               company_logo: logo,
@@ -1967,7 +1968,6 @@ export const StoreService = {
       created_by: job.employer_id,
       owner_type: 'company',
       job_id: job.id,
-      created_by: job.employer_id,
       exam_scope: 'job',
       result_mode: 'mixed',
       title: exam.title,
@@ -2011,36 +2011,26 @@ export const StoreService = {
         total_points: Number(row.max_score || 0),
         percentage: Number(row.percentage || 0),
         passed: row.passed === null ? null : Boolean(row.passed),
-        review_status: row.review_status || 'not_required',
-        provisional_score: Number(row.provisional_score ?? row.score ?? 0),
+        review_status: row.review_status || 'released',
+        provisional_score: Number(row.provisional_score ?? row.objective_score ?? row.score ?? 0),
         provisional_percentage: Number(row.provisional_percentage ?? row.percentage ?? 0),
-        final_score: row.final_score === null ? null : Number(row.final_score ?? row.score ?? 0),
-        final_percentage: row.final_percentage === null ? null : Number(row.final_percentage ?? row.percentage ?? 0),
-        review_published: Boolean(row.review_published),
-        reviewer_note: row.reviewer_note || undefined,
-        time_spent_seconds: Number(row.time_spent_seconds || 0),
-        status: row.status === 'in_progress' ? 'in_progress' : 'completed',
-        review_status: row.review_status || 'not_required',
-        provisional_score: Number(row.provisional_score ?? row.score ?? 0),
-        provisional_percentage: Number(row.provisional_percentage ?? row.percentage ?? 0),
-        final_score: row.final_score === null ? null : Number(row.final_score ?? row.score ?? 0),
-        final_percentage: row.final_percentage === null ? null : Number(row.final_percentage ?? row.percentage ?? 0),
-        review_published: Boolean(row.review_published),
-        reviewer_note: row.reviewer_note || undefined,
-        answers: row.answers || {},
-        review_status: row.review_status || 'pending_validation',
-        objective_score: Number(row.objective_score ?? row.score ?? 0),
+        objective_score: Number(row.objective_score ?? row.provisional_score ?? row.score ?? 0),
         objective_max_score: Number(row.objective_max_score || 0),
         manual_score: row.manual_score == null ? undefined : Number(row.manual_score),
         manual_max_score: Number(row.manual_max_score || 0),
-        final_score: row.final_score == null ? undefined : Number(row.final_score),
-        final_percentage: row.final_percentage == null ? undefined : Number(row.final_percentage),
-        final_passed: row.final_passed == null ? undefined : Boolean(row.final_passed),
-        review_note: row.review_note || undefined,
-        result_released_at: row.result_released_at || undefined,
+        final_score: row.final_score == null ? null : Number(row.final_score),
+        final_percentage: row.final_percentage == null ? null : Number(row.final_percentage),
+        final_passed: row.final_passed == null ? (row.passed == null ? undefined : Boolean(row.passed)) : Boolean(row.final_passed),
+        review_published: Boolean(row.review_published || row.review_status === 'released'),
+        reviewer_note: row.reviewer_note || row.review_note || undefined,
+        review_note: row.review_note || row.reviewer_note || undefined,
+        result_released_at: row.result_released_at || row.reviewed_at || undefined,
+        time_spent_seconds: Number(row.time_spent_seconds || 0),
+        status: row.status === 'in_progress' ? 'in_progress' : 'completed',
+        answers: row.answers || {},
         is_simulated: false,
         created_at: row.submitted_at || row.started_at
-      }));
+      })););
       const local = this.getExamAttempts();
       const byId = new Map<string, ExamAttempt>();
       [...local, ...remote].forEach(attempt => byId.set(attempt.id, attempt));
@@ -2057,7 +2047,8 @@ export const StoreService = {
     const { data, error } = await supabase.rpc('review_recruitment_exam_attempt', {
       p_attempt_id: attemptId,
       p_manual_scores: manualScores || {},
-      p_note: note || null
+      p_reviewer_note: note || null,
+      p_publish: true
     });
     if (error) throw error;
     return typeof data === 'string' ? JSON.parse(data) : data;
@@ -3298,12 +3289,15 @@ export const StoreService = {
         total_points: Number(result.max_score || 0),
         percentage: Number(result.percentage || 0),
         passed: result.passed === null ? null : Boolean(result.passed),
-        review_status: result.review_status || 'not_required',
+        review_status: result.review_status || (result.manual_review_required ? 'pending_manual_review' : 'released'),
         provisional_score: Number(result.score || 0),
         provisional_percentage: Number(result.percentage || 0),
         final_score: result.review_status === 'pending' ? null : Number(result.score || 0),
         final_percentage: result.review_status === 'pending' ? null : Number(result.percentage || 0),
-        review_published: result.review_status !== 'pending',
+        review_published: result.review_status === 'released' || !result.manual_review_required,
+        final_passed: result.passed === null ? undefined : Boolean(result.passed),
+        objective_score: Number(result.score || 0),
+        objective_max_score: Number(result.max_score || 0),
         candidate_name: this.getCurrentUser()?.full_name || 'Candidato',
         job_title: job.title,
         answers,
