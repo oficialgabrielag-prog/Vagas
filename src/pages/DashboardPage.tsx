@@ -894,6 +894,7 @@ Data de Emissão: ${timestamp}
       {/* Admin Tab */}
       {isAdmin && activeTab === 'admin' && (
         <div className="space-y-8 animate-fadeIn">
+          <ExamReviewQueue />
           {/* Header Banner */}
           <div className="bg-gradient-to-r from-slate-900 via-[#D4AF37] to-slate-900 text-white p-6 sm:p-8 rounded-3xl border border-white/10 shadow-md flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
             <div className="space-y-2">
