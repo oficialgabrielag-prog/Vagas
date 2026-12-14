@@ -6,7 +6,7 @@ import {
   Eye, Share2, ArrowRight, Check, Bookmark, Clock, Plus,
   ShieldCheck, AlertCircle, Sparkles
 } from 'lucide-react';
-import { UserProfile, CommunityPost, FollowerItem } from '../lib/types';
+import { UserProfile, CommunityPost, FollowerItem, ExamAttempt } from '../lib/types';
 import { StoreService } from '../lib/store';
 import { toUserErrorMessage } from '../lib/errorMessages';
 import { uploadToCloudinary } from '../lib/cloudinary';
@@ -54,9 +54,34 @@ export const CandidateProfileView: React.FC<CandidateProfileViewProps> = ({
     return () => window.removeEventListener('cunene_followers_updated', handleUpdate);
   }, [currentUser.id]);
 
-  // Exam stats & attempts
-  const userAttempts = StoreService.getExamAttempts().filter(a => a.candidate_id === currentUser.id);
-  const avgScore = userAttempts.length > 0 
+  // Histórico de exames sincronizado com o Supabase
+  const [remoteExamAttempts, setRemoteExamAttempts] = useState<ExamAttempt[]>([]);
+  useEffect(() => {
+    let active = true;
+    const refreshAttempts = () => {
+      StoreService.fetchRecruitmentExamAttempts(currentUser.id)
+        .then(items => { if (active) setRemoteExamAttempts(items); })
+        .catch(() => {});
+    };
+    refreshAttempts();
+    const channel = supabase
+      .channel(`candidate-exams-${currentUser.id}`)
+      .on('postgres_changes', {
+        event: '*', schema: 'public', table: 'recruitment_exam_attempts',
+        filter: `candidate_id=eq.${currentUser.id}`
+      }, refreshAttempts)
+      .subscribe();
+    return () => {
+      active = false;
+      supabase.removeChannel(channel);
+    };
+  }, [currentUser.id]);
+  const attemptsById = new Map<string, ExamAttempt>();
+  [...StoreService.getExamAttempts(), ...remoteExamAttempts].forEach(attempt => {
+    if (attempt.candidate_id === currentUser.id) attemptsById.set(attempt.id, attempt);
+  });
+  const userAttempts = Array.from(attemptsById.values());
+  const avgScore = userAttempts.length > 0
     ? Math.round(userAttempts.reduce((acc, curr) => acc + curr.percentage, 0) / userAttempts.length)
     : 0;
   
