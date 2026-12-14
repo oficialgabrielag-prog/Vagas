@@ -14,7 +14,6 @@ import {
 } from './lib/types';
 
 // Navegação e Layout Principal
-import CuneneVagasSplash from './components/CuneneVagasSplash';
 import { Navbar } from './components/Navbar';
 import { BottomNav } from './components/BottomNav';
 import { Footer } from './components/Footer';
@@ -95,7 +94,6 @@ export function App() {
   const [isExploreSearchOpen, setIsExploreSearchOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [isInitialLoading, setIsInitialLoading] = useState(true);
-  const [showSplash, setShowSplash] = useState(true);
 
   // Carregar dados canónicos do Supabase
   const refreshAll = useCallback(async () => {
@@ -426,10 +424,6 @@ export function App() {
           canonicalPath={currentTab === 'home' ? '/' : `/?sec=${encodeURIComponent(currentTab)}`}
         />
       )}
-      {showSplash && (
-        <CuneneVagasSplash onComplete={() => setShowSplash(false)} />
-      )}
-
       {/* Banner de Verificação de Email */}
       {currentUser && (
         <EmailVerificationBanner 
