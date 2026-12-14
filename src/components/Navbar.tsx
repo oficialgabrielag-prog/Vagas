@@ -308,7 +308,7 @@ export function Navbar({
               {/* Cabeçalho do Drawer */}
               <div className="flex items-center justify-between border-b pb-4 border-[#1877F2]/20">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-11 h-11 rounded-full bg-[#17150f] border-2 border-[#1877F2] text-[#1877F2] flex items-center justify-center font-bold text-sm overflow-hidden shrink-0">
+                  <div className="w-11 h-11 rounded-full bg-[#EFF6FF] border-2 border-[#1877F2] text-[#1877F2] flex items-center justify-center font-bold text-sm overflow-hidden shrink-0">
                     {avatarUrl && !avatarError ? (
                       <img
                         src={avatarUrl}
@@ -321,7 +321,7 @@ export function Navbar({
                     )}
                   </div>
                   <div className="min-w-0">
-                    <h3 className="text-sm font-bold text-[#5AA5FF] truncate">
+                    <h3 className="text-sm font-bold text-[#1877F2] truncate">
                       {displayName}
                     </h3>
                     <span className="text-[11px] text-[#1877F2] font-semibold block">
@@ -333,7 +333,7 @@ export function Navbar({
                   type="button"
                   onClick={() => setDrawerOpen(false)}
                   aria-label="Fechar menu"
-                  className="cv-drawer-btn p-2 rounded-xl text-[#aaa69a] hover:text-[#5AA5FF] bg-[#F5F8FC] border border-[#1877F2]/20 transition"
+                  className="cv-drawer-btn p-2 rounded-xl text-[#667085] hover:text-[#1877F2] bg-[#F5F8FC] border border-[#1877F2]/20 transition"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -341,7 +341,7 @@ export function Navbar({
 
               {/* Navegação Principal */}
               <div className="space-y-1.5 text-sm font-bold">
-                <span className="text-[10px] font-bold text-[#aaa69a] uppercase tracking-wider px-2 block mb-1">
+                <span className="text-[10px] font-bold text-[#667085] uppercase tracking-wider px-2 block mb-1">
                   Navegação
                 </span>
 
@@ -360,8 +360,8 @@ export function Navbar({
                     onClick={() => navigateTo(item.id)}
                     className={`cv-drawer-btn w-full text-left px-3.5 py-2.5 rounded-xl transition flex items-center gap-3 border ${
                       currentTab === item.id
-                        ? "bg-[#1877F2]/15 text-[#5AA5FF] border-[#1877F2]/40"
-                        : "bg-transparent text-[#17233B] border-transparent hover:bg-[#17150f] hover:border-[#1877F2]/20"
+                        ? "bg-[#1877F2]/15 text-[#1877F2] border-[#1877F2]/40"
+                        : "bg-transparent text-[#17233B] border-transparent hover:bg-[#EFF6FF] hover:border-[#1877F2]/20"
                     }`}
                   >
                     <item.icon className="w-4 h-4 text-[#1877F2] shrink-0" />
@@ -372,7 +372,7 @@ export function Navbar({
 
               {/* Área da Conta & Ações */}
               <div className="space-y-1.5 text-sm font-bold pt-2 border-t border-[#1877F2]/15">
-                <span className="text-[10px] font-bold text-[#aaa69a] uppercase tracking-wider px-2 block mb-1">
+                <span className="text-[10px] font-bold text-[#667085] uppercase tracking-wider px-2 block mb-1">
                   Minha Conta
                 </span>
 
@@ -380,7 +380,7 @@ export function Navbar({
                   <button
                     type="button"
                     onClick={() => navigateTo("dashboard")}
-                    className="cv-drawer-btn w-full text-left px-3.5 py-2.5 rounded-xl bg-[#1877F2]/15 hover:bg-[#1877F2]/25 text-[#5AA5FF] font-black transition flex items-center justify-between border border-[#1877F2]/40 mb-1"
+                    className="cv-drawer-btn w-full text-left px-3.5 py-2.5 rounded-xl bg-[#1877F2]/15 hover:bg-[#1877F2]/25 text-[#1877F2] font-black transition flex items-center justify-between border border-[#1877F2]/40 mb-1"
                   >
                     <div className="flex items-center gap-2.5">
                       <ShieldCheck className="w-4 h-4 text-[#1877F2]" />
@@ -397,7 +397,7 @@ export function Navbar({
                     <button
                       type="button"
                       onClick={() => navigateTo("dashboard")}
-                      className="cv-drawer-btn w-full text-left px-3.5 py-2.5 rounded-xl bg-transparent hover:bg-[#17150f] text-[#17233B] border border-transparent hover:border-[#1877F2]/20 transition flex items-center gap-3"
+                      className="cv-drawer-btn w-full text-left px-3.5 py-2.5 rounded-xl bg-transparent hover:bg-[#EFF6FF] text-[#17233B] border border-transparent hover:border-[#1877F2]/20 transition flex items-center gap-3"
                     >
                       <Building2 className="w-4 h-4 text-[#1877F2]" />
                       <span>Painel da Empresa</span>
@@ -405,7 +405,7 @@ export function Navbar({
                     <button
                       type="button"
                       onClick={() => navigateTo("profile")}
-                      className="cv-drawer-btn w-full text-left px-3.5 py-2.5 rounded-xl bg-transparent hover:bg-[#17150f] text-[#17233B] border border-transparent hover:border-[#1877F2]/20 transition flex items-center gap-3"
+                      className="cv-drawer-btn w-full text-left px-3.5 py-2.5 rounded-xl bg-transparent hover:bg-[#EFF6FF] text-[#17233B] border border-transparent hover:border-[#1877F2]/20 transition flex items-center gap-3"
                     >
                       <Store className="w-4 h-4 text-[#1877F2]" />
                       <span>Perfil & Loja da Empresa</span>
@@ -417,7 +417,7 @@ export function Navbar({
                           setDrawerOpen(false);
                           onOpenNewJob();
                         }}
-                        className="cv-drawer-btn w-full text-left px-3.5 py-2.5 rounded-xl bg-[#1877F2]/10 hover:bg-[#1877F2]/20 text-[#5AA5FF] border border-[#1877F2]/30 transition flex items-center gap-3"
+                        className="cv-drawer-btn w-full text-left px-3.5 py-2.5 rounded-xl bg-[#1877F2]/10 hover:bg-[#1877F2]/20 text-[#1877F2] border border-[#1877F2]/30 transition flex items-center gap-3"
                       >
                         <PlusCircle className="w-4 h-4 text-[#1877F2]" />
                         <span>Publicar Nova Vaga</span>
@@ -429,7 +429,7 @@ export function Navbar({
                     <button
                       type="button"
                       onClick={() => navigateTo("dashboard")}
-                      className="cv-drawer-btn w-full text-left px-3.5 py-2.5 rounded-xl bg-transparent hover:bg-[#17150f] text-[#17233B] border border-transparent hover:border-[#1877F2]/20 transition flex items-center gap-3"
+                      className="cv-drawer-btn w-full text-left px-3.5 py-2.5 rounded-xl bg-transparent hover:bg-[#EFF6FF] text-[#17233B] border border-transparent hover:border-[#1877F2]/20 transition flex items-center gap-3"
                     >
                       <Bookmark className="w-4 h-4 text-[#1877F2]" />
                       <span>Minhas Candidaturas</span>
@@ -437,7 +437,7 @@ export function Navbar({
                     <button
                       type="button"
                       onClick={() => navigateTo("profile")}
-                      className="cv-drawer-btn w-full text-left px-3.5 py-2.5 rounded-xl bg-transparent hover:bg-[#17150f] text-[#17233B] border border-transparent hover:border-[#1877F2]/20 transition flex items-center gap-3"
+                      className="cv-drawer-btn w-full text-left px-3.5 py-2.5 rounded-xl bg-transparent hover:bg-[#EFF6FF] text-[#17233B] border border-transparent hover:border-[#1877F2]/20 transition flex items-center gap-3"
                     >
                       <FileText className="w-4 h-4 text-[#1877F2]" />
                       <span>Meu Currículo & Perfil</span>
@@ -452,7 +452,7 @@ export function Navbar({
                       setDrawerOpen(false);
                       onOpenNewProduct();
                     }}
-                    className="cv-drawer-btn w-full text-left px-3.5 py-2.5 rounded-xl bg-transparent hover:bg-[#17150f] text-[#5AA5FF] border border-transparent hover:border-[#1877F2]/20 transition flex items-center gap-3"
+                    className="cv-drawer-btn w-full text-left px-3.5 py-2.5 rounded-xl bg-transparent hover:bg-[#EFF6FF] text-[#1877F2] border border-transparent hover:border-[#1877F2]/20 transition flex items-center gap-3"
                   >
                     <PlusCircle className="w-4 h-4 text-[#1877F2]" />
                     <span>+ Criar Anúncio</span>
@@ -465,7 +465,7 @@ export function Navbar({
                     setDrawerOpen(false);
                     handleNotificationsClick();
                   }}
-                  className="cv-drawer-btn w-full text-left px-3.5 py-2.5 rounded-xl bg-transparent hover:bg-[#17150f] text-[#17233B] border border-transparent hover:border-[#1877F2]/20 transition flex items-center justify-between"
+                  className="cv-drawer-btn w-full text-left px-3.5 py-2.5 rounded-xl bg-transparent hover:bg-[#EFF6FF] text-[#17233B] border border-transparent hover:border-[#1877F2]/20 transition flex items-center justify-between"
                 >
                   <div className="flex items-center gap-3">
                     <Bell className="w-4 h-4 text-[#1877F2]" />
@@ -481,7 +481,7 @@ export function Navbar({
                 <button
                   type="button"
                   onClick={() => navigateTo("dashboard")}
-                  className="cv-drawer-btn w-full text-left px-3.5 py-2.5 rounded-xl bg-transparent hover:bg-[#17150f] text-[#17233B] border border-transparent hover:border-[#1877F2]/20 transition flex items-center gap-3"
+                  className="cv-drawer-btn w-full text-left px-3.5 py-2.5 rounded-xl bg-transparent hover:bg-[#EFF6FF] text-[#17233B] border border-transparent hover:border-[#1877F2]/20 transition flex items-center gap-3"
                 >
                   <Settings className="w-4 h-4 text-[#1877F2]" />
                   <span>Configurações</span>
@@ -492,11 +492,11 @@ export function Navbar({
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => setDrawerOpen(false)}
-                  className="cv-drawer-btn w-full text-left px-3.5 py-2.5 rounded-xl bg-[#F5F8FC] hover:bg-[#201d14] text-[#5AA5FF] transition flex items-center justify-between border border-[#1877F2]/30 cursor-pointer my-1"
+                  className="cv-drawer-btn w-full text-left px-3.5 py-2.5 rounded-xl bg-[#F5F8FC] hover:bg-[#EAF3FF] text-[#1877F2] transition flex items-center justify-between border border-[#1877F2]/30 cursor-pointer my-1"
                 >
                   <div className="flex flex-col">
                     <span className="font-bold text-xs">Konecta Angola</span>
-                    <span className="text-[10px] text-[#aaa69a]">Plataforma mãe</span>
+                    <span className="text-[10px] text-[#667085]">Plataforma mãe</span>
                   </div>
                   <ExternalLink className="w-4 h-4 text-[#1877F2] shrink-0" />
                 </a>
@@ -507,7 +507,7 @@ export function Navbar({
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => setDrawerOpen(false)}
-                    className="w-full text-left px-3.5 py-2.5 rounded-xl bg-[#F5F8FC] hover:bg-[#201d14] text-[#5AA5FF] transition flex items-center justify-between border border-[#1877F2]/30 cursor-pointer my-1"
+                    className="w-full text-left px-3.5 py-2.5 rounded-xl bg-[#F5F8FC] hover:bg-[#EAF3FF] text-[#1877F2] transition flex items-center justify-between border border-[#1877F2]/30 cursor-pointer my-1"
                   >
                     <div className="flex items-center gap-2.5">
                       <Smartphone className="w-4 h-4 text-[#1877F2]" />
@@ -522,7 +522,7 @@ export function Navbar({
 
               {/* Alternar Tipo de Perfil */}
               <div className="p-3.5 bg-[#F5F8FC] rounded-2xl border border-[#1877F2]/25 space-y-2">
-                <span className="text-[11px] font-bold text-[#aaa69a] uppercase tracking-wider block">
+                <span className="text-[11px] font-bold text-[#667085] uppercase tracking-wider block">
                   Tipo de Perfil ({isEmployer ? "Empresa" : "Candidato"})
                 </span>
                 <button
@@ -531,7 +531,7 @@ export function Navbar({
                     handleSwitchClick();
                     setDrawerOpen(false);
                   }}
-                  className="cv-drawer-btn w-full bg-[#17150f] hover:bg-[#201d14] border border-[#1877F2]/30 text-[#5AA5FF] font-bold px-3 py-2 rounded-xl text-xs transition flex items-center justify-center gap-2"
+                  className="cv-drawer-btn w-full bg-[#EFF6FF] hover:bg-[#EAF3FF] border border-[#1877F2]/30 text-[#1877F2] font-bold px-3 py-2 rounded-xl text-xs transition flex items-center justify-center gap-2"
                 >
                   <ArrowLeftRight className="w-4 h-4 text-[#1877F2]" />
                   <span>
@@ -551,7 +551,7 @@ export function Navbar({
                   onLogout?.();
                   setDrawerOpen(false);
                 }}
-                className="cv-drawer-btn w-full bg-[#1a1111] hover:bg-[#2a1515] border border-red-500/30 text-red-400 font-bold px-4 py-2.5 rounded-xl text-xs transition flex items-center justify-center gap-2"
+                className="cv-drawer-btn w-full bg-[#FEF2F2] hover:bg-[#FEE2E2] border border-red-500/30 text-red-400 font-bold px-4 py-2.5 rounded-xl text-xs transition flex items-center justify-center gap-2"
               >
                 <LogOut className="w-4 h-4" />
                 <span>Terminar Sessão</span>
