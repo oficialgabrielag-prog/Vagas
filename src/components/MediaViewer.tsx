@@ -107,7 +107,6 @@ export const MediaViewer: React.FC<MediaViewerProps> = ({ media, initialIndex = 
               <video
                 src={currentMedia.url}
                 muted
-                defaultMuted
                 playsInline
                 preload="metadata"
                 onVolumeChange={e => { if (!e.currentTarget.muted) e.currentTarget.muted = true; }}
