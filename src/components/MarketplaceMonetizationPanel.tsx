@@ -89,6 +89,9 @@ export const MarketplaceMonetizationPanel: React.FC<Props> = ({ currentUser, pro
     if (!payerName.trim() || !reference.trim() || !proof) {
       setMessage('Preenche o nome do titular, a referência e anexa o comprovativo.'); return;
     }
+    if (proof.size > 10 * 1024 * 1024) {
+      setMessage('O comprovativo não pode ultrapassar 10 MB.'); return;
+    }
     setBusy(true); setMessage('');
     try {
       const extension = (proof.name.split('.').pop() || 'jpg').toLowerCase();
@@ -169,16 +172,16 @@ export const MarketplaceMonetizationPanel: React.FC<Props> = ({ currentUser, pro
 
   return (
     <section className="rounded-3xl border border-blue-100 bg-white shadow-sm overflow-hidden">
-      <div className="bg-gradient-to-r from-[#0866FF] to-[#0757D9] text-white p-5 sm:p-6">
+      <div className="bg-white text-slate-900 p-5 sm:p-6 border-b border-blue-100">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[.16em] text-blue-100">CuneneVagas Marketplace</p>
+            <p className="text-xs font-bold uppercase tracking-[.16em] text-[#0866FF]">CuneneVagas Marketplace</p>
             <h2 className="text-xl sm:text-2xl font-black mt-1">Dá mais visibilidade ao teu negócio.</h2>
-            <p className="text-sm text-blue-50 mt-1">Planos e publicidade com activação após confirmação manual.</p>
+            <p className="text-sm text-slate-600 mt-1">Planos e publicidade com activação após confirmação manual.</p>
           </div>
           <div className="flex gap-2">
-            <button type="button" onClick={() => setTab('plans')} className={`px-4 py-2 rounded-xl text-sm font-bold ${tab === 'plans' ? 'bg-white text-[#0866FF]' : 'bg-white/15 text-white'}`}>Planos</button>
-            {isAdmin && <button type="button" onClick={() => setTab('admin')} className={`px-4 py-2 rounded-xl text-sm font-bold ${tab === 'admin' ? 'bg-white text-[#0866FF]' : 'bg-white/15 text-white'}`}>Administração</button>}
+            <button type="button" onClick={() => setTab('plans')} className={`px-4 py-2 rounded-xl text-sm font-bold ${tab === 'plans' ? 'bg-[#0866FF] text-white' : 'bg-blue-50 text-[#0866FF]'}`}>Planos</button>
+            {isAdmin && <button type="button" onClick={() => setTab('admin')} className={`px-4 py-2 rounded-xl text-sm font-bold ${tab === 'admin' ? 'bg-[#0866FF] text-white' : 'bg-blue-50 text-[#0866FF]'}`}>Administração</button>}
           </div>
         </div>
       </div>
@@ -212,7 +215,7 @@ export const MarketplaceMonetizationPanel: React.FC<Props> = ({ currentUser, pro
               <div className="grid sm:grid-cols-2 gap-3">
                 <label className="block text-sm font-semibold text-slate-700">Método de pagamento
                   <select value={paymentMethod} onChange={e => setPaymentMethod(e.target.value)} className="mt-1 w-full rounded-xl border border-slate-200 bg-white p-3">
-                    <option>Transferência bancária</option><option>Depósito bancário</option><option>Multicaixa Express</option><option>Outro</option>
+                    <option>Transferência bancária</option><option>Depósito bancário</option><option>Xpress</option><option>Unitel Money</option><option>Multicaixa Express</option><option>Outro</option>
                   </select>
                 </label>
                 <label className="block text-sm font-semibold text-slate-700">Nome do titular
