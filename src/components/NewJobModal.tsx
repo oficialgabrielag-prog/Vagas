@@ -126,14 +126,20 @@ export const NewJobModal: React.FC<NewJobModalProps> = ({
 
       let examObj: Exam | undefined;
       if (hasExam && questions.length > 0) {
-        const examId = 'exam-' + Date.now();
+        const makeUuid = () => typeof crypto !== 'undefined' && crypto.randomUUID
+          ? crypto.randomUUID()
+          : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+              const r = Math.random() * 16 | 0;
+              return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+            });
+        const examId = makeUuid();
         const formattedQuestions: ExamQuestion[] = questions.map((q, idx) => ({
-          id: q.id || 'q-' + idx + '-' + Date.now(),
+          id: makeUuid(),
           exam_id: examId,
           question_text: q.question_text || 'Pergunta ' + (idx + 1),
           question_type: q.question_type,
           options: q.options,
-          correct_answer: btoa(encodeURIComponent(q.correct_answer)), // Obfuscated fallback
+          correct_answer: '', // A resposta correta permanece apenas na tabela protegida de gabaritos
           explanation: q.explanation,
           points: q.points || 10,
           is_required: true
@@ -153,7 +159,7 @@ export const NewJobModal: React.FC<NewJobModalProps> = ({
         };
       }
 
-      await StoreService.saveJob({
+      const createdJob = await StoreService.saveJob({
         employer_id: currentUser.id,
         title,
         company_name: currentUser.company_name || currentUser.full_name,
@@ -176,6 +182,10 @@ export const NewJobModal: React.FC<NewJobModalProps> = ({
         exam: examObj,
         employer: currentUser
       });
+
+      if (examObj) {
+        await StoreService.createRecruitmentExam(createdJob, examObj, questions);
+      }
 
       onJobCreated();
       onClose();
@@ -446,7 +456,7 @@ export const NewJobModal: React.FC<NewJobModalProps> = ({
                           >
                             <option value="multiple_choice">Escolha Múltipla</option>
                             <option value="true_false">Verdadeiro/Falso</option>
-                            <option value="short_answer">Resposta Escrita Curta</option>
+                             
                           </select>
                           {questions.length > 1 && (
                             <button
