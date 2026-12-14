@@ -1698,91 +1698,94 @@ export const StoreService = {
     const localJobs = this.getJobs();
     const deletedJobIds = this.getDeletedIds('jobs');
     try {
-      // Official production table: 'jobs'
-      const { data, error } = await supabase
-        .from('jobs')
-        .select('*')
-        .order('created_at', { ascending: false });
+      // Read both current and legacy public job tables; legacy rows are still valid records.
+      const [jobsResult, legacyResult] = await Promise.all([
+        supabase.from('jobs').select('*').order('created_at', { ascending: false }),
+        supabase.from('vagas').select('id,empresa_id,titulo,descricao,salario,municipio,ativa,criado_em').order('criado_em', { ascending: false })
+      ]);
 
-      if (error || !data) {
-        return localJobs.filter(j => !deletedJobIds.has(j.id));
+      if (jobsResult.error) {
+        console.warn('Erro ao carregar jobs:', jobsResult.error.message);
       }
-
-      // Filtrar estritamente vagas que o utilizador já apagou
-      let rawData = data.filter((rj: any) => rj && rj.id && !deletedJobIds.has(rj.id));
-
-      // Fetch company profiles to enrich company names if possible
-      const companyIds = Array.from(new Set(rawData.map((j: any) => j.employer_id || j.company_id).filter(Boolean)));
+      const rawData = (jobsResult.data || []).filter((row: any) => row?.id && !deletedJobIds.has(row.id));
+      const profileIds = Array.from(new Set(rawData.map((job: any) => job.employer_id || job.company_id).filter(Boolean)));
       const profileMap = new Map<string, any>();
-      if (companyIds.length > 0) {
-        try {
-          const { data: profs } = await supabase.from('profiles').select('*').in('id', companyIds);
-          if (profs) profs.forEach(p => profileMap.set(p.id, p));
-        } catch {}
+      if (profileIds.length) {
+        const { data: profiles } = await supabase.from('profiles').select('id,full_name,avatar_url').in('id', profileIds);
+        profiles?.forEach((profile: any) => profileMap.set(profile.id, profile));
       }
 
-      const remoteJobs: Job[] = rawData.map((rj: any) => {
+      const remoteJobs: Job[] = rawData.map((row: any) => {
         let meta: any = {};
-        let cleanDesc = rj.descricao || rj.description || '';
-        const metaMatch = cleanDesc.match(/<!--META:([\s\S]*?)-->/);
+        let description = row.descricao || row.description || '';
+        const metaMatch = description.match(/<!--META:([\\s\\S]*?)-->/);
         if (metaMatch) {
-          try {
-            meta = JSON.parse(metaMatch[1]);
-            cleanDesc = cleanDesc.replace(metaMatch[0], '').trim();
-          } catch {}
+          try { meta = JSON.parse(metaMatch[1]); description = description.replace(metaMatch[0], '').trim(); } catch {}
         }
-
-        const employerId = rj.employer_id || rj.company_id || meta.employer_id || '';
-        const prof = profileMap.get(employerId);
-        const compName = rj.company_name || meta.company_name || prof?.full_name || rj.empresa || 'Empresa Registada';
-        const compLogo = rj.company_logo || meta.company_logo || prof?.avatar_url || '';
-
-        let reqs: string[] = [];
-        if (Array.isArray(rj.requisitos)) {
-          reqs = rj.requisitos;
-        } else if (typeof rj.requisitos === 'string' && rj.requisitos.trim().length > 0) {
-          reqs = rj.requisitos.split('\n').map((s: string) => s.trim()).filter(Boolean);
-        } else if (Array.isArray(meta.requirements)) {
-          reqs = meta.requirements;
-        }
-
-        const salary = Number(rj.salario) || meta.salary_min || undefined;
-        const finalStatus = rj.status || meta.status || 'active';
-
+        const employerId = row.employer_id || row.company_id || meta.employer_id || '';
+        const profile = profileMap.get(employerId);
+        const salary = Number(row.salario) || meta.salary_min || undefined;
         return {
-          id: rj.id,
+          id: row.id,
           employer_id: employerId,
-          title: rj.titulo || rj.title || 'Vaga de Emprego',
-          description: cleanDesc,
-          company_name: compName,
-          company_logo: compLogo,
-          municipality: rj.municipio || rj.municipality || meta.municipality || 'Ondjiva',
-          category: meta.category || 'Outros',
-          requirements: reqs,
+          title: row.titulo || row.title || 'Vaga de Emprego',
+          description,
+          company_name: row.company_name || meta.company_name || profile?.full_name || row.empresa || 'Empresa Registada',
+          company_logo: row.company_logo || meta.company_logo || profile?.avatar_url || '',
+          municipality: row.municipio || row.municipality || meta.municipality || 'Ondjiva',
+          category: meta.category || row.categoria || row.category || 'Outros',
+          requirements: Array.isArray(meta.requirements) ? meta.requirements : (typeof row.requisitos === 'string' ? row.requisitos.split('\\n').filter(Boolean) : []),
           benefits: Array.isArray(meta.benefits) ? meta.benefits : [],
           vacancies_count: meta.vacancies_count || 1,
-          contract_type: rj.tipo_contrato || meta.contract_type || 'Tempo Inteiro',
+          contract_type: row.tipo_contrato || meta.contract_type || 'Tempo Inteiro',
           experience_level: meta.experience_level || 'Intermédio',
           salary_min: salary,
           salary_max: meta.salary_max || salary,
           salary_currency: meta.salary_currency || 'AOA',
-          whatsapp: rj.whatsapp_contato || meta.whatsapp || '',
+          whatsapp: row.whatsapp_contato || meta.whatsapp || '',
           email: meta.email || '',
-          status: finalStatus,
+          status: row.status || meta.status || 'active',
           has_exam: !!meta.has_exam || !!meta.exam,
           exam: meta.exam || undefined,
-          created_at: rj.created_at || new Date().toISOString()
+          created_at: row.created_at || new Date().toISOString()
         } as Job;
       });
 
-      const remoteIds = new Set(remoteJobs.map(j => j.id));
-      const localOnly = localJobs.filter(j => !remoteIds.has(j.id) && !deletedJobIds.has(j.id) && !j.id?.startsWith('job-fake'));
-      const merged = [...remoteJobs, ...localOnly];
+      const legacyJobs: Job[] = (legacyResult.data || [])
+        .filter((row: any) => row?.id && !deletedJobIds.has(row.id))
+        .map((row: any) => ({
+          id: row.id,
+          employer_id: row.empresa_id || '',
+          title: row.titulo || 'Vaga de Emprego',
+          description: row.descricao || '',
+          company_name: 'Empresa anunciante',
+          company_logo: '',
+          municipality: row.municipio || 'Cunene',
+          category: 'Oportunidade',
+          requirements: [],
+          benefits: [],
+          vacancies_count: 1,
+          contract_type: 'Não especificado',
+          experience_level: 'Não especificado',
+          salary_min: row.salario && Number.isFinite(Number(row.salario)) ? Number(row.salario) : undefined,
+          salary_currency: 'AOA',
+          status: row.ativa === false ? 'closed' : 'active',
+          has_exam: false,
+          created_at: row.criado_em || new Date().toISOString()
+        } as Job));
 
+      const allRemote = [...remoteJobs, ...legacyJobs];
+      const uniqueRemote = Array.from(new Map(allRemote.map(job => [job.id, job])).values());
+      const remoteIds = new Set(uniqueRemote.map(job => job.id));
+      const localOnly = localJobs.filter(job => !remoteIds.has(job.id) && !deletedJobIds.has(job.id) && !job.id?.startsWith('job-fake'));
+      const merged = [...uniqueRemote, ...localOnly].sort((a, b) =>
+        new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime()
+      );
       safeSetItem(STORAGE_KEYS.JOBS, JSON.stringify(merged));
       return merged;
-    } catch {
-      return localJobs.filter(j => !deletedJobIds.has(j.id));
+    } catch (err) {
+      console.warn('Erro ao carregar vagas; a cópia local será mantida:', err);
+      return localJobs.filter(job => !deletedJobIds.has(job.id));
     }
   },
 
