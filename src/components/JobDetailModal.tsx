@@ -37,6 +37,7 @@ export const JobDetailModal: React.FC<JobDetailModalProps> = ({
   const [autoFilledFields, setAutoFilledFields] = useState<{ profession?: boolean; municipality?: boolean; summary?: boolean }>({});
   const [cvFileName, setCvFileName] = useState('');
   const [applied, setApplied] = useState(false);
+  const [submittedApplicationId, setSubmittedApplicationId] = useState<string | undefined>(undefined);
   const [error, setError] = useState('');
 
   // Editable candidate snapshot fields before applying
@@ -191,7 +192,8 @@ export const JobDetailModal: React.FC<JobDetailModalProps> = ({
       });
 
       // 2. Apply with snapshot data and await real Supabase persistence confirmation
-      await StoreService.applyToJob(job.id, updatedProfile, coverLetter, cvUrl || currentUser.cv_url);
+      const submittedApplication = await StoreService.applyToJob(job.id, updatedProfile, coverLetter, cvUrl || currentUser.cv_url);
+      setSubmittedApplicationId(submittedApplication?.id);
       setApplied(true);
       setTimeout(() => {
         onSuccessApply();
@@ -237,7 +239,7 @@ export const JobDetailModal: React.FC<JobDetailModalProps> = ({
           }
         }}
       />
-      <div className="bg-white rounded-3xl shadow-2xl w-full max-w-3xl overflow-hidden border border-slate-100 my-8">
+      <div className="bg-white rounded-3xl shadow-2xl w-full max-w-5xl max-h-[94dvh] overflow-hidden border border-slate-100 my-3 sm:my-5">
         {/* Header Banner */}
         <div className="bg-[#0866FF] p-6 text-white relative">
           <button
@@ -316,7 +318,7 @@ export const JobDetailModal: React.FC<JobDetailModalProps> = ({
         </div>
 
         {/* Detailed Body */}
-        <div className="p-6 space-y-6 max-h-[65vh] overflow-y-auto">
+        <div className="p-6 space-y-6 max-h-[76dvh] overflow-y-auto">
           {error && (
             <div className="bg-red-50 text-red-600 p-3 rounded-xl text-sm font-semibold">
               {error}
@@ -389,7 +391,24 @@ export const JobDetailModal: React.FC<JobDetailModalProps> = ({
             <div className="bg-emerald-50 text-emerald-700 p-6 rounded-2xl text-center space-y-4">
               <CheckCircle2 className="w-12 h-12 text-emerald-600 mx-auto" />
               <h3 className="text-lg font-bold">Candidatura Enviada com Sucesso!</h3>
-              <p className="text-sm">Os seus dados atualizados e currículo foram registados.</p>
+              <p className="text-sm">Os seus dados actualizados e currículo foram registados.</p>
+              {job.has_exam && job.exam && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!submittedApplicationId) {
+                      setError('A candidatura foi enviada, mas ainda estamos a confirmar o registo. Aguarda um instante e abre novamente a vaga.');
+                      return;
+                    }
+                    onClose();
+                    onOpenExam(job.exam!, submittedApplicationId, job);
+                  }}
+                  className="mx-auto inline-flex w-full max-w-sm items-center justify-center gap-2 rounded-xl bg-[#0866FF] px-5 py-3.5 text-sm font-extrabold text-white shadow-md hover:bg-[#0554D8]"
+                >
+                  <Award className="h-5 w-5" />
+                  Iniciar Exame Agora
+                </button>
+              )}
               {job.has_exam && job.exam && (() => {
                 const compObj = companies.find(c => c.id === job.employer_id || c.company_name === job.company_name);
                 const rawCompanyPhone = job.whatsapp || compObj?.company?.whatsapp || compObj?.company?.phone || compObj?.whatsapp || compObj?.phone;
