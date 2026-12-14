@@ -27,6 +27,8 @@ import { CommunityPage } from './pages/CommunityPage';
 import { CompaniesPage } from './pages/CompaniesPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { LegalPage } from './pages/LegalPage';
+import { FeaturedPage } from './pages/FeaturedPage';
+import { MembersPage } from './pages/MembersPage';
 
 // Perfil de Candidato e Empresa
 import { CandidateProfileView } from './components/CandidateProfileView';
@@ -369,6 +371,14 @@ export function App() {
       title: 'Feed da Comunidade — CuneneVagas',
       description: 'Publicações, debates profissionais, novidades de emprego e negócios na comunidade do Cunene.'
     },
+    featured: {
+      title: 'Destaques — CuneneVagas',
+      description: 'Conteúdos e produtos com promoção paga e validada na CuneneVagas.'
+    },
+    members: {
+      title: 'Todos os membros — CuneneVagas',
+      description: 'Directório público de candidatos e empresas registados na CuneneVagas.'
+    },
     candidates: {
       title: 'Candidatos e Talentos no Cunene',
       description: 'Descobre profissionais qualificados e candidatos disponíveis em Ondjiva, Namacunde, Xangongo e todo o Cunene.'
@@ -531,6 +541,21 @@ export function App() {
               setIsAuthModalOpen(true);
             }}
             onProductDeleted={refreshAll}
+          />
+        )}
+
+        {currentTab === 'featured' && (
+          <FeaturedPage
+            products={products}
+            onSelectProduct={(p) => setSelectedProduct(p)}
+            onSelectPost={(p) => setSelectedPost(p)}
+          />
+        )}
+
+        {currentTab === 'members' && (
+          <MembersPage
+            onSelectCompany={(c) => setSelectedCompany(c)}
+            onSelectCandidate={(c) => setSelectedCandidate(c)}
           />
         )}
 
