@@ -39,7 +39,7 @@ export const ExamReviewQueue: React.FC = () => {
 
   const open=async(item:PendingAttempt)=>{
     setSelected(item);setScores({});setNote('');setFeedback('');setError('');
-    const {data,error:qError}=await supabase.from('recruitment_exam_questions').select('id,question_text,points,position').eq('exam_id',item.exam_id).eq('question_type','short_answer').order('position',{ascending:true});
+    const {data,error:qError}=await supabase.from('recruitment_exam_questions').select('id,question_text,points,position').eq('exam_id',item.exam_id).eq('question_type','short_answer').eq('question_type','short_answer').order('position',{ascending:true});
     if(qError){setError(qError.message);return;}
     const questionRows=(data||[]) as WrittenQuestion[];
     const {data:keyRows,error:keyError}=await supabase.from('recruitment_exam_answer_keys').select('question_id,correct_text').in('question_id',questionRows.map(q=>q.id));
