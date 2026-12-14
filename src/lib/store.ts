@@ -2080,8 +2080,21 @@ export const StoreService = {
     const fullDesc = `<!--META:${JSON.stringify(meta)}-->\n${newJob.description || ''}`;
     const cleanSalary = newJob.salary_min ? Number(newJob.salary_min) : (newJob.salary_max ? Number(newJob.salary_max) : null);
     
-    const isValidUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(newJob.employer_id || '');
-    const cleanCompanyId = isValidUUID ? newJob.employer_id : null;
+    const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    let cleanCompanyId = newJob.company_id && uuidPattern.test(newJob.company_id) ? newJob.company_id : null;
+    if (!cleanCompanyId) {
+      const { data: companyByUser, error: companyLookupError } = await supabase
+        .from('companies').select('id').eq('user_id', newJob.employer_id).maybeSingle();
+      if (companyLookupError) throw companyLookupError;
+      cleanCompanyId = companyByUser?.id || null;
+    }
+    if (!cleanCompanyId && uuidPattern.test(newJob.employer_id || '')) {
+      const { data: companyById, error: companyIdError } = await supabase
+        .from('companies').select('id').eq('id', newJob.employer_id).maybeSingle();
+      if (companyIdError) throw companyIdError;
+      cleanCompanyId = companyById?.id || null;
+    }
+    if (!cleanCompanyId) throw new Error('A conta ainda não tem um perfil empresarial válido. Completa o registo da empresa antes de publicar vagas.');
     const reqsText = Array.isArray(newJob.requirements) ? newJob.requirements.join('\n') : (newJob.requirements || '');
 
     const dbJob: any = {
