@@ -19,7 +19,7 @@ export const ExamReviewQueue: React.FC = () => {
   const load=async()=>{
     setLoading(true);setError('');
     try{
-      const {data,error:attemptError}=await supabase.from('recruitment_exam_attempts').select('*').eq('status','submitted').neq('review_status','released').order('submitted_at',{ascending:true});
+      const {data,error:attemptError}=await supabase.from('recruitment_exam_attempts').select('*').eq('status','completed').neq('review_status','released').order('submitted_at',{ascending:true});
       if(attemptError)throw attemptError;
       const rows=data||[];
       const ids=[...new Set(rows.map((r:any)=>r.exam_id))];
