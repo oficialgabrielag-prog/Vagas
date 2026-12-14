@@ -2635,20 +2635,18 @@ export const StoreService = {
     return updatedProd;
   },
 
-  deleteProduct(productId: string): void {
-    this.addDeletedId('products', productId);
-    const products = this.getProducts();
-    const updated = products.filter(p => p.id !== productId);
-    safeSetItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(updated));
-
-    // Target official table only
-    supabase.from('marketplace').delete().eq('id', productId).then(({ error }) => {
-      if (error) console.log('Supabase marketplace delete note:', error.message);
-    });
-
+  async deleteProduct(productId: string): Promise<boolean> {
     try {
-      window.dispatchEvent(new CustomEvent('cunene_product_deleted', { detail: { productId } }));
-    } catch {}
+      const { error } = await supabase.from('marketplace').delete().eq('id', productId);
+      if (error) throw error;
+      this.addDeletedId('products', productId);
+      safeSetItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(this.getProducts().filter(p => p.id !== productId)));
+      try { window.dispatchEvent(new CustomEvent('cunene_product_deleted', { detail: { productId } })); } catch {}
+      return true;
+    } catch (error) {
+      console.error('Falha ao excluir produto no servidor:', error);
+      throw error;
+    }
   },
 
   getVisitorId(): string {
@@ -3281,21 +3279,20 @@ export const StoreService = {
     this.commitPostsCache(updated);
   },
 
-  deletePost(postId: string): void {
-    postsFetchEpoch++;
-    recentlyCreatedPosts.delete(postId);
-    this.addDeletedId('posts', postId);
-    const posts = this.getPosts();
-    const updated = posts.filter(p => p.id !== postId);
-    this.commitPostsCache(updated);
-
-    supabase.from('community_posts').delete().eq('id', postId).then(({ error }) => {
-      if (error) console.log('Supabase community_posts delete note:', error.message);
-    });
-
+  async deletePost(postId: string): Promise<boolean> {
     try {
-      window.dispatchEvent(new CustomEvent('cunene_post_deleted', { detail: { postId } }));
-    } catch {}
+      const { error } = await supabase.from('community_posts').delete().eq('id', postId);
+      if (error) throw error;
+      postsFetchEpoch++;
+      recentlyCreatedPosts.delete(postId);
+      this.addDeletedId('posts', postId);
+      this.commitPostsCache(this.getPosts().filter(p => p.id !== postId));
+      try { window.dispatchEvent(new CustomEvent('cunene_post_deleted', { detail: { postId } })); } catch {}
+      return true;
+    } catch (error) {
+      console.error('Falha ao excluir publicação no servidor:', error);
+      throw error;
+    }
   },
 
   // Exams - PRODUCTION SECURE LOGIC
