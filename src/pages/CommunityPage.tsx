@@ -302,8 +302,13 @@ export const CommunityPage: React.FC<CommunityPageProps> = ({
       message: msg,
       actionText: 'Excluir',
       isConfirm: true,
-      onConfirm: () => {
-        StoreService.deletePost(postId);
+      onConfirm: async () => {
+        try {
+          await StoreService.deletePost(postId);
+          setDialogAlert({ message: 'Publicação excluída com sucesso.', actionText: 'Fechar' });
+        } catch (error) {
+          setDialogAlert({ message: toUserErrorMessage(error, 'Não foi possível excluir. Verifica as permissões e tenta novamente.'), actionText: 'Fechar' });
+        }
       }
     });
   };
