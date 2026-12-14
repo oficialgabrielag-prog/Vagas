@@ -189,8 +189,8 @@ export const NewJobModal: React.FC<NewJobModalProps> = ({
 
       onJobCreated();
       onClose();
-    } catch {
-      setError('Erro ao criar vaga. Tente novamente.');
+    } catch (err: any) {
+      setError(err?.message || 'Erro ao criar vaga. Tente novamente.');
     } finally {
       setSubmitting(false);
     }
@@ -449,6 +449,12 @@ export const NewJobModal: React.FC<NewJobModalProps> = ({
                               if (newType === 'true_false') {
                                 updated[idx].options = ['Verdadeiro', 'Falso'];
                                 updated[idx].correct_answer = 'Verdadeiro';
+                              } else if (newType === 'short_answer') {
+                                updated[idx].options = [];
+                                updated[idx].correct_answer = '';
+                              } else if (updated[idx].options.length < 2) {
+                                updated[idx].options = ['Opção A', 'Opção B', 'Opção C'];
+                                updated[idx].correct_answer = 'Opção A';
                               }
                               setQuestions(updated);
                             }}
@@ -456,6 +462,7 @@ export const NewJobModal: React.FC<NewJobModalProps> = ({
                           >
                             <option value="multiple_choice">Escolha Múltipla</option>
                             <option value="true_false">Verdadeiro/Falso</option>
+                            <option value="short_answer">Resposta escrita (avaliação manual)</option>
                              
                           </select>
                           {questions.length > 1 && (
@@ -482,6 +489,12 @@ export const NewJobModal: React.FC<NewJobModalProps> = ({
                         className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs"
                       />
 
+                      {q.question_type === 'short_answer' && (
+                        <div className="rounded-xl border border-blue-100 bg-blue-50 p-3 text-xs text-blue-900">
+                          O candidato escreverá livremente. A resposta será avaliada pela empresa após a submissão.
+                        </div>
+                      )}
+
                       {q.question_type === 'multiple_choice' && (
                         <div className="space-y-1">
                           <span className="text-[11px] font-semibold text-slate-500">Opções (separadas por vírgula):</span>
@@ -498,7 +511,7 @@ export const NewJobModal: React.FC<NewJobModalProps> = ({
                         </div>
                       )}
 
-                      <div>
+                      {q.question_type !== 'short_answer' && <div>
                         <span className="text-[11px] font-semibold text-slate-500">
                           {q.question_type === 'true_false' ? 'Resposta Correta (Verdadeiro ou Falso):' : 'Resposta Correta Exata:'}
                         </span>
@@ -528,7 +541,11 @@ export const NewJobModal: React.FC<NewJobModalProps> = ({
                             className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs"
                           />
                         )}
-                      </div>
+                      </div>}
+                      {q.question_type === 'short_answer' && <div>
+                        <label className="text-[11px] font-semibold text-slate-500">Critérios para o avaliador (opcional)</label>
+                        <textarea rows={2} value={q.correct_answer} onChange={e => { const updated=[...questions]; updated[idx].correct_answer=e.target.value; setQuestions(updated); }} placeholder="Indica os pontos que devem constar numa boa resposta..." className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs mt-1" />
+                      </div>}
                       
                       <div>
                         <span className="text-[11px] font-semibold text-slate-500">Explicação / Feedback (Opcional):</span>
