@@ -11,6 +11,7 @@ import { StoriesBar } from '../components/StoriesBar';
 import { CompaniesHorizontalCarousel } from '../components/CompaniesHorizontalCarousel';
 import { JobsHorizontalCarousel } from '../components/JobsHorizontalCarousel';
 import { ProductsHorizontalCarousel } from '../components/ProductsHorizontalCarousel';
+import { CandidatesHorizontalCarousel } from '../components/CandidatesHorizontalCarousel';
 import '../components/platform-modules.css';
 
 interface HomeProps {
@@ -273,6 +274,13 @@ export const Home: React.FC<HomeProps> = ({
         onViewAll={() => setCurrentTab('companies')}
         title="Todas as Empresas Registadas no Cunene"
         subtitle="Conheça todos os nossos parceiros, lojas e empregadores locais"
+      />
+
+      {/* CARROSSEL DE PROFISSIONAIS */}
+      <CandidatesHorizontalCarousel
+        candidates={visibleFeaturedCandidates}
+        onSelectCandidate={onSelectCandidate}
+        onViewAll={() => setCurrentTab('profile')}
       />
 
       {/* CARROSSEL DE TODOS OS PRODUTOS DO MARKETPLACE */}
