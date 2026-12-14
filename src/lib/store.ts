@@ -2767,7 +2767,7 @@ export const StoreService = {
             .from('community_posts')
             .select('*')
             .order('created_at', { ascending: false })
-            .limit(60),
+            .limit(1000),
           supabase
             .from('feed_publico')
             .select('id,tipo,author_id,author_type,author_name,author_avatar,company_id,titulo,content,image_url,category,likes_count,comments_count,created_at')
