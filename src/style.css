@@ -1110,3 +1110,71 @@ button { cursor: pointer; }
   }
 }
 
+
+
+/* CuneneVagas — identidade visual inspirada na referência KONECTA */
+:root {
+  color-scheme: light;
+  --cv-blue: #1877F2;
+  --cv-blue-dark: #166FE5;
+  --cv-blue-soft: #EAF3FF;
+  --cv-ink: #101828;
+  --cv-muted: #667085;
+  --cv-line: #E5EAF1;
+  --cv-surface: #FFFFFF;
+  --cv-page: #F5F7FB;
+  --gold: #1877F2;
+  --gold-light: #1877F2;
+  --gold-dark: #166FE5;
+  --panel: #FFFFFF;
+  --panel-2: #F5F7FB;
+  --border: #E5EAF1;
+  --muted: #667085;
+}
+html, body, #root { background: #FFFFFF !important; color: var(--cv-ink) !important; }
+body { background: #FFFFFF !important; color: var(--cv-ink) !important; }
+.app-shell, .main-area, .dashboard, .page-content { background: #FFFFFF !important; color: var(--cv-ink) !important; }
+.sidebar { background: #FFFFFF !important; border-right: 1px solid var(--cv-line) !important; }
+.sidebar-brand h2, .sidebar-brand h2 span { color: var(--cv-ink) !important; }
+.brand-mark { color: #FFFFFF !important; background: var(--cv-blue) !important; border: 0 !important; box-shadow: 0 8px 22px #1877F233 !important; }
+.topbar { background: rgba(255,255,255,.94) !important; border-bottom: 1px solid var(--cv-line) !important; }
+.search-box { background: #F1F4F8 !important; border: 1px solid var(--cv-line) !important; }
+.search-box input { color: var(--cv-ink) !important; }
+.search-box input::placeholder { color: #98A2B3 !important; }
+.topbar-user { color: var(--cv-ink) !important; }
+.nav-item { color: #344054 !important; }
+.nav-item:hover, .nav-item.active { color: var(--cv-blue) !important; background: var(--cv-blue-soft) !important; border-color: transparent !important; box-shadow: none !important; }
+.nav-icon, .nav-item.active .nav-icon, .topbar-bell { color: var(--cv-blue) !important; }
+.sidebar-message, .profile-card, .stat-card, .panel, .shortcut-card { background: #FFFFFF !important; border: 1px solid var(--cv-line) !important; color: var(--cv-ink) !important; box-shadow: 0 8px 26px rgba(16,24,40,.05) !important; }
+.hero-banner { border: 0 !important; border-radius: 24px !important; box-shadow: 0 18px 45px rgba(16,24,40,.12) !important; }
+.hero-content h1, .hero-content h2, .section-title h2, .stat-card strong, .profile-line strong { color: var(--cv-ink) !important; }
+.gold-text, .eyebrow { color: var(--cv-blue) !important; }
+.gold-button, .btn-primary, .canva-btn-yellow { background: var(--cv-blue) !important; border-color: var(--cv-blue) !important; color: #FFFFFF !important; box-shadow: 0 8px 20px #1877F226 !important; }
+.gold-button:hover, .btn-primary:hover, .canva-btn-yellow:hover { background: var(--cv-blue-dark) !important; color: #FFFFFF !important; }
+.gold-button:disabled { opacity: .6; }
+.profile-avatar, .stat-icon { background: var(--cv-blue-soft) !important; color: var(--cv-blue) !important; border-color: #B9D6FF !important; }
+.profile-line { border-color: var(--cv-line) !important; }
+.muted, .stat-card span, .profile-card .muted { color: var(--cv-muted) !important; }
+.gold-text, .gold-button, .gold-button *, .gold-text *, .nav-item.active { text-shadow: none !important; }
+[class*="bg-[#080808]"], [class*="bg-[#080807]"], [class*="bg-[#121212]"], [class*="bg-[#11100d]"], [class*="bg-[#17140f]"], [class*="bg-[#181510]"], [class*="bg-[#100d08]"], [class*="bg-[#0d0c09]"] { background-color: #FFFFFF !important; }
+[class*="text-[#F5F1E7]"], [class*="text-[#f8f5eb]"], [class*="text-[#F5D77A]"], [class*="text-[#D4AF37]"], [class*="text-[#e6c34f]"], [class*="text-[#dcae43]"] { color: var(--cv-blue) !important; }
+[class*="border-[#D4AF37]"], [class*="border-[#e6c34f]"], [class*="border-[#dcae43]"] { border-color: #D6E6FC !important; }
+[class*="bg-[#D4AF37]"], [class*="bg-[#F5D77A]"], [class*="bg-[#e6c34f]"] { background-color: var(--cv-blue) !important; color: #FFFFFF !important; }
+[class*="from-[#080808]"], [class*="via-[#080808]"], [class*="to-[#080808]"] { --tw-gradient-from: rgba(16,24,40,.88) var(--tw-gradient-from-position) !important; --tw-gradient-to: rgba(16,24,40,0) var(--tw-gradient-to-position) !important; }
+.cv-reference-intro { max-width: 1120px; margin: 0 auto; padding: 26px 22px 10px; }
+.cv-reference-kicker { color: var(--cv-blue); font-size: 12px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+.cv-reference-title { margin: 8px 0 10px; color: var(--cv-ink); font-size: clamp(32px,6vw,58px); line-height: 1.06; font-weight: 800; letter-spacing: -.045em; }
+.cv-reference-copy { max-width: 680px; color: var(--cv-muted); font-size: clamp(15px,2vw,19px); line-height: 1.8; }
+.cv-reference-carousel { max-width: 1120px; margin: 10px auto 0; padding: 0 18px; }
+.cv-reference-carousel > div { border-radius: 26px !important; overflow: hidden; box-shadow: 0 18px 50px rgba(16,24,40,.13); }
+.cv-reference-about { max-width: 1120px; margin: 46px auto 8px; padding: 0 22px; }
+.cv-reference-about .kicker { color: var(--cv-blue); font-size: 12px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+.cv-reference-about h2 { margin: 14px 0; color: var(--cv-ink); font-size: clamp(28px,5vw,48px); line-height: 1.12; font-weight: 800; letter-spacing: -.04em; }
+.cv-reference-about p { max-width: 760px; color: var(--cv-muted); font-size: clamp(16px,2vw,20px); line-height: 1.8; }
+@media (max-width: 640px) {
+  .cv-reference-intro { padding: 22px 20px 8px; }
+  .cv-reference-carousel { padding: 0 16px; }
+  .cv-reference-carousel > div { border-radius: 22px !important; }
+  .cv-reference-about { margin-top: 38px; padding: 0 20px; }
+  .sidebar { display: none !important; }
+}
