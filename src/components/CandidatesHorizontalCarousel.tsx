@@ -33,7 +33,7 @@ export const CandidatesHorizontalCarousel: React.FC<CandidatesHorizontalCarousel
     const card = el.querySelector<HTMLElement>('[data-carousel-card]');
     el.scrollBy({ left: (direction === 'left' ? -1 : 1) * (card ? card.offsetWidth + 16 : el.clientWidth * .85), behavior: 'smooth' });
   };
-  const visible = candidates.filter(c => c && c.full_name?.trim()).slice(0, 12);
+  const visible = candidates.filter(c => c && c.full_name?.trim());
   if (!visible.length) return null;
   return (
     <section aria-label="Carrossel de profissionais" className="max-w-7xl mx-auto px-4 sm:px-6 my-9 space-y-4">
