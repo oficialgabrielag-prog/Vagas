@@ -19,7 +19,7 @@ export const ExamReviewQueue: React.FC = () => {
   const load=async()=>{
     setLoading(true);setError('');
     try{
-      const {data,error:attemptError}=await supabase.from('recruitment_exam_attempts').select('*').eq('status','submitted').eq('review_status','pending_manual_review').order('submitted_at',{ascending:true});
+      const {data,error:attemptError}=await supabase.from('recruitment_exam_attempts').select('*').eq('status','submitted').neq('review_status','released').order('submitted_at',{ascending:true});
       if(attemptError)throw attemptError;
       const rows=data||[];
       const ids=[...new Set(rows.map((r:any)=>r.exam_id))];
@@ -54,7 +54,7 @@ export const ExamReviewQueue: React.FC = () => {
     for(const q of questions){const value=Number(scores[q.id]);if(!Number.isFinite(value)||value<0||value>Number(q.points)){setError('Confirma as pontuações: cada uma deve ficar entre zero e o máximo de pontos.');return;}manualScores[q.id]=value;}
     setSaving(true);setError('');setFeedback('');
     try{
-      const {data,error:rpcError}=await supabase.rpc('review_recruitment_exam_attempt',{p_attempt_id:selected.id,p_manual_scores:manualScores,p_reviewer_note:note.trim()||null,p_publish:true});
+      const {data,error:rpcError}=await supabase.rpc('review_recruitment_exam_attempt',{p_attempt_id:selected.id,p_manual_scores:manualScores,p_note:note.trim()||null});
       if(rpcError)throw rpcError;
       setFeedback('Resultado final publicado: '+Number(data?.percentage||0)+'%.');
       setSelected(null);await load();
