@@ -40,6 +40,7 @@ export const EmployerProfileView: React.FC<EmployerProfileViewProps> = ({
 }) => {
   const [activeTab, setActiveTab] = useState<'dashboard' | 'store' | 'profile' | 'applications' | 'jobs' | 'payments'>('dashboard');
   const [isEditingProfile, setIsEditingProfile] = useState(false);
+  const [showCompanyDescription, setShowCompanyDescription] = useState(false);
   const [isFollowersModalOpen, setIsFollowersModalOpen] = useState(false);
   const [followers, setFollowers] = useState<FollowerItem[]>(() => StoreService.getFollowers(currentUser.id));
 
@@ -395,9 +396,14 @@ export const EmployerProfileView: React.FC<EmployerProfileViewProps> = ({
       title: 'Excluir Produto?',
       message: 'Tem a certeza de que deseja excluir permanentemente este produto do Marketplace?',
       confirmText: 'Excluir Produto',
-      onConfirm: () => {
-        StoreService.deleteProduct(productId);
-        onProductUpdated();
+      onConfirm: async () => {
+        try {
+          await StoreService.deleteProduct(productId);
+          onProductUpdated();
+          setSuccessMessage('Produto excluído com sucesso.');
+        } catch (error) {
+          setErrorMessage(toUserErrorMessage(error, 'Não foi possível excluir o produto. Tenta novamente.'));
+        }
       }
     });
   };
@@ -1379,9 +1385,14 @@ export const EmployerProfileView: React.FC<EmployerProfileViewProps> = ({
               </div>
               <div>
                 <span className="font-bold text-slate-400 block mb-0.5">Descrição / Slogan</span>
-                <p className="text-slate-700 bg-slate-50 p-3 rounded-xl leading-relaxed">
-                  {company?.description || bio || 'Nenhuma descrição fornecida.'}
+                <p className={`text-slate-700 bg-slate-50 p-3 rounded-xl leading-relaxed ${showCompanyDescription ? '' : 'line-clamp-3'}`}>
+                  {company?.description || bio || 'Descrição não informada.'}
                 </p>
+                {String(company?.description || bio || '').length > 220 && (
+                  <button type="button" onClick={() => setShowCompanyDescription(value => !value)} className="mt-1 text-xs font-bold text-[#1877F2] hover:underline">
+                    {showCompanyDescription ? 'Ver menos' : 'Ver mais'}
+                  </button>
+                )}
               </div>
             </div>
           </div>
