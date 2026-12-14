@@ -346,7 +346,7 @@ export const StoreService = {
     try {
       const { data: directory, error: directoryError } = await supabase
         .from('public_user_directory')
-        .select('id,role,display_name,municipality,created_at,avatar_url')
+        .select('id,role,display_name,municipality,created_at,avatar_url,email_verified')
         .order('created_at', { ascending: false });
 
       if (!directoryError && Array.isArray(directory)) {
@@ -1257,7 +1257,7 @@ export const StoreService = {
         const cached = this.getCompanies();
         if (Array.isArray(cached)) {
           cached.forEach(c => {
-            if (c && c.id) {
+            if (c && c.id && !String(c.id).startsWith('comp-')) {
               allCompaniesMap.set(c.id, c);
             }
           });
@@ -1286,7 +1286,8 @@ export const StoreService = {
               avatar_url: logo,
               company_logo: logo,
               municipality: p.municipality || existing?.municipality || 'Cunene',
-              created_at: p.created_at || existing?.created_at || new Date().toISOString()
+              is_email_verified: p.email_verified === true,
+              created_at: p.created_at || existing?.created_at || ''
             });
           });
         } else if (directoryError) {
@@ -1426,7 +1427,7 @@ export const StoreService = {
         const competency =
           String(p.profession || p.competency_area || p.area_atuacao || existing?.profession || '').trim() ||
           (rawSkills[0] ? String(rawSkills[0]).trim() : '') ||
-          'Talento Multidisciplinar';
+          'Profissão não informada';
 
         candidatesMap.set(p.id, {
           id: p.id,
@@ -1436,7 +1437,7 @@ export const StoreService = {
           avatar_url: cleanAvatar,
           cover_url: p.cover_url || existing?.cover_url || '',
           profession: competency,
-          municipality: p.municipality || p.municipio || existing?.municipality || 'Ondjiva',
+          municipality: p.municipality || p.municipio || existing?.municipality || 'Não informado',
           phone: p.phone || existing?.phone || '',
           whatsapp: p.whatsapp || existing?.whatsapp || '',
           bio: p.bio || existing?.bio || '',
@@ -1490,7 +1491,7 @@ export const StoreService = {
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed)) {
           parsed.forEach((c: any) => {
-            if (c && c.id) {
+            if (c && c.id && !String(c.id).startsWith('comp-')) {
               map.set(c.id, c);
             }
           });
