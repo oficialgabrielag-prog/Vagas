@@ -33,7 +33,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   ];
 
   return (
-    <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#080808] border-t border-[#121212] pb-safe shadow-2xl">
+    <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#FFFFFF] border-t border-[#FFFFFF] pb-safe shadow-2xl">
       <div className="flex items-center justify-around h-16 px-1">
         {navItems.map((item) => {
           const isProfile = item.id === 'profile';
