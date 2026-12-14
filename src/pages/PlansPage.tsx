@@ -9,9 +9,9 @@ interface PlansPageProps {
 }
 
 export const PlansPage: React.FC<PlansPageProps> = ({ currentUser, products }) => (
-  <main className="cv-light-page min-h-screen bg-white px-4 py-6 text-slate-900 sm:px-6 sm:py-9">
-    <div className="mx-auto max-w-6xl space-y-5">
-      <header className="rounded-3xl border border-blue-100 bg-gradient-to-r from-white to-blue-50/70 p-5 sm:p-7">
+  <main className="cv-light-page min-h-[100dvh] w-full bg-white px-3 py-6 text-slate-900 sm:px-6 lg:px-8 sm:py-9">
+    <div className="mx-auto w-full max-w-[1600px] space-y-5">
+      <header className="rounded-3xl border border-blue-100 bg-gradient-to-r from-white to-blue-50/70 p-6 sm:p-8 lg:p-10">
         <div className="flex items-start gap-3">
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#0866FF] text-white"><Award size={22}/></div>
           <div>
