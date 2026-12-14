@@ -2,14 +2,14 @@
 
 :root {
   font-family: 'DM Sans', sans-serif;
-  color: #f5f1e7;
-  background: #080807;
+  color: #17233B;
+  background: #FFFFFF;
   font-synthesis: none;
   --gold: #1877F2;
   --gold-light: #5AA5FF;
   --gold-dark: #166FE5;
-  --panel: #11100d;
-  --panel-2: #17140f;
+  --panel: #FFFFFF;
+  --panel-2: #FFFFFF;
   --border: rgba(220,174,67,.25);
   --muted: #aaa397;
 }
@@ -19,7 +19,7 @@
 body {
   margin: 0;
   min-width: 320px;
-  background: #080807;
+  background: #FFFFFF;
 }
 
 button, input, textarea, select { font: inherit; }
@@ -34,7 +34,7 @@ button { cursor: pointer; }
   display: flex;
   flex-direction: column;
   padding: 22px 15px;
-  background: linear-gradient(180deg,#080807,#100d08);
+  background: linear-gradient(180deg,#FFFFFF,#FFFFFF);
   border-right: 1px solid var(--border);
   z-index: 5;
 }
@@ -57,7 +57,7 @@ button { cursor: pointer; }
   font-family: 'Playfair Display',serif;
   font-size: 25px;
   font-weight: 800;
-  background: radial-gradient(circle,#46300d,#100d08 70%);
+  background: radial-gradient(circle,#46300d,#FFFFFF 70%);
   box-shadow: 0 0 22px #c28b3020;
 }
 
@@ -118,7 +118,7 @@ button { cursor: pointer; }
   padding: 16px;
   border: 1px solid var(--border);
   border-radius: 12px;
-  background: linear-gradient(145deg,#211707,#0d0c09);
+  background: linear-gradient(145deg,#F5F8FC,#FFFFFF);
 }
 
 .sidebar-message strong { color: var(--gold-light); }
@@ -326,7 +326,7 @@ button { cursor: pointer; }
   padding: 15px;
   border: 1px solid var(--border);
   border-radius: 12px;
-  background: linear-gradient(135deg,#1b170f,#0d0c09);
+  background: linear-gradient(135deg,#F5F8FC,#FFFFFF);
 }
 
 .stat-icon {
@@ -362,7 +362,7 @@ button { cursor: pointer; }
   padding: 18px;
   border: 1px solid var(--border);
   border-radius: 13px;
-  background: linear-gradient(145deg,#17140e,#0d0c09);
+  background: linear-gradient(145deg,#17140e,#FFFFFF);
 }
 
 .section-title {
@@ -404,7 +404,7 @@ button { cursor: pointer; }
   transition: .2s;
 }
 
-.shortcut-card:hover { border-color: var(--gold); background: #20180d; }
+.shortcut-card:hover { border-color: var(--gold); background: #EAF3FF; }
 .shortcut-icon { margin-bottom: 9px; color: var(--gold); font-size: 22px; }
 .shortcut-card strong { font-size: 13px; }
 .shortcut-card small { margin-top: 4px; color: var(--muted); }
@@ -437,7 +437,7 @@ button { cursor: pointer; }
   overflow: hidden;
   border: 1px solid #493719;
   border-radius: 10px;
-  background: #0d0c09;
+  background: #FFFFFF;
   display: flex;
   flex-direction: column;
   transition: transform 0.2s, border-color 0.2s;
@@ -511,7 +511,7 @@ button { cursor: pointer; }
   padding: 20px;
   background:
     radial-gradient(ellipse at 50% 15%,#4b34152d,transparent 45%),
-    #080807;
+    #FFFFFF;
 }
 
 .login-panel {
@@ -900,7 +900,7 @@ button { cursor: pointer; }
   font-weight: 900;
   display: grid;
   place-items: center;
-  border: 2px solid #080807;
+  border: 2px solid #FFFFFF;
   animation: cvBadgePop 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -1011,7 +1011,7 @@ button { cursor: pointer; }
 }
 
 .cv-notif-item:hover {
-  background: #20180d;
+  background: #EAF3FF;
 }
 
 .cv-notif-item.unread {
@@ -1110,3 +1110,8 @@ button { cursor: pointer; }
   }
 }
 
+
+/* White canvas and blue accents enforced across dashboard */
+html,body,#root,.app-shell,.main-area,.dashboard,.page-content,.topbar,.sidebar,.panel,.profile-card,.stat-card,.shortcut-card {background:#FFFFFF !important;color:#17233B !important;border-color:#E5EAF1 !important;}
+.gold-text,.gold-icon,.gold-accent,.nav-icon,.topbar-bell {color:#1877F2 !important;}
+.gold-button,.btn-primary,.gold-cta,.btn-gold-action {background:#1877F2 !important;color:#FFFFFF !important;border-color:#1877F2 !important;}
