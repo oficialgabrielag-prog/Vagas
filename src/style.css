@@ -1175,3 +1175,22 @@ footer .cv-editorial-btn:hover{color:#1877F2!important}
 .cv-post-description.is-collapsed{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
 .cv-badge-blue{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:5px 9px;background:#eff6ff;color:#1877f2;font-size:11px;font-weight:700}
 .cv-badge-neutral{display:inline-flex;align-items:center;border-radius:999px;padding:5px 9px;background:#f2f4f7;color:#475467;font-size:11px;font-weight:700}
+
+/* Identidade visual unificada CuneneVagas: azul puro e branco */
+:root{--gold:#1877F2;--gold-light:#1877F2;--accent:#1877F2;--primary:#1877F2}
+body,#root{background:#fff;color:#172033}
+.cv-module,.cv-detail-modal,.cv-company-card,.cv-candidate-card{background:#fff!important;color:#172033!important;border-color:#e5eaf1!important;box-shadow:0 4px 18px rgba(16,24,40,.06)!important}
+.cv-module h1,.cv-module h2,.cv-module h3,.cv-detail-modal h2,.cv-detail-modal h3{color:#172033!important}
+.cv-muted{color:#667085!important}
+.cv-company-card p,.cv-candidate-card p,.cv-detail-modal p{color:#667085!important}
+.cv-badge-gold,.cv-gold-button{background:#1877F2!important;color:#fff!important;border-color:#1877F2!important}
+.cv-outline-button{border-color:#1877F2!important;color:#1877F2!important;background:#fff!important}
+.cv-outline-button:hover{background:#eff6ff!important}
+[class*="D4AF37"],[class*="FFC20E"],[class*="F5D77A"],[class*="gold"]{color:#1877F2!important;border-color:#bfdbfe!important}
+[class*="bg-[#D4AF37]"],[class*="bg-[#FFC20E]"]{background-color:#1877F2!important;color:#fff!important}
+[class*="bg-[#121212]"],[class*="bg-[#1C1811]"],[class*="bg-[#16140F]"],[class*="bg-[#211a0e]"],[class*="bg-slate-900"]{background-color:#fff!important;color:#172033!important;border-color:#e5eaf1!important}
+.cv-post{background:#fff!important;color:#172033!important;border-color:#e5eaf1!important}
+.cv-post-meta{color:#667085!important}
+.cv-post-content,.cv-post-description{color:#344054!important}
+.cv-post .cv-editorial-btn{color:#475467!important}
+.cv-post textarea,.cv-post input{background:#fff!important;color:#172033!important;border-color:#d0d5dd!important}
