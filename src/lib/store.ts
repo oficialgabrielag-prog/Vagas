@@ -1514,6 +1514,61 @@ export const StoreService = {
         profiles?.forEach((profile: any) => profileMap.set(profile.id, profile));
       }
 
+      // Recuperar exames oficiais associados às vagas na tabela normalizada.
+      // O metadado legado no campo descricao continua a ser usado como fallback.
+      const examByJobId = new Map<string, any>();
+      const remoteJobIds = rawData.map((row: any) => row.id).filter(Boolean);
+      if (remoteJobIds.length) {
+        try {
+          const { data: examRows, error: examsError } = await supabase
+            .from('recruitment_exams')
+            .select('id,job_id,title,description,duration_minutes,passing_score,max_attempts,created_at')
+            .in('job_id', remoteJobIds)
+            .eq('status', 'published');
+          if (examsError) throw examsError;
+          const examIds = (examRows || []).map((exam: any) => exam.id).filter(Boolean);
+          let questionRows: any[] = [];
+          if (examIds.length) {
+            const { data, error } = await supabase
+              .from('recruitment_exam_questions')
+              .select('id,exam_id,question_text,question_type,options,points,position')
+              .in('exam_id', examIds)
+              .order('position', { ascending: true });
+            if (error) throw error;
+            questionRows = data || [];
+          }
+          (examRows || []).forEach((exam: any) => {
+            const questions = questionRows.filter((q: any) => q.exam_id === exam.id).map((q: any) => ({
+              id: q.id,
+              exam_id: q.exam_id,
+              question_text: q.question_text,
+              question_type: q.question_type,
+              options: q.options || [],
+              correct_answer: '',
+              points: Number(q.points || 1),
+              is_required: true
+            }));
+            if (questions.length && exam.job_id) {
+              examByJobId.set(exam.job_id, {
+                id: exam.id,
+                job_id: exam.job_id,
+                title: exam.title,
+                description: exam.description || '',
+                time_limit_minutes: Number(exam.duration_minutes || 30),
+                passing_score: Number(exam.passing_score || 70),
+                max_attempts: Number(exam.max_attempts || 1),
+                is_required: true,
+                is_simulated: false,
+                created_at: exam.created_at,
+                questions
+              });
+            }
+          });
+        } catch (examLoadError) {
+          console.warn('Não foi possível carregar exames associados; serão usados os metadados existentes das vagas:', examLoadError);
+        }
+      }
+
       const remoteJobs: Job[] = rawData.map((row: any) => {
         let meta: any = {};
         let description = row.descricao || row.description || '';
@@ -1544,8 +1599,8 @@ export const StoreService = {
           whatsapp: row.whatsapp_contato || meta.whatsapp || '',
           email: meta.email || '',
           status: row.status || meta.status || 'active',
-          has_exam: !!meta.has_exam || !!meta.exam,
-          exam: meta.exam || undefined,
+          has_exam: !!meta.has_exam || !!meta.exam || examByJobId.has(row.id),
+          exam: meta.exam || examByJobId.get(row.id) || undefined,
           created_at: row.created_at || new Date().toISOString()
         } as Job;
       });
