@@ -2004,6 +2004,40 @@ export const StoreService = {
       if (examId) query = query.eq('exam_id', examId);
       const { data, error } = await query;
       if (error) throw error;
+      const examIds = Array.from(new Set((data || []).map((row: any) => row.exam_id).filter(Boolean)));
+      const examMap = new Map<string, Exam>();
+      if (examIds.length) {
+        const [examResult, questionResult] = await Promise.all([
+          supabase.from('recruitment_exams').select('id,title,description,duration_minutes,passing_score,max_attempts,job_id,created_at').in('id', examIds),
+          supabase.from('recruitment_exam_questions').select('id,exam_id,question_text,question_type,options,points,position').in('exam_id', examIds).order('position', { ascending: true })
+        ]);
+        if (examResult.error) throw examResult.error;
+        if (questionResult.error) throw questionResult.error;
+        (examResult.data || []).forEach((examRow: any) => {
+          examMap.set(examRow.id, {
+            id: examRow.id,
+            job_id: examRow.job_id || '',
+            title: examRow.title,
+            description: examRow.description || '',
+            time_limit_minutes: Number(examRow.duration_minutes || 30),
+            passing_score: Number(examRow.passing_score || 70),
+            max_attempts: Number(examRow.max_attempts || 1),
+            is_required: true,
+            is_simulated: false,
+            created_at: examRow.created_at,
+            questions: (questionResult.data || []).filter((q: any) => q.exam_id === examRow.id).map((q: any) => ({
+              id: q.id,
+              exam_id: q.exam_id,
+              question_text: q.question_text,
+              question_type: q.question_type,
+              options: q.options || [],
+              correct_answer: '',
+              points: Number(q.points || 1),
+              is_required: true
+            }))
+          });
+        });
+      }
       const remote: ExamAttempt[] = (data || []).map((row: any) => ({
         id: row.id,
         exam_id: row.exam_id,
@@ -2031,6 +2065,8 @@ export const StoreService = {
         time_spent_seconds: Number(row.time_spent_seconds || 0),
         status: row.status === 'in_progress' ? 'in_progress' : 'completed',
         answers: row.answers || {},
+        exam: examMap.get(row.exam_id),
+        job_title: examMap.get(row.exam_id)?.title,
         is_simulated: false,
         created_at: row.submitted_at || row.started_at
       }));
