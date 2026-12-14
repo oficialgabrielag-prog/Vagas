@@ -153,36 +153,33 @@ export interface ExamAttempt {
   exam_id: string;
   candidate_id: string;
   candidate_name?: string;
-  job_id: string; // Added for easier filtering
+  job_id: string;
   job_title?: string;
-  application_id?: string; // Added link to application
+  application_id?: string;
   score: number;
   total_points: number;
   percentage: number;
   passed: boolean | null;
-  review_status?: 'not_required' | 'pending' | 'reviewed';
+  review_status?: 'not_required' | 'pending' | 'reviewed' | 'pending_validation' | 'pending_manual_review' | 'released';
   provisional_score?: number;
   provisional_percentage?: number;
-  final_score?: number | null;
-  final_percentage?: number | null;
-  review_published?: boolean;
-  reviewer_note?: string;
-  time_spent_seconds: number;
-  status: 'completed' | 'in_progress';
-  is_simulated?: boolean; // True para testes simulados (não contabilizados em relatórios reais)
-  created_at: string;
-  exam?: Exam;
-  answers?: Record<string, string>;
-  review_status?: 'pending_validation' | 'pending_manual_review' | 'released';
   objective_score?: number;
   objective_max_score?: number;
   manual_score?: number;
   manual_max_score?: number;
-  final_score?: number;
-  final_percentage?: number;
+  final_score?: number | null;
+  final_percentage?: number | null;
   final_passed?: boolean;
+  review_published?: boolean;
+  reviewer_note?: string;
   review_note?: string;
   result_released_at?: string;
+  time_spent_seconds: number;
+  status: 'completed' | 'in_progress';
+  is_simulated?: boolean;
+  created_at: string;
+  exam?: Exam;
+  answers?: Record<string, string>;
 }
 
 export interface Job {
