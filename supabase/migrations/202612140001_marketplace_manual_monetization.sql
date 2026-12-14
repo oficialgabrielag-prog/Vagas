@@ -226,7 +226,7 @@ begin
   end if;
   return new;
 end;
-$;
+$mp_trigger$;
 
 drop trigger if exists trg_marketplace_request_plan_snapshot on public.marketplace_plan_requests;
 create trigger trg_marketplace_request_plan_snapshot
