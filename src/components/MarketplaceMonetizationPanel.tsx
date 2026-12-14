@@ -20,6 +20,13 @@ interface Props { currentUser: UserProfile | null; products: MarketplaceProduct[
 
 const money = (value: number, currency = 'AOA') => `${Number(value || 0).toLocaleString('pt-AO')} ${currency === 'AOA' ? 'Kz' : currency}`;
 
+const planVisuals: Record<string, { image: string; eyebrow: string }> = {
+  product_feature_24h: { image: 'https://images.pexels.com/photos/36551042/pexels-photo-36551042.jpeg?cs=srgb&dl=pexels-ramyphotographer-36551042.jpg&fm=jpg', eyebrow: 'Visibilidade rápida' },
+  product_feature_7d: { image: 'https://images.pexels.com/photos/6132652/pexels-photo-6132652.jpeg?cs=srgb&dl=pexels-aderawilson-6132652.jpg&fm=jpg', eyebrow: 'Mais alcance' },
+  store_pro_30d: { image: 'https://images.pexels.com/photos/20209020/pexels-photo-20209020.jpeg?cs=srgb&dl=pexels-kangangaphoto243-20209020.jpg&fm=jpg', eyebrow: 'Presença profissional' },
+  sponsored_campaign_7d: { image: 'https://images.pexels.com/photos/7793635/pexels-photo-7793635.jpeg?cs=srgb&dl=pexels-yankrukov-7793635.jpg&fm=jpg', eyebrow: 'Campanha patrocinada' },
+};
+
 const retryTransient = async <T,>(operation: () => Promise<T>, attempts = 3): Promise<T> => {
   let lastError: any;
   for (let attempt = 0; attempt < attempts; attempt++) {
@@ -252,15 +259,24 @@ export const MarketplaceMonetizationPanel: React.FC<Props> = ({ currentUser, pro
               <div className="flex items-center gap-2 font-bold text-emerald-800"><BadgeCheck className="w-5 h-5"/>Benefícios activos</div>
               {mySubscriptions.map(s => <p key={s.id} className="text-sm text-emerald-800 mt-1">{s.plan_name} · válido até {new Date(s.expires_at).toLocaleDateString('pt-AO')}</p>)}
             </div>}
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
-              {plans.filter(p => p.is_active).map(plan => (
-                <button key={plan.code} type="button" onClick={() => setPlanCode(plan.code)} className={`text-left rounded-2xl border p-4 transition ${planCode === plan.code ? 'border-[#0866FF] ring-2 ring-blue-100 bg-blue-50' : 'border-slate-200 hover:border-blue-300'}`}>
-                  <div className="flex items-center justify-between gap-2"><span className="font-extrabold text-slate-900">{plan.name}</span>{plan.benefit_type === 'store_pro' ? <Building2 className="w-5 h-5 text-[#0866FF]"/> : plan.benefit_type === 'sponsored_campaign' ? <Megaphone className="w-5 h-5 text-[#0866FF]"/> : <Package className="w-5 h-5 text-[#0866FF]"/>}</div>
-                  <p className="text-2xl font-black text-[#0866FF] mt-3">{money(plan.amount,plan.currency)}</p>
-                  <p className="text-xs text-slate-500 mt-2">{plan.description}</p>
-                  <p className="text-xs font-semibold text-slate-600 mt-3">{plan.duration_days} dia(s)</p>
-                </button>
-              ))}
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+              {plans.filter(p => p.is_active).map(plan => {
+                const visual = planVisuals[plan.code] || planVisuals.product_feature_24h;
+                return (
+                  <button key={plan.code} type="button" onClick={() => setPlanCode(plan.code)} aria-pressed={planCode === plan.code} className={`group overflow-hidden text-left rounded-2xl border bg-white transition duration-200 hover:-translate-y-0.5 hover:shadow-lg ${planCode === plan.code ? 'border-[#0866FF] ring-2 ring-blue-100 shadow-md' : 'border-slate-200 hover:border-blue-300'}`}>
+                    <div className="relative h-36 overflow-hidden bg-blue-50">
+                      <img src={visual.image} alt={plan.name} loading="lazy" className="h-full w-full object-cover transition duration-300 group-hover:scale-105" />
+                      <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-black uppercase tracking-wide text-[#0866FF] shadow-sm">{visual.eyebrow}</span>
+                    </div>
+                    <div className="p-4">
+                      <div className="flex items-start justify-between gap-2"><span className="font-extrabold leading-snug text-slate-900">{plan.name}</span>{plan.benefit_type === 'store_pro' ? <Building2 className="w-5 h-5 shrink-0 text-[#0866FF]"/> : plan.benefit_type === 'sponsored_campaign' ? <Megaphone className="w-5 h-5 shrink-0 text-[#0866FF]"/> : <Package className="w-5 h-5 shrink-0 text-[#0866FF]"/>}</div>
+                      <p className="mt-3 text-2xl font-black text-[#0866FF]">{money(plan.amount,plan.currency)}</p>
+                      <p className="mt-2 min-h-10 text-xs leading-relaxed text-slate-500">{plan.description}</p>
+                      <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3"><span className="text-xs font-semibold text-slate-600">{plan.duration_days} dia(s)</span><span className="text-xs font-extrabold text-[#0866FF]">{planCode === plan.code ? 'Selecionado' : 'Ver plano'}</span></div>
+                    </div>
+                  </button>
+                );
+              })}
             </div>
             {currentUser ? selectedPlan && <form onSubmit={submitRequest} className="rounded-2xl border border-blue-100 bg-blue-50/60 p-4 sm:p-5 space-y-4">
               <div><h3 className="font-black text-slate-900">Solicitar: {selectedPlan.name}</h3><p className="text-sm text-slate-600">Valor: <strong>{money(selectedPlan.amount,selectedPlan.currency)}</strong>. O envio não activa o plano automaticamente.</p></div>
