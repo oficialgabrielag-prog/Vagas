@@ -2010,7 +2010,14 @@ export const StoreService = {
         score: Number(row.score || 0),
         total_points: Number(row.max_score || 0),
         percentage: Number(row.percentage || 0),
-        passed: Boolean(row.passed),
+        passed: row.passed === null ? null : Boolean(row.passed),
+        review_status: row.review_status || 'not_required',
+        provisional_score: Number(row.provisional_score ?? row.score ?? 0),
+        provisional_percentage: Number(row.provisional_percentage ?? row.percentage ?? 0),
+        final_score: row.final_score === null ? null : Number(row.final_score ?? row.score ?? 0),
+        final_percentage: row.final_percentage === null ? null : Number(row.final_percentage ?? row.percentage ?? 0),
+        review_published: Boolean(row.review_published),
+        reviewer_note: row.reviewer_note || undefined,
         time_spent_seconds: Number(row.time_spent_seconds || 0),
         status: row.status === 'in_progress' ? 'in_progress' : 'completed',
         review_status: row.review_status || 'not_required',
@@ -3266,7 +3273,7 @@ export const StoreService = {
       attemptData.exam_id.startsWith('free-') || attemptData.job_id === 'practice-general'
     );
     if (!isSimulatedExam && uuidPattern.test(attemptData.exam_id)) {
-      const indexedAnswers: Record<string, number> = {};
+      const indexedAnswers: Record<string, any> = {};
       job.exam.questions.forEach(question => {
         const selected = answers[question.id];
         if (question.question_type === 'short_answer') {
