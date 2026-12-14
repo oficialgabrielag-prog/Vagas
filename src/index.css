@@ -1010,13 +1010,13 @@ footer p,footer li,footer span{text-shadow:none!important}
 .cv-header .cv-notification-count { background:#FFFFFF !important; color:#0866FF !important; }
 
 /* Navegação móvel com azul claramente visível sem perder contraste */
-nav.md\\:hidden.fixed.bottom-0 {
+nav.fixed.bottom-0 {
   border-top:2px solid #0866FF !important;
   box-shadow:0 -5px 20px rgba(8,102,255,.12) !important;
 }
-nav.md\\:hidden.fixed.bottom-0 button.text-\\[\\#1877F2\\] {
+nav.fixed.bottom-0 button[class*="text-[#1877F2]"] {
   color:#0866FF !important;
 }
-nav.md\\:hidden.fixed.bottom-0 button.text-\\[\\#1877F2\\] svg {
+nav.fixed.bottom-0 button[class*="text-[#1877F2]"] svg {
   filter:drop-shadow(0 2px 4px rgba(8,102,255,.18));
 }
