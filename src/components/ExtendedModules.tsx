@@ -491,44 +491,79 @@ export function ExamsCenter({ session, onOpenExam, canManage = false }: { sessio
   const createPlatformExam = async (event:React.FormEvent) => {
     event.preventDefault();
     if (!session?.user?.id) { setError('Inicia sessão como administrador para criar um exame.'); return; }
-    if (!title.trim() || questions.some(q => !q.text.trim())) { setError('Preenche o título e o enunciado de todas as perguntas.'); return; }
+    if (!title.trim() || title.trim().length < 3 || questions.some(q => !q.text.trim())) {
+      setError('Preenche um título válido e o enunciado de todas as perguntas.');
+      return;
+    }
     setSaving(true); setError('');
+    const examId = crypto.randomUUID();
     try {
-      const payload = questions.map((q,index) => {
+      const { error: examError } = await supabase.from('recruitment_exams').insert({
+        id: examId,
+        company_id: null,
+        created_by: session.user.id,
+        owner_type: 'platform',
+        exam_scope: 'platform',
+        result_mode: 'mixed',
+        job_id: null,
+        title: title.trim(),
+        description: description.trim(),
+        duration_minutes: Math.max(5, Math.min(240, Number(duration) || 30)),
+        passing_score: Math.max(0, Math.min(100, Number(passing) || 70)),
+        max_attempts: 1,
+        status: 'published'
+      });
+      if (examError) throw examError;
+
+      const rows = questions.map((q,index) => {
         const manual = q.type === 'short_answer';
         const options = q.type === 'true_false'
           ? ['Verdadeiro','Falso']
           : manual
-            ? []
-            : q.options.split(',').map(v=>v.trim()).filter(Boolean);
-        if (!manual && (options.length < 2 || options.length > 8)) throw new Error('Cada pergunta de escolha múltipla deve ter entre 2 e 8 opções.');
-        const correctIndex = manual ? 0 : options.findIndex(v=>v.toLowerCase()===q.correct.trim().toLowerCase());
-        if (!manual && (correctIndex === null || correctIndex < 0)) throw new Error('Seleciona uma resposta correta válida em cada pergunta.');
+            ? ['Resposta escrita','Não aplicável']
+            : q.options.split(',').map(v => v.trim()).filter(Boolean);
+        if (!manual && (options.length < 2 || options.length > 8)) {
+          throw new Error('Cada pergunta de escolha múltipla deve ter entre 2 e 8 opções.');
+        }
+        const correctIndex = manual ? null : options.findIndex(v => v.toLowerCase() === q.correct.trim().toLowerCase());
+        if (!manual && (correctIndex === null || correctIndex < 0)) {
+          throw new Error('Seleciona uma resposta correta válida em cada pergunta objetiva.');
+        }
+        const questionId = crypto.randomUUID();
         return {
-          question_text: q.text.trim(),
-          question_type: q.type,
-          options,
-          correct_option: correctIndex,
-          points: Math.max(1,Number(q.points)||1),
-          correct_text: null,
-          explanation: null
+          question: {
+            id: questionId,
+            exam_id: examId,
+            question_text: q.text.trim(),
+            question_type: q.type,
+            options,
+            points: Math.max(1, Number(q.points) || 1),
+            position: index
+          },
+          key: {
+            question_id: questionId,
+            correct_option: correctIndex,
+            correct_text: null,
+            accepted_answers: [],
+            requires_manual_review: manual,
+            accepted_text_answers: [],
+            manual_review: manual,
+            explanation: null
+          }
         };
       });
-      const { error: createError } = await supabase.rpc('create_platform_recruitment_exam', {
-        p_title: title.trim(),
-        p_description: description.trim(),
-        p_duration_minutes: Math.max(5,Math.min(240,Number(duration)||30)),
-        p_passing_score: Math.max(0,Math.min(100,Number(passing)||70)),
-        p_max_attempts: 1,
-        p_category: 'Geral',
-        p_questions: payload
-      });
-      if (createError) throw createError;
+
+      const { error: questionError } = await supabase.from('recruitment_exam_questions').insert(rows.map(row => row.question));
+      if (questionError) throw questionError;
+      const { error: keyError } = await supabase.from('recruitment_exam_answer_keys').insert(rows.map(row => row.key));
+      if (keyError) throw keyError;
+
       setTitle(''); setDescription('');
       setQuestions([{text:'',type:'multiple_choice',options:'Opção A, Opção B, Opção C',correct:'Opção A',points:'10'}]);
       setShowCreator(false);
       await loadExams();
     } catch (e:any) {
+      await supabase.from('recruitment_exams').delete().eq('id', examId);
       setError(e?.message || 'Não foi possível criar o exame.');
     } finally { setSaving(false); }
   };
