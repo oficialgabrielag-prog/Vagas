@@ -496,7 +496,7 @@ export function ExamsCenter({ session, onOpenExam, canManage = false }: { sessio
     try {
       const examPayload = {
         id: examId, company_id: null, created_by: session.user.id, owner_type: 'platform',
-        job_id: null, title: title.trim(), description: description.trim(),
+        exam_scope: 'platform', result_mode: 'mixed', job_id: null, title: title.trim(), description: description.trim(),
         duration_minutes: Math.max(5, Math.min(240, Number(duration) || 30)),
         passing_score: Math.max(0, Math.min(100, Number(passing) || 70)),
         max_attempts: 1, status: 'published'
@@ -512,7 +512,7 @@ export function ExamsCenter({ session, onOpenExam, canManage = false }: { sessio
         if (!manual && correctIndex < 0) throw new Error('Seleciona uma resposta correta válida em cada pergunta objetiva.');
         return {
           question: { id: crypto.randomUUID(), exam_id: examId, question_text: q.text.trim(), question_type: q.type, options, points: Math.max(1,Number(q.points)||1), position:index },
-          key: { question_id: '', correct_option: correctIndex, correct_text: null, accepted_answers: [], requires_manual_review: manual, explanation: null }
+          key: { question_id: '', correct_option: correctIndex, correct_text: null, accepted_answers: [], requires_manual_review: manual, accepted_text_answers: [], manual_review: manual, explanation: null }
         };
       });
       rows.forEach((row,index)=>{ row.key.question_id = row.question.id; });
