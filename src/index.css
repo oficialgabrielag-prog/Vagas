@@ -1122,3 +1122,46 @@ h1, h2, h3, h4, h5, h6,
   border-color: #D6E8FF !important;
 }
 html, body, #root, .main-area { background: #F0F2F5 !important; }
+
+
+/* FINAL BRAND OVERRIDE: remove every remaining gold/yellow accent. */
+:root {
+  --gold: #1877F2 !important;
+  --gold-light: #5AA5FF !important;
+  --gold-dark: #166FE5 !important;
+  --color-gold: #1877F2 !important;
+  --primary-gold: #1877F2 !important;
+  --accent-gold: #1877F2 !important;
+}
+/* Legacy component names retained, but their visual treatment is now blue. */
+.gold, .gold-text, .gold-border, .gold-icon, .gold-accent,
+[class*="gold-"], [class*="text-gold"], [class*="bg-gold"], [class*="border-gold"] {
+  color: #1877F2 !important;
+  border-color: #1877F2 !important;
+}
+.gold-button, .gold-cta, .btn-gold-action,
+[class*="bg-gold"], [class*="gold-button"], [class*="gold-cta"] {
+  background: #1877F2 !important;
+  color: #FFFFFF !important;
+  border-color: #1877F2 !important;
+}
+[class*="text-yellow-"], [class*="text-amber-"],
+[class*="text-orange-"], [class*="bg-yellow-"],
+[class*="bg-amber-"], [class*="border-yellow-"],
+[class*="border-amber-"] {
+  color: #1877F2 !important;
+  border-color: #1877F2 !important;
+}
+[class*="bg-yellow-"], [class*="bg-amber-"] {
+  background-color: #E7F3FF !important;
+}
+button[class*="yellow"], button[class*="amber"],
+a[class*="yellow"], a[class*="amber"] {
+  background: #1877F2 !important;
+  color: #FFFFFF !important;
+  border-color: #1877F2 !important;
+}
+/* Ensure the whole interface stays clean white with Facebook blue accents. */
+:where(.sidebar, .topbar, .cv-header, .panel, .card, .content-card) {
+  background-color: #FFFFFF;
+}
