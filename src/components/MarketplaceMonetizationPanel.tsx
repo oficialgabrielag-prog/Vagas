@@ -270,7 +270,10 @@ export const MarketplaceMonetizationPanel: React.FC<Props> = ({ currentUser, pro
                     </div>
                     <div className="p-4">
                       <div className="flex items-start justify-between gap-2"><span className="font-extrabold leading-snug text-slate-900">{plan.name}</span>{plan.benefit_type === 'store_pro' ? <Building2 className="w-5 h-5 shrink-0 text-[#0866FF]"/> : plan.benefit_type === 'sponsored_campaign' ? <Megaphone className="w-5 h-5 shrink-0 text-[#0866FF]"/> : <Package className="w-5 h-5 shrink-0 text-[#0866FF]"/>}</div>
-                      <p className="mt-3 text-2xl font-black text-[#0866FF]">{money(plan.amount,plan.currency)}</p>
+                      <div className="mt-3 rounded-xl border border-blue-200 bg-blue-50 px-3 py-2.5">
+                        <span className="block text-[10px] font-extrabold uppercase tracking-wider text-blue-700">Preço do plano</span>
+                        <p className="mt-0.5 text-3xl font-black leading-tight text-[#064FC4]">{money(plan.amount,plan.currency)}</p>
+                      </div>
                       <p className="mt-2 min-h-10 text-xs leading-relaxed text-slate-500">{plan.description}</p>
                       <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3"><span className="text-xs font-semibold text-slate-600">{plan.duration_days} dia(s)</span><span className="text-xs font-extrabold text-[#0866FF]">{planCode === plan.code ? 'Selecionado' : 'Ver plano'}</span></div>
                     </div>
