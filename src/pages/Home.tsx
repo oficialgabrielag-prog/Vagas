@@ -283,6 +283,37 @@ export const Home: React.FC<HomeProps> = ({
 
 
 
+      {/* TODAS AS PUBLICAÇÕES REAIS DA COMUNIDADE */}
+      {posts.length > 0 && (
+        <section className="max-w-5xl mx-auto w-full px-4 space-y-4">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p className="text-[10px] font-black uppercase tracking-[.16em] text-[#0866FF]">Comunidade CuneneVagas</p>
+              <h2 className="mt-1 text-xl sm:text-2xl font-black text-slate-900">Publicações dos membros</h2>
+              <p className="mt-1 text-xs sm:text-sm text-slate-500">{posts.length} publicação(ões) carregadas da plataforma</p>
+            </div>
+            <button onClick={() => setCurrentTab('community')} className="inline-flex items-center gap-2 rounded-xl bg-[#0866FF] px-4 py-2.5 text-xs font-extrabold text-white hover:bg-blue-700">
+              Ver comunidade <ArrowRight className="h-4 w-4" />
+            </button>
+          </div>
+          <div className="grid gap-3 md:grid-cols-2">
+            {[...posts].sort((a,b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime()).map(post => (
+              <button key={post.id} type="button" onClick={() => onSelectPost?.(post)} className="overflow-hidden rounded-2xl border border-blue-100 bg-white text-left shadow-sm transition hover:border-blue-300 hover:shadow-md">
+                {post.image_url && <img src={post.image_url} alt="" loading="lazy" className="max-h-64 w-full object-cover" />}
+                <div className="p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="truncate text-xs font-extrabold text-[#0866FF]">{post.author_name || 'Membro da comunidade'}</span>
+                    <span className="shrink-0 text-[10px] text-slate-400">{post.created_at ? new Date(post.created_at).toLocaleDateString('pt-AO') : ''}</span>
+                  </div>
+                  <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-slate-700 line-clamp-4">{post.content}</p>
+                  <span className="mt-3 inline-block rounded-full bg-blue-50 px-2.5 py-1 text-[10px] font-bold text-[#0866FF]">{post.category || 'Comunidade'}</span>
+                </div>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* Novidades no mercado */}
       <div className="max-w-5xl mx-auto px-4">
         <div className="rounded-3xl bg-gradient-to-r from-[#EAF3FF] via-[#F5F8FC] to-[#FFFFFF] text-white p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-2xl border border-[#1877F2]/30">
