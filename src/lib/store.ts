@@ -2043,7 +2043,7 @@ export const StoreService = {
       }));
       const local = this.getExamAttempts();
       const byId = new Map<string, ExamAttempt>();
-      [...remote, ...local].forEach(attempt => byId.set(attempt.id, attempt));
+      [...local, ...remote].forEach(attempt => byId.set(attempt.id, attempt));
       const merged = Array.from(byId.values()).sort((a,b) => new Date(b.created_at).getTime()-new Date(a.created_at).getTime());
       safeSetItem(STORAGE_KEYS.ATTEMPTS, JSON.stringify(merged));
       return merged.filter(attempt => (!candidateId || attempt.candidate_id === candidateId) && (!examId || attempt.exam_id === examId));
