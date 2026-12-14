@@ -60,6 +60,7 @@ export const CommunityPage: React.FC<CommunityPageProps> = ({
   const [activeCommentsPostId, setActiveCommentsPostId] = useState<string | null>(null);
   const [activeOptionsMenuPostId, setActiveOptionsMenuPostId] = useState<string | null>(null);
   const [commentText, setCommentText] = useState('');
+  const [expandedPostIds, setExpandedPostIds] = useState<Set<string>>(() => new Set());
 
   // Poll state
   const [showPollEditor, setShowPollEditor] = useState(false);
@@ -690,12 +691,25 @@ export const CommunityPage: React.FC<CommunityPageProps> = ({
                 {/* Post content text */}
                 {post.content && (
                   <div className="cv-post-content">
-                    <p 
+                    <p
                       onClick={() => onSelectPost && onSelectPost(post)}
-                      className="post-content-text cv-post-description text-sm sm:text-base text-[#EAE4D7] whitespace-pre-line cursor-pointer"
+                      className={`post-content-text cv-post-description text-sm sm:text-base text-slate-700 whitespace-pre-line ${expandedPostIds.has(post.id) ? '' : 'is-collapsed'}`}
                     >
                       {post.content}
                     </p>
+                    {post.content.length > 260 && (
+                      <button
+                        type="button"
+                        onClick={() => setExpandedPostIds(current => {
+                          const next = new Set(current);
+                          if (next.has(post.id)) next.delete(post.id); else next.add(post.id);
+                          return next;
+                        })}
+                        className="mt-1 text-xs font-bold text-[#1877F2] hover:underline"
+                      >
+                        {expandedPostIds.has(post.id) ? 'Ver menos' : 'Ver mais'}
+                      </button>
+                    )}
                   </div>
                 )}
 
