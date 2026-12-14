@@ -2260,100 +2260,100 @@ export const StoreService = {
       throw new Error('Inicia sessão com a tua conta de candidato para te candidatares.');
     }
 
-    // 1. Garantir que o candidato existe na tabela public.candidates (evitando erro de foreign key candidates_id_fkey)
-    try {
-      const { data: existingCandidate, error: fetchCandErr } = await supabase
-        .from('candidates')
-        .select('id')
-        .eq('id', candidate.id)
-        .maybeSingle();
+    // Confirmar a identidade autenticada antes de escrever em tabelas protegidas por RLS.
+    const { data: authData, error: authError } = await supabase.auth.getUser();
+    const authenticatedUser = authData?.user;
+    if (authError || !authenticatedUser) {
+      console.warn('Candidatura bloqueada: sessão Supabase indisponível.', authError);
+      throw new Error('A tua sessão expirou ou não está válida. Inicia sessão novamente e tenta candidatar-te.');
+    }
+    if (authenticatedUser.id !== candidate.id) {
+      console.warn('Candidatura bloqueada: o utilizador da sessão não corresponde ao candidato.');
+      throw new Error('A conta ativa não corresponde ao perfil de candidato. Termina sessão e entra novamente.');
+    }
 
-      if (!existingCandidate) {
-        // Inserir registo correspondente em candidates
-        const { error: insertCandErr } = await supabase
-          .from('candidates')
-          .insert([{
-            id: candidate.id,
-            data_nascimento: null,
-            experiencia: candidate.bio || candidate.profession || 'Profissional',
-            cv_url: cvUrl || candidate.cv_url || null
-          }]);
+    // Garantir o registo exigido pela FK applications.candidate_id -> candidates.id.
+    // Não enviar valores nulos para campos pessoais já existentes.
+    const candidatePayload: Record<string, unknown> = { id: authenticatedUser.id };
+    const candidateExperience = candidate.bio || candidate.profession;
+    const candidateCv = cvUrl || candidate.cv_url;
+    if (candidateExperience) candidatePayload.experiencia = candidateExperience;
+    if (candidateCv) candidatePayload.cv_url = candidateCv;
 
-        if (insertCandErr) {
-          console.warn('Nota ao registar na tabela candidates:', insertCandErr.message);
-        }
-      } else if (cvUrl || candidate.cv_url) {
-        // Atualizar cv_url se fornecido
-        await supabase
-          .from('candidates')
-          .update({ cv_url: cvUrl || candidate.cv_url })
-          .eq('id', candidate.id);
+    const { data: persistedCandidate, error: candidateError } = await supabase
+      .from('candidates')
+      .upsert(candidatePayload, { onConflict: 'id' })
+      .select('id')
+      .single();
+
+    if (candidateError || !persistedCandidate) {
+      console.error('Erro ao preparar o registo do candidato antes da candidatura:', candidateError);
+      if (candidateError?.code === '42501') {
+        throw new Error('Não foi possível validar o teu perfil de candidato. Atualiza a sessão e tenta novamente.');
       }
-    } catch (candSetupErr) {
-      console.warn('Aviso na verificação de candidates:', candSetupErr);
+      throw new Error('Não foi possível preparar o teu perfil para esta candidatura. Verifica os teus dados e tenta novamente.');
     }
 
     const apps = this.getApplications();
     const existing = apps.find(a => a.job_id === jobId && a.candidate_id === candidate.id);
-    
     if (existing) {
-      // Reuse existing application and update snapshot
-      const updatedExisting: JobApplication = {
-        ...existing,
-        cover_letter: coverLetter !== undefined ? coverLetter : existing.cover_letter,
-        cv_url: cvUrl || candidate.cv_url || existing.cv_url,
-        candidate: { ...candidate }
-      };
-
-      const { error } = await supabase.from('applications').update({
-        status: updatedExisting.status
-      }).eq('id', existing.id);
-
-      if (error) {
-        console.warn('Erro ao atualizar candidatura:', error.message);
-        throw new Error('Não foi possível atualizar a tua candidatura. Tenta novamente.');
-      }
-
-      const updated = apps.map(a => a.id === existing.id ? updatedExisting : a);
-      safeSetItem(STORAGE_KEYS.APPLICATIONS, JSON.stringify(updated));
-
-      return updatedExisting;
+      // Não tentar atualizar a candidatura com permissões reservadas à empresa.
+      return existing;
     }
 
-    const validAppId = typeof crypto !== 'undefined' && crypto.randomUUID 
-      ? crypto.randomUUID() 
-      : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16); });
+    const validAppId = typeof crypto !== 'undefined' && crypto.randomUUID
+      ? crypto.randomUUID()
+      : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+          const r = Math.random() * 16 | 0;
+          return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+        });
 
     const newApp: JobApplication = {
       id: validAppId,
       job_id: jobId,
-      candidate_id: candidate.id,
+      candidate_id: authenticatedUser.id,
       status: 'Enviada',
       cover_letter: coverLetter,
-      cv_url: cvUrl || candidate.cv_url,
+      cv_url: candidateCv,
       created_at: new Date().toISOString(),
       candidate: { ...candidate }
     };
 
-    // Persist to Supabase 'applications' table first and await result
+    // Persistir primeiro no Supabase; só atualizar o cache local após confirmação.
     const dbPayload = {
       id: newApp.id,
       job_id: jobId,
-      candidate_id: candidate.id,
+      candidate_id: authenticatedUser.id,
       status: 'Enviada',
+      cover_letter: coverLetter || null,
       created_at: newApp.created_at
     };
 
-    const { error } = await supabase.from('applications').insert([dbPayload]);
-    if (error) {
-      console.error('DEBUG: Erro ao persistir candidatura no Supabase:', error);
-      throw new Error('Não foi possível enviar a candidatura neste momento. Tenta novamente.');
+    const { error: applicationError } = await supabase
+      .from('applications')
+      .insert([dbPayload]);
+
+    if (applicationError) {
+      console.error('Erro real ao persistir candidatura no Supabase:', {
+        code: applicationError.code,
+        message: applicationError.message,
+        details: applicationError.details,
+        hint: applicationError.hint
+      });
+      if (applicationError.code === '23503') {
+        throw new Error('A vaga ou o perfil de candidato já não está disponível. Atualiza a página e tenta novamente.');
+      }
+      if (applicationError.code === '42501') {
+        throw new Error('A tua sessão não tem autorização para enviar esta candidatura. Inicia sessão novamente.');
+      }
+      if (applicationError.code === '23505') {
+        throw new Error('Já existe uma candidatura tua para esta vaga.');
+      }
+      throw new Error('O perfil foi validado, mas não foi possível registar a candidatura. Tenta novamente dentro de alguns instantes.');
     }
-    console.log('DEBUG: Candidatura persistida com sucesso:', dbPayload.id);
 
     const updated = [newApp, ...apps];
     safeSetItem(STORAGE_KEYS.APPLICATIONS, JSON.stringify(updated));
-
     return newApp;
   },
 
