@@ -710,16 +710,40 @@ export const StoreService = {
     companyName?: string
   ): Promise<UserProfile> {
     const normalizedEmail = (email || '').trim().toLowerCase();
+    if (!normalizedEmail || !password || !fullName.trim()) {
+      throw new Error('Preenche o nome, email e palavra-passe.');
+    }
 
-    // Bloqueio rigoroso de conta duplicada com o mesmo e-mail
     const alreadyRegistered = await this.checkEmailAlreadyRegistered(normalizedEmail);
     if (alreadyRegistered) {
       throw new Error(
-        'Atenção: Já existe uma conta registada com este endereço de e-mail. Não é permitido criar mais de uma conta com o mesmo e-mail. Por favor, inicie sessão ou recupere a palavra-passe.'
+        'Atenção: Já existe uma conta registada com este endereço de e-mail. Inicia sessão ou recupera a palavra-passe.'
       );
     }
 
-    const { data, error } = await signUp(normalizedEmail, password);
+    const isEmployer = role === 'employer';
+    const compName = (companyName || fullName).trim();
+    const companyMeta = isEmployer
+      ? `<!--COMP_META:${JSON.stringify({
+          name: compName,
+          industry: 'Comércio e Serviços',
+          municipality: 'Ondjiva'
+        })}-->`
+      : undefined;
+
+    // O trigger handle_new_user cria o perfil e o registo associado usando o UUID real
+    // de Auth. Os metadados abaixo alinham o cliente com o contrato do trigger.
+    const { data, error } = await signUp(normalizedEmail, password, {
+      data: {
+        role: isEmployer ? 'empresa' : 'candidato',
+        full_name: fullName.trim(),
+        municipio: 'Ondjiva',
+        setor: isEmployer ? 'Comércio e Serviços' : undefined,
+        nif: undefined,
+        descricao: companyMeta
+      }
+    });
+
     if (error) {
       const msg = (error.message || '').toLowerCase();
       if (
@@ -728,29 +752,25 @@ export const StoreService = {
         msg.includes('already exists') ||
         msg.includes('user_already_exists')
       ) {
-        throw new Error(
-          'Atenção: Já existe uma conta registada com este endereço de e-mail. Não é permitido criar mais de uma conta com o mesmo e-mail. Por favor, inicie sessão.'
-        );
+        throw new Error('Já existe uma conta com este email. Inicia sessão ou recupera a palavra-passe.');
       }
       console.warn('Register auth warning:', error.message);
       throw new Error('Não foi possível concluir o registo. Verifica os dados e tenta novamente.');
     }
 
-    // No Supabase, se a conta já existe previamente em auth.users, identities vem vazio []
-    if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
-      throw new Error(
-        'Atenção: Já existe uma conta registada com este endereço de e-mail. Não é permitido criar mais de uma conta com o mesmo e-mail. Por favor, inicie sessão.'
-      );
+    const authUser = data.user;
+    if (!authUser) {
+      throw new Error('O Supabase não devolveu a conta criada. Tenta novamente.');
+    }
+    if (Array.isArray(authUser.identities) && authUser.identities.length === 0) {
+      throw new Error('Já existe uma conta com este email. Inicia sessão ou recupera a palavra-passe.');
     }
 
-    const authUser = data.user;
-    const userId = authUser ? authUser.id : 'user-' + Date.now();
-
-    // 1. Create Isolated Candidate Profile
+    const now = new Date().toISOString();
     const candidateProfile: CandidateProfile = {
-      id: userId,
+      id: authUser.id,
       email: normalizedEmail,
-      full_name: fullName,
+      full_name: fullName.trim(),
       municipality: 'Ondjiva',
       phone: '',
       whatsapp: '',
@@ -758,48 +778,25 @@ export const StoreService = {
       certificates: [],
       experiences: [],
       educations: [],
-      created_at: new Date().toISOString(),
-      is_email_verified: true,
-      email_confirmed_at: new Date().toISOString()
+      created_at: authUser.created_at || now,
+      is_email_verified: !!authUser.email_confirmed_at,
+      email_confirmed_at: authUser.email_confirmed_at || undefined
     };
 
-    // Save strictly valid columns to profiles table in Supabase (id, full_name, role, municipio)
-    await supabase.from('profiles').upsert([{
-      id: userId,
-      full_name: fullName,
-      role: role === 'employer' ? 'empresa' : 'candidato',
-      municipio: 'Ondjiva'
-    }]);
-
-    // 2. If Employer, create Isolated Company Profile with valid schema columns (id, user_id, nif, setor, descricao)
-    let companyProfile: CompanyProfile | undefined;
-    if (role === 'employer') {
-      const compName = companyName || fullName;
-      const compMeta = `<!--COMP_META:${JSON.stringify({
-        name: compName,
-        industry: 'Comércio e Serviços',
-        municipality: 'Ondjiva'
-      })}-->`;
-
-      companyProfile = {
-        id: 'comp-' + userId,
-        user_id: userId,
-        name: compName,
-        industry: 'Comércio e Serviços',
-        municipality: 'Ondjiva',
-        description: '',
-        services: [],
-        created_at: new Date().toISOString()
-      };
-
-      await supabase.from('companies').upsert([{
-        id: 'comp-' + userId,
-        user_id: userId,
-        nif: '000000000',
-        setor: 'Comércio e Serviços',
-        descricao: compMeta
-      }]);
-    }
+    // A tabela companies usa o UUID de auth.users; não gerar IDs "comp-UUID".
+    // O trigger já cria a linha empresarial e guarda os metadados em descricao.
+    const companyProfile: CompanyProfile | undefined = isEmployer
+      ? {
+          id: authUser.id,
+          user_id: authUser.id,
+          name: compName,
+          industry: 'Comércio e Serviços',
+          municipality: 'Ondjiva',
+          description: '',
+          services: [],
+          created_at: authUser.created_at || now
+        }
+      : undefined;
 
     const newUser: UserProfile = {
       ...candidateProfile,
@@ -807,17 +804,14 @@ export const StoreService = {
       company: companyProfile,
       company_name: companyProfile?.name,
       industry: companyProfile?.industry,
-      is_email_verified: true,
-      email_confirmed_at: new Date().toISOString()
+      is_email_verified: !!authUser.email_confirmed_at,
+      email_confirmed_at: authUser.email_confirmed_at || undefined
     };
 
     this.setCurrentUser(newUser);
-
-    // Cache rich data e registrar na lista de emails existentes
     try {
-      safeSetItem(`${STORAGE_KEYS.USER}_rich_${userId}`, JSON.stringify(newUser));
+      safeSetItem(`${STORAGE_KEYS.USER}_rich_${authUser.id}`, JSON.stringify(newUser));
       safeSetItem(`${STORAGE_KEYS.USER}_rich_${normalizedEmail}`, JSON.stringify(newUser));
-
       const raw = localStorage.getItem('cunene_registered_emails');
       const list: string[] = raw ? JSON.parse(raw) : [];
       if (!list.includes(normalizedEmail)) {

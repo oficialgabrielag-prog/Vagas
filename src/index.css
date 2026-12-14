@@ -866,3 +866,259 @@ button:not(.gold-cta):not([class*="bg-[#D4AF37]"]):not(.btn-gold-action):not(.cv
   content-visibility: visible !important;
 }
 
+
+
+/* ==========================================================
+   CUNENEVAGAS — BLUE & WHITE DESIGN SYSTEM (2026)
+   Clean, accessible, responsive visual refresh.
+========================================================== */
+:root {
+  color-scheme: light;
+  --cv-navy: #12315b;
+  --cv-blue: #1769c2;
+  --cv-blue-dark: #0e4f9b;
+  --cv-blue-soft: #eaf3ff;
+  --cv-page: #f4f7fb;
+  --cv-surface: #ffffff;
+  --cv-border: #dce5f0;
+  --cv-text: #172b45;
+  --cv-muted: #64748b;
+  --cv-gold: var(--cv-blue);
+  --cv-gold-light: #2f80d8;
+  --gold: var(--cv-blue);
+  --gold-light: #2f80d8;
+  --gold-dark: var(--cv-blue-dark);
+  --panel: #ffffff;
+  --panel-2: #f8fbff;
+  --border: #dce5f0;
+  --muted: #64748b;
+  --bg-main: #f4f7fb;
+  --bg-secondary: #ffffff;
+  --text-main: #172b45;
+  --text-muted: #64748b;
+  --line: #dce5f0;
+  --cv-black: #ffffff;
+  --cv-surface: #ffffff;
+  --cv-border: #dce5f0;
+  --cv-text: #172b45;
+  --cv-muted: #64748b;
+}
+html, body, #root {
+  background: var(--cv-page) !important;
+  color: var(--cv-text) !important;
+}
+body { min-height: 100%; }
+h1, h2, h3, h4, h5, h6,
+.font-bold, .font-extrabold, .font-black {
+  color: var(--cv-navy) !important;
+}
+p, label, li, small { color: inherit; }
+.sidebar {
+  background: #fff !important;
+  border-right: 1px solid var(--cv-border) !important;
+  box-shadow: 4px 0 24px rgba(18,49,91,.04);
+}
+.sidebar-brand { border-bottom-color: var(--cv-border) !important; }
+.brand-mark, .cv-brand-icon {
+  color: #fff !important;
+  background: linear-gradient(145deg, #2478d0, #12315b) !important;
+  border: 0 !important;
+  box-shadow: 0 8px 20px rgba(23,105,194,.18) !important;
+}
+.sidebar-brand h2, .cv-brand-name { color: var(--cv-navy) !important; }
+.sidebar-brand h2 span, .cv-brand-name span { color: var(--cv-blue) !important; }
+.sidebar-brand p, .sidebar-message p { color: var(--cv-muted) !important; }
+.nav-item {
+  color: #425873 !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  border-radius: 12px !important;
+}
+.nav-item:hover { background: #f0f6ff !important; border-color: #d8e8fb !important; }
+.nav-item.active {
+  color: #fff !important;
+  background: linear-gradient(110deg,#2478d0,#145aa8) !important;
+  box-shadow: 0 6px 16px rgba(23,105,194,.18) !important;
+}
+.nav-item.active .nav-icon, .nav-icon { color: var(--cv-blue) !important; }
+.nav-item.active .nav-icon { color: #fff !important; }
+.sidebar-message, .profile-card, .stat-card, .panel,
+.card-premium, .content-card, .cv-company-card, .cv-candidate-card,
+.cv-exam-card, .cv-job-card, .cv-product-card, .cv-post-card {
+  background: #fff !important;
+  color: var(--cv-text) !important;
+  border: 1px solid var(--cv-border) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 5px 22px rgba(18,49,91,.055) !important;
+}
+.sidebar-message strong, .profile-line strong, .stat-card strong,
+.stat-icon, .cv-product-price { color: var(--cv-blue) !important; }
+.main-area { background: var(--cv-page) !important; }
+.topbar, .cv-header {
+  background: rgba(255,255,255,.94) !important;
+  border-bottom: 1px solid var(--cv-border) !important;
+  box-shadow: 0 4px 18px rgba(18,49,91,.035) !important;
+}
+.search-box, input, select, textarea,
+input:not([type="checkbox"]):not([type="radio"]),
+textarea, select {
+  color: var(--cv-text) !important;
+  background: #fff !important;
+  border-color: #cfdae8 !important;
+}
+.search-box input { background: transparent !important; }
+input::placeholder, textarea::placeholder { color: #8493a7 !important; }
+.hero-banner {
+  border: 0 !important;
+  border-radius: 20px !important;
+  background:
+    radial-gradient(circle at 85% 15%, rgba(90,166,245,.35), transparent 34%),
+    linear-gradient(120deg,#102f58 0%,#1769c2 70%,#3b8de0 100%) !important;
+  box-shadow: 0 14px 34px rgba(18,49,91,.15) !important;
+}
+.hero-content h1, .hero-content h2, .hero-content h1 span,
+.hero-tags span, .hero-decoration, .eyebrow { color: #fff !important; }
+.gold-text { color: #cfe5ff !important; }
+.gold-button, .gold-cta, .btn-gold-action, .btn-primary,
+.cv-register-button {
+  color: #fff !important;
+  background: linear-gradient(110deg,#2478d0,#145aa8) !important;
+  border: 1px solid #1769c2 !important;
+  border-radius: 12px !important;
+  box-shadow: 0 5px 14px rgba(23,105,194,.16) !important;
+}
+.gold-button:hover, .gold-cta:hover, .btn-gold-action:hover,
+.btn-primary:hover, .cv-register-button:hover {
+  background: #0e4f9b !important;
+}
+.btn-secondary, .cv-login-button, .cv-icon-button {
+  color: var(--cv-blue) !important;
+  background: #eff6ff !important;
+  border: 1px solid #d5e7fb !important;
+  border-radius: 12px !important;
+}
+.cv-brand, .cv-brand-name { color: var(--cv-navy) !important; }
+.cv-brand-icon { color: #fff !important; }
+.cv-post-title, .cv-product-title { color: var(--cv-navy) !important; }
+.cv-post-description, .cv-post-content, .cv-product-content,
+.post-content-text, .community-post-text, [data-post-text="true"],
+.post-card p, .feed-post-body, .cv-ai-response-text {
+  color: #344b66 !important;
+}
+.cv-post-actions button, .cv-editorial-btn {
+  color: var(--cv-blue) !important;
+}
+.cv-post-actions button:hover, .cv-editorial-btn:hover {
+  color: var(--cv-blue-dark) !important;
+  background: #eff6ff !important;
+}
+.bg-white, [class*="bg-white"] {
+  background-color: #fff !important;
+  color: var(--cv-text) !important;
+  border-color: var(--cv-border) !important;
+}
+.bg-slate-50, .bg-slate-100, .bg-slate-200,
+[class*="bg-slate-50"], [class*="bg-slate-100"], [class*="bg-slate-200"] {
+  background-color: #f4f7fb !important;
+  color: var(--cv-text) !important;
+  border-color: var(--cv-border) !important;
+}
+.bg-blue-50, .bg-blue-100, .bg-sky-50, .bg-sky-100,
+[class*="bg-blue-50"], [class*="bg-blue-100"],
+[class*="bg-sky-50"], [class*="bg-sky-100"] {
+  background-color: #eaf3ff !important;
+  color: var(--cv-navy) !important;
+  border-color: #d5e7fb !important;
+}
+.bg-blue-500, .bg-blue-600, .bg-blue-700,
+[class*="bg-blue-500"], [class*="bg-blue-600"], [class*="bg-blue-700"] {
+  background-color: var(--cv-blue) !important;
+  color: #fff !important;
+}
+button:not(:disabled):not(.cv-brand):not(.cv-editorial-btn) {
+  transition: transform .16s ease, background-color .18s ease, box-shadow .18s ease;
+}
+button:focus-visible, a:focus-visible, input:focus-visible,
+select:focus-visible, textarea:focus-visible {
+  outline: 3px solid rgba(23,105,194,.28) !important;
+  outline-offset: 2px;
+}
+.meta-text, .muted, .cv-post-meta, .topbar-user { color: var(--cv-muted) !important; }
+.profile-avatar, .stat-icon {
+  background: #eaf3ff !important;
+  color: var(--cv-blue) !important;
+  border: 1px solid #d5e7fb !important;
+}
+.cv-post + .cv-post, .cv-product + .cv-product {
+  border-top-color: var(--cv-border) !important;
+}
+.cv-skeleton {
+  background: linear-gradient(90deg,#edf2f8 20%,#dce8f5 50%,#edf2f8 80%) !important;
+}
+@media (max-width: 760px) {
+  .sidebar { box-shadow: 2px 0 18px rgba(18,49,91,.07) !important; }
+  .dashboard, .page-content { padding: 16px 14px 28px !important; }
+  .topbar { padding: 12px 14px !important; }
+  .hero-banner { border-radius: 16px !important; }
+}
+
+
+/* Exact brand direction confirmed: Facebook blue + white. */
+:root {
+  --cv-navy: #1877F2;
+  --cv-blue: #1877F2;
+  --cv-blue-dark: #166FE5;
+  --cv-blue-soft: #E7F3FF;
+  --cv-page: #F0F2F5;
+  --cv-surface: #FFFFFF;
+  --cv-border: #DADDE1;
+  --cv-text: #1C1E21;
+  --cv-muted: #65676B;
+  --gold: #1877F2;
+  --gold-light: #4599FF;
+  --gold-dark: #166FE5;
+  --panel: #FFFFFF;
+  --panel-2: #F7F8FA;
+  --border: #DADDE1;
+  --muted: #65676B;
+  --bg-main: #F0F2F5;
+  --bg-secondary: #FFFFFF;
+  --text-main: #1C1E21;
+  --text-muted: #65676B;
+  --line: #DADDE1;
+}
+h1, h2, h3, h4, h5, h6,
+.sidebar-brand h2, .cv-brand-name, .cv-post-title, .cv-product-title {
+  color: #1877F2 !important;
+}
+.nav-item.active, .gold-button, .gold-cta, .btn-gold-action,
+.btn-primary, .cv-register-button {
+  background: #1877F2 !important;
+  border-color: #1877F2 !important;
+  color: #FFFFFF !important;
+}
+.nav-item.active:hover, .gold-button:hover, .gold-cta:hover,
+.btn-gold-action:hover, .btn-primary:hover, .cv-register-button:hover {
+  background: #166FE5 !important;
+}
+.hero-banner {
+  background: linear-gradient(120deg,#1877F2 0%,#2787F5 65%,#5AA5FF 100%) !important;
+}
+.gold-text { color: #E7F3FF !important; }
+.nav-icon, .sidebar-brand h2 span, .cv-brand-name span,
+.stat-icon, .cv-product-price, .cv-post-actions button {
+  color: #1877F2 !important;
+}
+.nav-item.active .nav-icon { color: #FFFFFF !important; }
+.bg-blue-500, .bg-blue-600, .bg-blue-700,
+[class*="bg-blue-500"], [class*="bg-blue-600"], [class*="bg-blue-700"] {
+  background-color: #1877F2 !important;
+  color: #FFFFFF !important;
+}
+.profile-avatar, .stat-icon, .btn-secondary, .cv-login-button,
+.cv-icon-button {
+  background: #E7F3FF !important;
+  color: #1877F2 !important;
+  border-color: #D6E8FF !important;
+}
+html, body, #root, .main-area { background: #F0F2F5 !important; }
