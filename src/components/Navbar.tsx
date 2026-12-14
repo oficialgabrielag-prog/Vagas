@@ -396,6 +396,8 @@ export function Navbar({
                   { id: "companies", label: "Empresas", icon: Building2 },
                   { id: "marketplace", label: "Marketplace", icon: ShoppingBag },
                   { id: "community", label: "Comunidade / Feed", icon: Users },
+                  { id: "featured", label: "Destaques", icon: Sparkles },
+                  { id: "members", label: "Todos os membros", icon: Users },
                   { id: "candidates", label: "Talentos & Candidatos", icon: UserRound },
                   { id: "exams", label: "Centro de Exames", icon: Award },
                 ].map((item) => (
