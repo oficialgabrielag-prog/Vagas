@@ -87,45 +87,37 @@ alter table public.marketplace_product_promotions enable row level security;
 
 drop policy if exists "Marketplace plans are public" on public.marketplace_plan_catalog;
 create policy "Marketplace plans are public" on public.marketplace_plan_catalog
-for select using (is_active = true or exists (
-  select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin'
-));
+for select using (is_active = true or public.is_cunene_admin());
 drop policy if exists "Admins manage marketplace plans" on public.marketplace_plan_catalog;
 create policy "Admins manage marketplace plans" on public.marketplace_plan_catalog
-for all using (exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin'))
-with check (exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin'));
+for all using (public.is_cunene_admin())
+with check (public.is_cunene_admin());
 
 drop policy if exists "Payment instructions are readable" on public.marketplace_payment_settings;
 create policy "Payment instructions are readable" on public.marketplace_payment_settings
 for select using (true);
 drop policy if exists "Admins manage payment instructions" on public.marketplace_payment_settings;
 create policy "Admins manage payment instructions" on public.marketplace_payment_settings
-for all using (exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin'))
-with check (exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin'));
+for all using (public.is_cunene_admin())
+with check (public.is_cunene_admin());
 
 drop policy if exists "Users read own marketplace requests" on public.marketplace_plan_requests;
 create policy "Users read own marketplace requests" on public.marketplace_plan_requests
-for select using (auth.uid() = user_id or exists (
-  select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin'
-));
+for select using (auth.uid() = user_id or public.is_cunene_admin());
 drop policy if exists "Users submit own marketplace requests" on public.marketplace_plan_requests;
 create policy "Users submit own marketplace requests" on public.marketplace_plan_requests
 for insert with check (auth.uid() = user_id and status = 'pending');
 drop policy if exists "Admins review marketplace requests" on public.marketplace_plan_requests;
 create policy "Admins review marketplace requests" on public.marketplace_plan_requests
-for update using (exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin'))
-with check (exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin'));
+for update using (public.is_cunene_admin())
+with check (public.is_cunene_admin());
 
 drop policy if exists "Users read own marketplace subscriptions" on public.marketplace_subscriptions;
 create policy "Users read own marketplace subscriptions" on public.marketplace_subscriptions
-for select using (auth.uid() = user_id or exists (
-  select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin'
-));
+for select using (auth.uid() = user_id or public.is_cunene_admin());
 drop policy if exists "Active product promotions are public" on public.marketplace_product_promotions;
 create policy "Active product promotions are public" on public.marketplace_product_promotions
-for select using ((status = 'active' and expires_at > now()) or exists (
-  select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin'
-));
+for select using ((status = 'active' and expires_at > now()) or public.is_cunene_admin());
 
 create or replace function public.admin_review_marketplace_request(
   p_request_id uuid,
@@ -142,9 +134,7 @@ declare
   v_expires timestamptz;
   v_plan public.marketplace_plan_catalog%rowtype;
 begin
-  if v_admin is null or not exists (
-    select 1 from public.profiles p where p.id = v_admin and p.role = 'admin'
-  ) then
+  if v_admin is null or not public.is_cunene_admin() then
     raise exception 'Apenas administradores podem rever pagamentos.';
   end if;
 
@@ -235,14 +225,10 @@ for each row execute function public.set_marketplace_request_plan_snapshot();
 
 drop policy if exists "Admins insert marketplace subscriptions" on public.marketplace_subscriptions;
 create policy "Admins insert marketplace subscriptions" on public.marketplace_subscriptions
-for insert to authenticated with check (exists (
-  select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin'
-));
+for insert to authenticated with check (public.is_cunene_admin());
 drop policy if exists "Admins insert product promotions" on public.marketplace_product_promotions;
 create policy "Admins insert product promotions" on public.marketplace_product_promotions
-for insert to authenticated with check (exists (
-  select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin'
-));
+for insert to authenticated with check (public.is_cunene_admin());
 
 -- Private storage for payment receipts: only the owner and administrators can read them.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
@@ -262,7 +248,7 @@ for select to authenticated using (
   bucket_id = 'marketplace-payment-proofs'
   and (
     (storage.foldername(name))[1] = auth.uid()::text
-    or exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin')
+    or public.is_cunene_admin()
   )
 );
 
