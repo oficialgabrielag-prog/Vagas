@@ -100,15 +100,9 @@ export function App() {
       const activeU = StoreService.getCurrentUser();
       const syncResult = await StoreService.syncWithSupabase(activeU || undefined);
       if (syncResult) {
-        if (Array.isArray(syncResult.jobs) && syncResult.jobs.length > 0) {
-          setJobs(syncResult.jobs);
-        }
-        if (Array.isArray(syncResult.products) && syncResult.products.length > 0) {
-          setProducts(syncResult.products);
-        }
-        if (Array.isArray(syncResult.posts) && syncResult.posts.length > 0) {
-          setPosts(StoreService.getPosts());
-        }
+        if (Array.isArray(syncResult.jobs)) setJobs(syncResult.jobs);
+        if (Array.isArray(syncResult.products)) setProducts(syncResult.products);
+        if (Array.isArray(syncResult.posts)) setPosts(StoreService.getPosts());
         if (Array.isArray(syncResult.applications)) {
           setApplications(syncResult.applications);
         }
@@ -134,7 +128,7 @@ export function App() {
       setSelectedPost((prev) => (prev && prev.id === updatedPost.id ? updatedPost : prev));
     } else {
       const cached = StoreService.getPosts();
-      if (cached.length > 0) setPosts(cached);
+      setPosts(cached);
     }
   }, []);
 
@@ -180,9 +174,7 @@ export function App() {
       if (postsSyncTimer) window.clearTimeout(postsSyncTimer);
       postsSyncTimer = window.setTimeout(() => {
         StoreService.fetchPosts().then((fetched) => {
-          if (fetched && fetched.length > 0) {
-            setPosts(StoreService.getPosts());
-          }
+          setPosts(StoreService.getPosts());
         });
       }, 450);
     };
@@ -196,7 +188,7 @@ export function App() {
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'jobs' }, () => {
         StoreService.fetchJobs().then((fetched) => {
-          if (fetched && fetched.length > 0) setJobs(fetched);
+          setJobs(fetched || []);
         });
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'applications' }, () => {
