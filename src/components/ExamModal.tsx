@@ -269,7 +269,7 @@ export const ExamModal: React.FC<ExamModalProps> = ({
                       <FileText className="w-4 h-4" /> Ver Gabarito
                     </button>
                   )}
-                  {bestAttempt?.passed && onOpenCertificate && (
+                  {bestAttempt?.review_status === 'released' && bestAttempt?.final_passed && onOpenCertificate && (
                     <button
                       onClick={() => { onClose(); onOpenCertificate(bestAttempt); }}
                       className="flex-1 bg-[#FFC20E] text-slate-950 font-bold py-3 px-4 rounded-xl text-xs transition flex items-center justify-center gap-2"
@@ -476,10 +476,10 @@ export const ExamModal: React.FC<ExamModalProps> = ({
 
             <div className="space-y-1">
               <h3 className="text-2xl font-black text-slate-900">
-                {attemptResult.review_status === 'pending' ? 'Respostas enviadas para avaliação' : attemptResult.passed ? 'Parabéns, Exame Aprovado!' : 'Exame Não Aprovado'}
+                {attemptResult.review_status !== 'released' ? 'Respostas enviadas para avaliação' : attemptResult.final_passed ? 'Parabéns, Exame Aprovado!' : 'Resultado final publicado'}
               </h3>
               <p className="text-sm text-slate-600">
-                {attemptResult.review_status === 'pending' ? 'A tua nota provisória foi calculada. As respostas escritas serão avaliadas pela empresa antes da divulgação do resultado final.' : <>Pontuação: <strong>{attemptResult.percentage}%</strong> ({attemptResult.score} de {attemptResult.total_points} pontos).</>}
+                {attemptResult.review_status !== 'released' ? <>Nota automática provisória: <strong>{attemptResult.percentage}%</strong>. A empresa ou a administração validará as respostas e publicará a classificação final.</> : <>Nota final: <strong>{attemptResult.final_percentage}%</strong> ({attemptResult.final_score} de {attemptResult.total_points} pontos).</>}
               </p>
             </div>
 
