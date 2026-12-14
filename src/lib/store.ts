@@ -2098,18 +2098,20 @@ export const StoreService = {
     };
 
     try {
-      // Primary official table: 'jobs'
       const { error: insertErr } = await supabase.from('jobs').insert([dbJob]);
       if (insertErr) {
-        console.warn('Supabase jobs insert note:', insertErr.message);
-        if (insertErr.message.includes('foreign key')) {
+        if (insertErr.message.toLowerCase().includes('foreign key')) {
           const fallback = { ...dbJob };
           delete fallback.company_id;
-          await supabase.from('jobs').insert([fallback]);
+          const { error: fallbackError } = await supabase.from('jobs').insert([fallback]);
+          if (fallbackError) throw fallbackError;
+        } else {
+          throw insertErr;
         }
       }
     } catch (err) {
-      console.warn('Erro na persistência de vaga no Supabase:', err);
+      console.error('Erro na persistência da vaga no Supabase:', err);
+      throw new Error('Não foi possível publicar a vaga no servidor. Confirma o perfil da empresa e tenta novamente.');
     }
 
     return newJob;
