@@ -32,6 +32,9 @@ const safeSetItem = (key: string, value: string) => {
 };
 
 let memoryPostsCache: CommunityPost[] | null = null;
+let platformStatsMemoryCache: PlatformStats | null = null;
+let platformStatsMemoryCacheAt = 0;
+const PLATFORM_STATS_CACHE_TTL_MS = 45_000;
 const recentlyCreatedPosts = new Map<string, { post: CommunityPost; savedAt: number }>();
 const RECENT_POST_TTL_MS = 180_000;
 let inFlightPostsFetch: Promise<CommunityPost[]> | null = null;
@@ -330,6 +333,9 @@ export const StoreService = {
   },
 
   async getPlatformUserStats(): Promise<PlatformStats> {
+    if (platformStatsMemoryCache && Date.now() - platformStatsMemoryCacheAt < PLATFORM_STATS_CACHE_TTL_MS) {
+      return platformStatsMemoryCache;
+    }
     const usersMap = new Map<string, PlatformUserInfo>();
     const cur = this.getCurrentUser();
 
@@ -430,6 +436,8 @@ export const StoreService = {
       users: usersList
     };
 
+    platformStatsMemoryCache = stats;
+    platformStatsMemoryCacheAt = Date.now();
     safeSetItem('cunene_platform_stats', JSON.stringify(stats));
     if (typeof window !== 'undefined') {
       window.dispatchEvent(new CustomEvent('cunene_user_stats_updated', { detail: { stats } }));
