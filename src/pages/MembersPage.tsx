@@ -2,7 +2,6 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Building2, RefreshCw, Search, Users, UserRound } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { UserProfile } from '../lib/types';
-import { ProfileAvatar } from '../components/ProfileAvatar';
 
 type DirectoryMember = {
   id: string; role: string; display_name: string | null; municipality: string | null;
@@ -75,7 +74,7 @@ export const MembersPage: React.FC<Props> = ({ onSelectCompany, onSelectCandidat
        visible.length === 0 ? <div className="rounded-2xl border border-blue-100 bg-blue-50/50 p-10 text-center text-sm text-slate-600">Nenhum membro corresponde à pesquisa.</div> :
        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
          {visible.map(member => <button key={member.id} onClick={() => openMember(member)} className="flex min-w-0 items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:border-blue-300 hover:shadow-md">
-           <ProfileAvatar user={{id:member.id,full_name:member.display_name || 'Membro',avatar_url:member.avatar_url || ''} as UserProfile} size="lg" />
+           <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-blue-100 bg-blue-50 text-base font-black text-[#0866FF]">{member.avatar_url ? <img src={member.avatar_url} alt="" loading="lazy" className="h-full w-full object-cover" /> : (member.display_name || 'M').trim().charAt(0).toUpperCase()}</span>
            <span className="min-w-0 flex-1"><span className="block truncate text-sm font-extrabold text-slate-900">{member.display_name || 'Novo membro'}</span><span className="mt-1 flex items-center gap-1 text-xs font-semibold text-[#0866FF]">{member.role==='empresa'?<Building2 className="h-3.5 w-3.5"/>:<UserRound className="h-3.5 w-3.5"/>}{member.role==='empresa'?'Empresa':'Candidato'}</span><span className="mt-1 block truncate text-[11px] text-slate-500">{member.municipality || 'Cunene'}{member.profession ? ' · '+member.profession : ''}</span></span>
          </button>)}
        </div>}
