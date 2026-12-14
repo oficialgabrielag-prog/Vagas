@@ -1972,8 +1972,6 @@ export const StoreService = {
       exam_scope: 'job',
       result_mode: 'mixed',
       job_id: job.id,
-      exam_scope: 'job',
-      result_mode: 'mixed',
       title: exam.title,
       description: exam.description,
       duration_minutes: exam.time_limit_minutes,
@@ -2051,8 +2049,7 @@ export const StoreService = {
     const { data, error } = await supabase.rpc('review_recruitment_exam_attempt', {
       p_attempt_id: attemptId,
       p_manual_scores: manualScores || {},
-      p_reviewer_note: note || null,
-      p_publish: true
+      p_note: note || null
     });
     if (error) throw error;
     return typeof data === 'string' ? JSON.parse(data) : data;
