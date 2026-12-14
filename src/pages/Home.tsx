@@ -142,27 +142,27 @@ export const Home: React.FC<HomeProps> = ({
   }, [companies, activeCampaigns]);
 
   return (
-    <div className="min-h-screen bg-[#080808] font-sans antialiased text-[#F5F1E7] pb-32 space-y-10 pt-0">
+    <div className="min-h-screen bg-[#FFFFFF] font-sans antialiased text-[#17233B] pb-32 space-y-10 pt-0">
 
       {/* HEADER EDITORIAL PRETO E DOURADO */}
-      <div className="bg-[#080808] pt-6 pb-4 px-6 max-w-5xl mx-auto border-b border-[#D4AF37]/20">
+      <div className="bg-[#FFFFFF] pt-6 pb-4 px-6 max-w-5xl mx-auto border-b border-[#1877F2]/20">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div className="space-y-1">
-            <span className="text-[11px] font-black uppercase tracking-widest text-[#D4AF37]">
+            <span className="text-[11px] font-black uppercase tracking-widest text-[#1877F2]">
               Editorial • CuneneVagas Gold
             </span>
-            <h1 className="text-3xl sm:text-5xl font-black text-[#F5D77A] tracking-tight font-display">
+            <h1 className="text-3xl sm:text-5xl font-black text-[#1877F2] tracking-tight font-display">
               Best of Cunene
             </h1>
           </div>
-          <p className="text-xs sm:text-sm text-[#BDB29F] max-w-md leading-relaxed">
+          <p className="text-xs sm:text-sm text-[#667085] max-w-md leading-relaxed">
             Destaques da província, oportunidades profissionais e negócios locais com o selo de prestígio e qualidade editorial.
           </p>
         </div>
       </div>
 
       {/* CARROSSEL GIGANTE CINEMATOGRÁFICO EDITORIAL */}
-      <div className="w-full overflow-hidden shadow-2xl border-y border-[#D4AF37]/25">
+      <div className="w-full overflow-hidden shadow-2xl border-y border-[#1877F2]/25">
         <GiantCinematicCarousel 
           jobs={jobs}
           products={products}
@@ -192,65 +192,65 @@ export const Home: React.FC<HomeProps> = ({
         <div className="grid grid-cols-5 gap-2 sm:gap-4">
           <button 
             onClick={() => setCurrentTab('jobs')}
-            className="cv-card-pressable bg-[#121212] hover:bg-[#181611] border border-[#D4AF37]/25 hover:border-[#D4AF37] p-3 sm:p-4 rounded-2xl flex flex-col items-center text-center gap-2 transition-all shadow-md hover:shadow-[#D4AF37]/15 group cursor-pointer active:scale-[0.96]"
+            className="cv-card-pressable bg-[#FFFFFF] hover:bg-[#F5F8FC] border border-[#1877F2]/25 hover:border-[#1877F2] p-3 sm:p-4 rounded-2xl flex flex-col items-center text-center gap-2 transition-all shadow-md hover:shadow-[#1877F2]/15 group cursor-pointer active:scale-[0.96]"
           >
-            <div className="w-10 h-10 rounded-xl bg-[#1C1811] text-[#D4AF37] border border-[#D4AF37]/30 flex items-center justify-center group-hover:scale-110 transition">
-              <Briefcase className="w-5 h-5 text-[#D4AF37]" />
+            <div className="w-10 h-10 rounded-xl bg-[#EAF3FF] text-[#1877F2] border border-[#1877F2]/30 flex items-center justify-center group-hover:scale-110 transition">
+              <Briefcase className="w-5 h-5 text-[#1877F2]" />
             </div>
             <div>
-              <div className="text-[11px] sm:text-xs font-bold text-[#F5D77A] leading-tight">Vagas</div>
+              <div className="text-[11px] sm:text-xs font-bold text-[#1877F2] leading-tight">Vagas</div>
               <div className="text-[9px] text-[#A89D8B] hidden sm:block">Emprego</div>
             </div>
           </button>
 
           <button 
             onClick={() => setCurrentTab('marketplace')}
-            className="cv-card-pressable bg-[#121212] hover:bg-[#181611] border border-[#D4AF37]/25 hover:border-[#D4AF37] p-3 sm:p-4 rounded-2xl flex flex-col items-center text-center gap-2 transition-all shadow-md hover:shadow-[#D4AF37]/15 group cursor-pointer active:scale-[0.96]"
+            className="cv-card-pressable bg-[#FFFFFF] hover:bg-[#F5F8FC] border border-[#1877F2]/25 hover:border-[#1877F2] p-3 sm:p-4 rounded-2xl flex flex-col items-center text-center gap-2 transition-all shadow-md hover:shadow-[#1877F2]/15 group cursor-pointer active:scale-[0.96]"
           >
-            <div className="w-10 h-10 rounded-xl bg-[#1C1811] text-[#D4AF37] border border-[#D4AF37]/30 flex items-center justify-center group-hover:scale-110 transition">
-              <ShoppingBag className="w-5 h-5 text-[#D4AF37]" />
+            <div className="w-10 h-10 rounded-xl bg-[#EAF3FF] text-[#1877F2] border border-[#1877F2]/30 flex items-center justify-center group-hover:scale-110 transition">
+              <ShoppingBag className="w-5 h-5 text-[#1877F2]" />
             </div>
             <div>
-              <div className="text-[11px] sm:text-xs font-bold text-[#F5D77A] leading-tight">Market</div>
+              <div className="text-[11px] sm:text-xs font-bold text-[#1877F2] leading-tight">Market</div>
               <div className="text-[9px] text-[#A89D8B] hidden sm:block">Negócios</div>
             </div>
           </button>
 
           <button 
             onClick={() => setCurrentTab('companies')}
-            className="cv-card-pressable bg-[#121212] hover:bg-[#181611] border border-[#D4AF37]/25 hover:border-[#D4AF37] p-3 sm:p-4 rounded-2xl flex flex-col items-center text-center gap-2 transition-all shadow-md hover:shadow-[#D4AF37]/15 group cursor-pointer active:scale-[0.96]"
+            className="cv-card-pressable bg-[#FFFFFF] hover:bg-[#F5F8FC] border border-[#1877F2]/25 hover:border-[#1877F2] p-3 sm:p-4 rounded-2xl flex flex-col items-center text-center gap-2 transition-all shadow-md hover:shadow-[#1877F2]/15 group cursor-pointer active:scale-[0.96]"
           >
-            <div className="w-10 h-10 rounded-xl bg-[#1C1811] text-[#D4AF37] border border-[#D4AF37]/30 flex items-center justify-center group-hover:scale-110 transition">
-              <Building2 className="w-5 h-5 text-[#D4AF37]" />
+            <div className="w-10 h-10 rounded-xl bg-[#EAF3FF] text-[#1877F2] border border-[#1877F2]/30 flex items-center justify-center group-hover:scale-110 transition">
+              <Building2 className="w-5 h-5 text-[#1877F2]" />
             </div>
             <div>
-              <div className="text-[11px] sm:text-xs font-bold text-[#F5D77A] leading-tight">Empresas</div>
+              <div className="text-[11px] sm:text-xs font-bold text-[#1877F2] leading-tight">Empresas</div>
               <div className="text-[9px] text-[#A89D8B] hidden sm:block">Parceiras</div>
             </div>
           </button>
 
           <button 
             onClick={() => setCurrentTab('dashboard')}
-            className="cv-card-pressable bg-[#121212] hover:bg-[#181611] border border-[#D4AF37]/25 hover:border-[#D4AF37] p-3 sm:p-4 rounded-2xl flex flex-col items-center text-center gap-2 transition-all shadow-md hover:shadow-[#D4AF37]/15 group cursor-pointer active:scale-[0.96]"
+            className="cv-card-pressable bg-[#FFFFFF] hover:bg-[#F5F8FC] border border-[#1877F2]/25 hover:border-[#1877F2] p-3 sm:p-4 rounded-2xl flex flex-col items-center text-center gap-2 transition-all shadow-md hover:shadow-[#1877F2]/15 group cursor-pointer active:scale-[0.96]"
           >
-            <div className="w-10 h-10 rounded-xl bg-[#1C1811] text-[#D4AF37] border border-[#D4AF37]/30 flex items-center justify-center group-hover:scale-110 transition">
-              <GraduationCap className="w-5 h-5 text-[#D4AF37]" />
+            <div className="w-10 h-10 rounded-xl bg-[#EAF3FF] text-[#1877F2] border border-[#1877F2]/30 flex items-center justify-center group-hover:scale-110 transition">
+              <GraduationCap className="w-5 h-5 text-[#1877F2]" />
             </div>
             <div>
-              <div className="text-[11px] sm:text-xs font-bold text-[#F5D77A] leading-tight">Exames</div>
+              <div className="text-[11px] sm:text-xs font-bold text-[#1877F2] leading-tight">Exames</div>
               <div className="text-[9px] text-[#A89D8B] hidden sm:block">Certificados</div>
             </div>
           </button>
 
           <button 
             onClick={() => setCurrentTab('community')}
-            className="cv-card-pressable bg-[#121212] hover:bg-[#181611] border border-[#D4AF37]/25 hover:border-[#D4AF37] p-3 sm:p-4 rounded-2xl flex flex-col items-center text-center gap-2 transition-all shadow-md hover:shadow-[#D4AF37]/15 group cursor-pointer active:scale-[0.96]"
+            className="cv-card-pressable bg-[#FFFFFF] hover:bg-[#F5F8FC] border border-[#1877F2]/25 hover:border-[#1877F2] p-3 sm:p-4 rounded-2xl flex flex-col items-center text-center gap-2 transition-all shadow-md hover:shadow-[#1877F2]/15 group cursor-pointer active:scale-[0.96]"
           >
-            <div className="w-10 h-10 rounded-xl bg-[#1C1811] text-[#D4AF37] border border-[#D4AF37]/30 flex items-center justify-center group-hover:scale-110 transition">
-              <Newspaper className="w-5 h-5 text-[#D4AF37]" />
+            <div className="w-10 h-10 rounded-xl bg-[#EAF3FF] text-[#1877F2] border border-[#1877F2]/30 flex items-center justify-center group-hover:scale-110 transition">
+              <Newspaper className="w-5 h-5 text-[#1877F2]" />
             </div>
             <div>
-              <div className="text-[11px] sm:text-xs font-bold text-[#F5D77A] leading-tight">Feed</div>
+              <div className="text-[11px] sm:text-xs font-bold text-[#1877F2] leading-tight">Feed</div>
               <div className="text-[9px] text-[#A89D8B] hidden sm:block">Notícias</div>
             </div>
           </button>
@@ -288,20 +288,20 @@ export const Home: React.FC<HomeProps> = ({
 
       {/* NOVIDADES NO MERCADO (Bottom Banner Editorial Preto e Dourado) */}
       <div className="max-w-5xl mx-auto px-4">
-        <div className="rounded-3xl bg-gradient-to-r from-[#14120C] via-[#1A160F] to-[#121212] text-white p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-2xl border border-[#D4AF37]/30">
+        <div className="rounded-3xl bg-gradient-to-r from-[#EAF3FF] via-[#F5F8FC] to-[#FFFFFF] text-white p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-2xl border border-[#1877F2]/30">
           <div className="flex items-center gap-5 text-center sm:text-left">
-            <div className="w-14 h-14 rounded-2xl bg-[#D4AF37] text-slate-950 flex items-center justify-center font-black shrink-0 shadow-lg shadow-[#D4AF37]/20">
+            <div className="w-14 h-14 rounded-2xl bg-[#1877F2] text-white flex items-center justify-center font-black shrink-0 shadow-lg shadow-[#1877F2]/20">
               <TrendingUp className="w-7 h-7" />
             </div>
             <div className="space-y-1">
-              <h3 className="font-black text-lg sm:text-xl text-[#F5D77A]">Novidades no Mercado de Cunene</h3>
-              <p className="text-xs text-[#BDB29F] font-medium">Acompanhe as últimas oportunidades, produtos e tendências da província.</p>
+              <h3 className="font-black text-lg sm:text-xl text-[#1877F2]">Novidades no Mercado de Cunene</h3>
+              <p className="text-xs text-[#667085] font-medium">Acompanhe as últimas oportunidades, produtos e tendências da província.</p>
             </div>
           </div>
 
           <button 
             onClick={() => setCurrentTab('community')}
-            className="bg-[#D4AF37] hover:bg-[#F5D77A] text-slate-950 font-black px-6 py-3 rounded-2xl text-xs transition shadow-lg shadow-[#D4AF37]/20 flex items-center gap-2.5 shrink-0 cursor-pointer active:scale-[0.96]"
+            className="bg-[#1877F2] hover:bg-[#1877F2] text-white font-black px-6 py-3 rounded-2xl text-xs transition shadow-lg shadow-[#1877F2]/20 flex items-center gap-2.5 shrink-0 cursor-pointer active:scale-[0.96]"
           >
             <span>Aceder ao Feed</span>
             <ArrowRight className="w-4 h-4" />
