@@ -144,19 +144,19 @@ export const Home: React.FC<HomeProps> = ({
   return (
     <div className="min-h-screen bg-[#FFFFFF] font-sans antialiased text-[#17233B] pb-32 space-y-10 pt-0">
 
-      {/* HEADER EDITORIAL PRETO E DOURADO */}
+      {/* Cabeçalho editorial da plataforma */}
       <div className="bg-[#FFFFFF] pt-6 pb-4 px-6 max-w-5xl mx-auto border-b border-[#1877F2]/20">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div className="space-y-1">
             <span className="text-[11px] font-black uppercase tracking-widest text-[#1877F2]">
-              Editorial • CuneneVagas Gold
+              EMPREGO • NEGÓCIOS • OPORTUNIDADES
             </span>
             <h1 className="text-3xl sm:text-5xl font-black text-[#1877F2] tracking-tight font-display">
-              Best of Cunene
+              Oportunidades do Cunene
             </h1>
           </div>
           <p className="text-xs sm:text-sm text-[#667085] max-w-md leading-relaxed">
-            Destaques da província, oportunidades profissionais e negócios locais com o selo de prestígio e qualidade editorial.
+            Encontra oportunidades de trabalho, conhece empresas locais e acompanha o que acontece na comunidade.
           </p>
         </div>
       </div>
@@ -187,7 +187,7 @@ export const Home: React.FC<HomeProps> = ({
         />
       </div>
 
-      {/* ACESSO RÁPIDO EDITORIAL PRETO & DOURADO (5 cartões) */}
+      {/* Acesso rápido às principais áreas da plataforma */}
       <div className="max-w-5xl mx-auto px-4">
         <div className="grid grid-cols-5 gap-2 sm:gap-4">
           <button 
@@ -286,7 +286,7 @@ export const Home: React.FC<HomeProps> = ({
 
 
 
-      {/* NOVIDADES NO MERCADO (Bottom Banner Editorial Preto e Dourado) */}
+      {/* Novidades no mercado */}
       <div className="max-w-5xl mx-auto px-4">
         <div className="rounded-3xl bg-gradient-to-r from-[#EAF3FF] via-[#F5F8FC] to-[#FFFFFF] text-white p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-2xl border border-[#1877F2]/30">
           <div className="flex items-center gap-5 text-center sm:text-left">
