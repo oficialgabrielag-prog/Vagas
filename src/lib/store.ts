@@ -2886,8 +2886,6 @@ export const StoreService = {
       console.error('Publicação não persistida no Supabase:', err);
       throw err;
     }
-
-    return newPost;
   },
 
   async voteOnPoll(postId: string, optionId: string, userId: string): Promise<CommunityPost | null> {
