@@ -73,6 +73,14 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           setApplications(apps);
         }
       )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'recruitment_exam_attempts' },
+        async () => {
+          const synced = await StoreService.fetchRecruitmentExamAttempts();
+          setAttempts(synced);
+        }
+      )
       .subscribe();
 
     return () => {
