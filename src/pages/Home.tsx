@@ -280,7 +280,6 @@ export const Home: React.FC<HomeProps> = ({
       <CandidatesHorizontalCarousel
         candidates={visibleFeaturedCandidates}
         onSelectCandidate={onSelectCandidate}
-        onViewAll={() => setCurrentTab('profile')}
       />
 
       {/* CARROSSEL DE TODOS OS PRODUTOS DO MARKETPLACE */}
