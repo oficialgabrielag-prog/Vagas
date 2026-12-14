@@ -1,0 +1,257 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { BadgeCheck, Building2, CheckCircle2, Clock3, CreditCard, Megaphone, Package, RefreshCw, ShieldCheck, Upload, XCircle } from 'lucide-react';
+import { MarketplaceProduct, UserProfile } from '../lib/types';
+import { StoreService } from '../lib/store';
+import { supabase } from '../lib/supabase';
+import { uploadToCloudinary } from '../lib/cloudinary';
+
+type Plan = {
+  code: string; name: string; description: string; amount: number;
+  currency: string; duration_days: number; benefit_type: string; is_active: boolean;
+};
+type RequestRow = {
+  id: string; user_id: string; plan_code: string; plan_name: string; amount: number;
+  currency: string; duration_days: number; target_product_id: string | null;
+  payment_method: string; payer_name: string; transaction_reference: string;
+  proof_url: string | null; customer_note: string; status: string; submitted_at: string;
+  admin_note?: string | null; expires_at?: string | null;
+};
+
+interface Props { currentUser: UserProfile | null; products: MarketplaceProduct[]; }
+
+const money = (value: number, currency = 'AOA') => `${Number(value || 0).toLocaleString('pt-AO')} ${currency === 'AOA' ? 'Kz' : currency}`;
+
+export const MarketplaceMonetizationPanel: React.FC<Props> = ({ currentUser, products }) => {
+  const isAdmin = StoreService.isAdmin(currentUser);
+  const [plans, setPlans] = useState<Plan[]>([]);
+  const [requests, setRequests] = useState<RequestRow[]>([]);
+  const [settings, setSettings] = useState({ payment_details: '', payment_instructions: '' });
+  const [myRequests, setMyRequests] = useState<RequestRow[]>([]);
+  const [mySubscriptions, setMySubscriptions] = useState<any[]>([]);
+  const [tab, setTab] = useState<'plans' | 'admin'>('plans');
+  const [planCode, setPlanCode] = useState('');
+  const [productId, setProductId] = useState('');
+  const [paymentMethod, setPaymentMethod] = useState('Transferência bancária');
+  const [payerName, setPayerName] = useState('');
+  const [reference, setReference] = useState('');
+  const [note, setNote] = useState('');
+  const [proof, setProof] = useState<File | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [message, setMessage] = useState('');
+  const [adminNote, setAdminNote] = useState<Record<string,string>>({});
+  const [priceDrafts, setPriceDrafts] = useState<Record<string,string>>({});
+
+  const selectedPlan = plans.find(p => p.code === planCode);
+  const selectableProducts = useMemo(() => products.filter(p => p.seller_id === currentUser?.id && p.status === 'available'), [products,currentUser?.id]);
+
+  const load = async () => {
+    setLoading(true);
+    try {
+      const [planResult, settingsResult] = await Promise.all([
+        supabase.from('marketplace_plan_catalog').select('*').order('sort_order'),
+        supabase.from('marketplace_payment_settings').select('*').eq('id', true).maybeSingle()
+      ]);
+      if (planResult.error) throw planResult.error;
+      if (settingsResult.error) throw settingsResult.error;
+      setPlans((planResult.data || []) as Plan[]);
+      if (settingsResult.data) setSettings({
+        payment_details: settingsResult.data.payment_details || '',
+        payment_instructions: settingsResult.data.payment_instructions || ''
+      });
+      if (currentUser) {
+        const [requestResult, subscriptionResult] = await Promise.all([
+          supabase.from('marketplace_plan_requests').select('*').eq('user_id', currentUser.id).order('submitted_at',{ascending:false}).limit(20),
+          supabase.from('marketplace_subscriptions').select('*').eq('user_id', currentUser.id).eq('status','active').gt('expires_at',new Date().toISOString()).order('expires_at',{ascending:false})
+        ]);
+        if (requestResult.error) throw requestResult.error;
+        if (subscriptionResult.error) throw subscriptionResult.error;
+        setMyRequests((requestResult.data || []) as RequestRow[]);
+        setMySubscriptions(subscriptionResult.data || []);
+      }
+      if (isAdmin) {
+        const adminResult = await supabase.from('marketplace_plan_requests').select('*').order('submitted_at',{ascending:false}).limit(100);
+        if (adminResult.error) throw adminResult.error;
+        setRequests((adminResult.data || []) as RequestRow[]);
+      }
+    } catch (error: any) {
+      setMessage(error?.message || 'Não foi possível carregar os planos do Marketplace.');
+    } finally { setLoading(false); }
+  };
+
+  useEffect(() => { load(); }, [currentUser?.id, isAdmin]);
+
+  const submitRequest = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!currentUser || !selectedPlan) return;
+    if (selectedPlan.benefit_type !== 'store_pro' && !productId) {
+      setMessage('Selecciona o produto que será promovido.'); return;
+    }
+    if (!payerName.trim() || !reference.trim() || !proof) {
+      setMessage('Preenche o nome do titular, a referência e anexa o comprovativo.'); return;
+    }
+    setBusy(true); setMessage('');
+    try {
+      const proofUrl = await uploadToCloudinary(proof);
+      const { error } = await supabase.from('marketplace_plan_requests').insert({
+        user_id: currentUser.id, plan_code: selectedPlan.code, plan_name: selectedPlan.name,
+        amount: selectedPlan.amount, currency: selectedPlan.currency,
+        duration_days: selectedPlan.duration_days,
+        target_product_id: selectedPlan.benefit_type === 'store_pro' ? null : productId,
+        payment_method: paymentMethod, payer_name: payerName.trim(),
+        transaction_reference: reference.trim(), proof_url: proofUrl,
+        customer_note: note.trim(), status: 'pending'
+      });
+      if (error) throw error;
+      setMessage('Pedido enviado. O benefício só será activado depois da confirmação do administrador.');
+      setPayerName(''); setReference(''); setNote(''); setProof(null); setProductId('');
+      await load();
+    } catch (error: any) {
+      setMessage(error?.message || 'Não foi possível enviar o pedido. Tenta novamente.');
+    } finally { setBusy(false); }
+  };
+
+  const saveSettings = async () => {
+    if (!isAdmin || !currentUser) return;
+    setBusy(true); setMessage('');
+    try {
+      const { error } = await supabase.from('marketplace_payment_settings').upsert({
+        id: true, payment_details: settings.payment_details,
+        payment_instructions: settings.payment_instructions,
+        updated_by: currentUser.id, updated_at: new Date().toISOString()
+      }, { onConflict: 'id' });
+      if (error) throw error;
+      setMessage('Dados de pagamento actualizados.');
+    } catch (error: any) { setMessage(error?.message || 'Erro ao guardar os dados.'); }
+    finally { setBusy(false); }
+  };
+
+  const savePlan = async (plan: Plan) => {
+    if (!isAdmin) return;
+    setBusy(true); setMessage('');
+    try {
+      const amount = Number(priceDrafts[plan.code] ?? plan.amount);
+      if (!Number.isFinite(amount) || amount < 0) throw new Error('Indica um preço válido.');
+      const { error } = await supabase.from('marketplace_plan_catalog').update({ amount, updated_at: new Date().toISOString() }).eq('code',plan.code);
+      if (error) throw error;
+      setMessage(`Preço de "${plan.name}" actualizado.`);
+      await load();
+    } catch (error: any) { setMessage(error?.message || 'Não foi possível actualizar o plano.'); }
+    finally { setBusy(false); }
+  };
+
+  const review = async (request: RequestRow, approve: boolean) => {
+    if (!isAdmin) return;
+    const action = approve ? 'aprovar e activar este benefício' : 'rejeitar este pedido';
+    if (!window.confirm(`Confirmas que pretendes ${action}?`)) return;
+    setBusy(true); setMessage('');
+    try {
+      const { error } = await supabase.rpc('admin_review_marketplace_request', {
+        p_request_id: request.id, p_approve: approve,
+        p_admin_note: adminNote[request.id] || null
+      });
+      if (error) throw error;
+      setMessage(approve ? 'Pagamento aprovado e benefício activado.' : 'Pedido rejeitado.');
+      await load();
+      window.dispatchEvent(new CustomEvent('cunene_marketplace_promotions_updated'));
+    } catch (error: any) { setMessage(error?.message || 'Não foi possível rever o pedido.'); }
+    finally { setBusy(false); }
+  };
+
+  return (
+    <section className="rounded-3xl border border-blue-100 bg-white shadow-sm overflow-hidden">
+      <div className="bg-gradient-to-r from-[#0866FF] to-[#0757D9] text-white p-5 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[.16em] text-blue-100">CuneneVagas Marketplace</p>
+            <h2 className="text-xl sm:text-2xl font-black mt-1">Dá mais visibilidade ao teu negócio.</h2>
+            <p className="text-sm text-blue-50 mt-1">Planos e publicidade com activação após confirmação manual.</p>
+          </div>
+          <div className="flex gap-2">
+            <button type="button" onClick={() => setTab('plans')} className={`px-4 py-2 rounded-xl text-sm font-bold ${tab === 'plans' ? 'bg-white text-[#0866FF]' : 'bg-white/15 text-white'}`}>Planos</button>
+            {isAdmin && <button type="button" onClick={() => setTab('admin')} className={`px-4 py-2 rounded-xl text-sm font-bold ${tab === 'admin' ? 'bg-white text-[#0866FF]' : 'bg-white/15 text-white'}`}>Administração</button>}
+          </div>
+        </div>
+      </div>
+
+      <div className="p-4 sm:p-6 space-y-5">
+        {message && <div role="status" className="rounded-xl bg-blue-50 border border-blue-100 text-blue-800 px-4 py-3 text-sm">{message}</div>}
+        {loading ? <div className="py-8 text-center text-slate-500"><RefreshCw className="w-5 h-5 animate-spin inline mr-2"/>A carregar planos...</div> : tab === 'plans' ? (
+          <>
+            {currentUser && mySubscriptions.length > 0 && <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
+              <div className="flex items-center gap-2 font-bold text-emerald-800"><BadgeCheck className="w-5 h-5"/>Benefícios activos</div>
+              {mySubscriptions.map(s => <p key={s.id} className="text-sm text-emerald-800 mt-1">{s.plan_name} · válido até {new Date(s.expires_at).toLocaleDateString('pt-AO')}</p>)}
+            </div>}
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+              {plans.filter(p => p.is_active).map(plan => (
+                <button key={plan.code} type="button" onClick={() => setPlanCode(plan.code)} className={`text-left rounded-2xl border p-4 transition ${planCode === plan.code ? 'border-[#0866FF] ring-2 ring-blue-100 bg-blue-50' : 'border-slate-200 hover:border-blue-300'}`}>
+                  <div className="flex items-center justify-between gap-2"><span className="font-extrabold text-slate-900">{plan.name}</span>{plan.benefit_type === 'store_pro' ? <Building2 className="w-5 h-5 text-[#0866FF]"/> : plan.benefit_type === 'sponsored_campaign' ? <Megaphone className="w-5 h-5 text-[#0866FF]"/> : <Package className="w-5 h-5 text-[#0866FF]"/>}</div>
+                  <p className="text-2xl font-black text-[#0866FF] mt-3">{money(plan.amount,plan.currency)}</p>
+                  <p className="text-xs text-slate-500 mt-2">{plan.description}</p>
+                  <p className="text-xs font-semibold text-slate-600 mt-3">{plan.duration_days} dia(s)</p>
+                </button>
+              ))}
+            </div>
+            {currentUser ? selectedPlan && <form onSubmit={submitRequest} className="rounded-2xl border border-blue-100 bg-blue-50/60 p-4 sm:p-5 space-y-4">
+              <div><h3 className="font-black text-slate-900">Solicitar: {selectedPlan.name}</h3><p className="text-sm text-slate-600">Valor: <strong>{money(selectedPlan.amount,selectedPlan.currency)}</strong>. O envio não activa o plano automaticamente.</p></div>
+              {selectedPlan.benefit_type !== 'store_pro' && <label className="block text-sm font-semibold text-slate-700">Produto a promover
+                <select required value={productId} onChange={e => setProductId(e.target.value)} className="mt-1 w-full rounded-xl border border-slate-200 bg-white p-3">
+                  <option value="">Selecciona um produto teu</option>
+                  {selectableProducts.map(p => <option key={p.id} value={p.id}>{p.title}</option>)}
+                </select>
+              </label>}
+              <div className="grid sm:grid-cols-2 gap-3">
+                <label className="block text-sm font-semibold text-slate-700">Método de pagamento
+                  <select value={paymentMethod} onChange={e => setPaymentMethod(e.target.value)} className="mt-1 w-full rounded-xl border border-slate-200 bg-white p-3">
+                    <option>Transferência bancária</option><option>Depósito bancário</option><option>Multicaixa Express</option><option>Outro</option>
+                  </select>
+                </label>
+                <label className="block text-sm font-semibold text-slate-700">Nome do titular
+                  <input required value={payerName} onChange={e => setPayerName(e.target.value)} className="mt-1 w-full rounded-xl border border-slate-200 bg-white p-3" placeholder="Nome que consta no pagamento"/>
+                </label>
+                <label className="block text-sm font-semibold text-slate-700 sm:col-span-2">Referência / identificação da operação
+                  <input required value={reference} onChange={e => setReference(e.target.value)} className="mt-1 w-full rounded-xl border border-slate-200 bg-white p-3" placeholder="Referência ou últimos dígitos da operação"/>
+                </label>
+                <label className="block text-sm font-semibold text-slate-700 sm:col-span-2">Comprovativo (JPG, PNG ou WEBP · máx. 10 MB)
+                  <input required type="file" accept="image/jpeg,image/png,image/webp" onChange={e => setProof(e.target.files?.[0] || null)} className="mt-1 block w-full rounded-xl border border-slate-200 bg-white p-3 text-sm"/>
+                </label>
+                <label className="block text-sm font-semibold text-slate-700 sm:col-span-2">Observações (opcional)
+                  <textarea value={note} onChange={e => setNote(e.target.value)} rows={2} className="mt-1 w-full rounded-xl border border-slate-200 bg-white p-3" placeholder="Informação adicional para o administrador"/>
+                </label>
+              </div>
+              {settings.payment_details && <div className="rounded-xl border border-blue-200 bg-white p-4"><h4 className="font-bold text-slate-900 flex items-center gap-2"><CreditCard className="w-4 h-4 text-[#0866FF]"/>Dados para pagamento</h4><p className="text-sm text-slate-700 whitespace-pre-line mt-2">{settings.payment_details}</p><p className="text-xs text-slate-500 whitespace-pre-line mt-2">{settings.payment_instructions}</p></div>}
+              {!settings.payment_details && <p className="text-sm text-amber-700 bg-amber-50 p-3 rounded-xl">Os dados de pagamento ainda não foram configurados. Contacta o administrador antes de efectuar qualquer pagamento.</p>}
+              <button disabled={busy || !settings.payment_details} className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#0866FF] px-6 py-3 text-white font-bold disabled:opacity-50">{busy ? 'A enviar...' : <><Upload className="w-4 h-4"/>Enviar comprovativo e solicitar activação</>}</button>
+            </form> : <div className="rounded-2xl bg-slate-50 p-4 text-sm text-slate-600">Inicia sessão para solicitar um plano. A publicação normal de produtos continua gratuita.</div>}
+            {myRequests.length > 0 && <div className="space-y-2"><h3 className="font-bold text-slate-900">Os teus pedidos</h3>{myRequests.map(r => <div key={r.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 p-3"><div><p className="font-semibold text-slate-800">{r.plan_name}</p><p className="text-xs text-slate-500">{money(r.amount,r.currency)} · {new Date(r.submitted_at).toLocaleString('pt-AO')}</p></div><span className={`rounded-full px-3 py-1 text-xs font-bold ${r.status === 'approved' ? 'bg-emerald-100 text-emerald-700' : r.status === 'rejected' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700'}`}>{r.status === 'approved' ? 'Aprovado' : r.status === 'rejected' ? 'Rejeitado' : 'Pendente'}</span></div>)}</div>}
+          </>
+        ) : (
+          <div className="space-y-6">
+            <div className="rounded-2xl border border-blue-100 p-4 space-y-3">
+              <h3 className="font-bold text-slate-900">Dados de recebimento</h3>
+              <label className="block text-sm font-semibold text-slate-700">Dados bancários / Multicaixa Express / outros
+                <textarea rows={3} value={settings.payment_details} onChange={e => setSettings(v => ({...v,payment_details:e.target.value}))} className="mt-1 w-full rounded-xl border border-slate-200 p-3" placeholder="Insere aqui os dados oficiais para pagamento"/>
+              </label>
+              <label className="block text-sm font-semibold text-slate-700">Instruções ao comprador
+                <textarea rows={3} value={settings.payment_instructions} onChange={e => setSettings(v => ({...v,payment_instructions:e.target.value}))} className="mt-1 w-full rounded-xl border border-slate-200 p-3"/>
+              </label>
+              <button onClick={saveSettings} disabled={busy} className="rounded-xl bg-[#0866FF] text-white px-5 py-3 font-bold">Guardar dados de pagamento</button>
+            </div>
+            <div className="rounded-2xl border border-blue-100 p-4 space-y-3">
+              <h3 className="font-bold text-slate-900">Preços dos planos (Kz)</h3>
+              {plans.map(plan => <div key={plan.code} className="grid grid-cols-[1fr_120px_auto] items-center gap-2"><div><p className="text-sm font-semibold text-slate-800">{plan.name}</p><p className="text-xs text-slate-500">{plan.duration_days} dia(s)</p></div><input type="number" min="0" value={priceDrafts[plan.code] ?? String(plan.amount)} onChange={e => setPriceDrafts(v => ({...v,[plan.code]:e.target.value}))} className="w-full rounded-lg border border-slate-200 p-2"/><button onClick={() => savePlan(plan)} disabled={busy} className="rounded-lg bg-blue-50 text-[#0866FF] px-3 py-2 text-xs font-bold">Guardar</button></div>)}
+            </div>
+            <div className="space-y-3">
+              <div className="flex items-center justify-between"><h3 className="font-bold text-slate-900">Pedidos de pagamento</h3><button onClick={load} className="text-sm font-bold text-[#0866FF] inline-flex items-center gap-1"><RefreshCw className="w-4 h-4"/>Actualizar</button></div>
+              {requests.length === 0 ? <p className="text-sm text-slate-500 rounded-xl bg-slate-50 p-4">Ainda não existem pedidos.</p> : requests.map(r => <div key={r.id} className="rounded-2xl border border-slate-200 p-4 space-y-3">
+                <div className="flex flex-wrap justify-between gap-2"><div><p className="font-bold text-slate-900">{r.plan_name}</p><p className="text-xs text-slate-500">Utilizador: {r.user_id}</p><p className="text-xs text-slate-500">{r.payer_name} · {r.payment_method} · {r.transaction_reference}</p><p className="text-sm font-black text-[#0866FF] mt-1">{money(r.amount,r.currency)}</p></div><span className="text-xs font-bold text-amber-700">{r.status === 'pending' ? 'Pendente' : r.status}</span></div>
+                {r.proof_url && <a href={r.proof_url} target="_blank" rel="noreferrer" className="inline-flex text-sm font-bold text-[#0866FF] underline">Ver comprovativo</a>}
+                {r.status === 'pending' && <><textarea rows={2} value={adminNote[r.id] || ''} onChange={e => setAdminNote(v => ({...v,[r.id]:e.target.value}))} className="w-full rounded-xl border border-slate-200 p-3 text-sm" placeholder="Nota administrativa (opcional)"/><div className="flex flex-wrap gap-2"><button onClick={() => review(r,true)} disabled={busy} className="rounded-xl bg-[#0866FF] text-white px-4 py-2.5 text-sm font-bold inline-flex items-center gap-2"><CheckCircle2 className="w-4 h-4"/>Confirmar pagamento e activar</button><button onClick={() => review(r,false)} disabled={busy} className="rounded-xl bg-red-50 text-red-700 px-4 py-2.5 text-sm font-bold inline-flex items-center gap-2"><XCircle className="w-4 h-4"/>Rejeitar</button></div></>}
+              </div>)}
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+};
