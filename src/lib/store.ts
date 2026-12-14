@@ -1594,8 +1594,12 @@ export const StoreService = {
         .select('*')
         .order('created_at', { ascending: false });
 
-      if (error || !data || data.length === 0) {
+      if (error) {
         return localProducts.filter(p => !deletedProductIds.has(p.id));
+      }
+      if (!data || data.length === 0) {
+        safeSetItem(STORAGE_KEYS.PRODUCTS, JSON.stringify([]));
+        return [];
       }
 
       const remoteProds = data
@@ -1643,8 +1647,7 @@ export const StoreService = {
         });
 
       const remoteIds = new Set(remoteProds.map(p => p.id));
-      const localOnly = localProducts.filter(p => !remoteIds.has(p.id) && !deletedProductIds.has(p.id) && !p.id?.startsWith('prod-fake'));
-      const merged = [...remoteProds, ...localOnly];
+      const merged = remoteProds;
 
       safeSetItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(merged));
       return merged;
