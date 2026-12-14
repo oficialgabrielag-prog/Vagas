@@ -20,6 +20,28 @@ interface Props { currentUser: UserProfile | null; products: MarketplaceProduct[
 
 const money = (value: number, currency = 'AOA') => `${Number(value || 0).toLocaleString('pt-AO')} ${currency === 'AOA' ? 'Kz' : currency}`;
 
+const retryTransient = async <T,>(operation: () => Promise<T>, attempts = 3): Promise<T> => {
+  let lastError: any;
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    try { return await operation(); }
+    catch (error: any) {
+      lastError = error;
+      const transient = error instanceof TypeError || /failed to fetch|network|fetch/i.test(String(error?.message || ''));
+      if (!transient || attempt === attempts - 1) throw error;
+      await new Promise(resolve => setTimeout(resolve, 450 * (attempt + 1)));
+    }
+  }
+  throw lastError;
+};
+
+const readableLoadError = (error: any) => {
+  const raw = String(error?.message || error || '');
+  if (error instanceof TypeError || /failed to fetch|networkerror/i.test(raw)) {
+    return 'Não foi possível estabelecer ligação ao servidor de planos. Os dados da plataforma continuam guardados. Verifica a ligação à internet e tenta novamente.';
+  }
+  return raw || 'Não foi possível carregar os planos. Tenta novamente.';
+};
+
 export const MarketplaceMonetizationPanel: React.FC<Props> = ({ currentUser, products }) => {
   const isAdmin = StoreService.isAdmin(currentUser);
   const [plans, setPlans] = useState<Plan[]>([]);
@@ -49,41 +71,64 @@ export const MarketplaceMonetizationPanel: React.FC<Props> = ({ currentUser, pro
 
   const load = async () => {
     setLoading(true);
+    setMessage('');
     try {
-      const [planResult, settingsResult] = await Promise.all([
-        supabase.from('marketplace_plan_catalog').select('*').order('sort_order'),
-        supabase.from('marketplace_payment_settings').select('*').eq('id', true).maybeSingle()
-      ]);
+      // O catálogo é independente das instruções de pagamento: uma falha nas
+      // instruções nunca deve esconder os planos disponíveis.
+      const planResult = await retryTransient(
+        () => supabase.from('marketplace_plan_catalog').select('*').order('sort_order')
+      );
       if (planResult.error) throw planResult.error;
-      if (settingsResult.error) throw settingsResult.error;
       setPlans((planResult.data || []) as Plan[]);
-      if (settingsResult.data) setSettings({
-        payment_details: settingsResult.data.payment_details || '',
-        payment_instructions: settingsResult.data.payment_instructions || ''
-      });
-      if (currentUser) {
-        const [requestResult, subscriptionResult, ownPostsResult] = await Promise.all([
-          supabase.from('marketplace_plan_requests').select('*').eq('user_id', currentUser.id).order('submitted_at',{ascending:false}).limit(20),
-          supabase.from('marketplace_subscriptions').select('*').eq('user_id', currentUser.id).eq('status','active').gt('expires_at',new Date().toISOString()).order('expires_at',{ascending:false}),
-          supabase.from('community_posts').select('id,content,category,image_url,created_at').eq('author_id', currentUser.id).order('created_at',{ascending:false}).limit(100)
-        ]);
-        if (requestResult.error) throw requestResult.error;
-        if (subscriptionResult.error) throw subscriptionResult.error;
-        if (ownPostsResult.error) throw ownPostsResult.error;
-        setMyRequests((requestResult.data || []) as RequestRow[]);
-        setMySubscriptions(subscriptionResult.data || []);
-        setSelectablePosts(ownPostsResult.data || []);
+
+      try {
+        const settingsResult = await retryTransient(
+          () => supabase.from('marketplace_payment_settings').select('id,payment_details,payment_instructions').eq('id', true).maybeSingle()
+        );
+        if (!settingsResult.error && settingsResult.data) {
+          setSettings({
+            payment_details: settingsResult.data.payment_details || '',
+            payment_instructions: settingsResult.data.payment_instructions || ''
+          });
+        } else if (settingsResult.error) {
+          console.warn('Planos carregados; instruções de pagamento temporariamente indisponíveis:', settingsResult.error.message);
+        }
+      } catch (settingsError) {
+        console.warn('Planos carregados; não foi possível obter as instruções de pagamento:', settingsError);
       }
+
+      if (currentUser) {
+        const [requestResult, subscriptionResult, ownPostsResult] = await Promise.allSettled([
+          retryTransient(() => supabase.from('marketplace_plan_requests').select('*').eq('user_id', currentUser.id).order('submitted_at',{ascending:false}).limit(20)),
+          retryTransient(() => supabase.from('marketplace_subscriptions').select('*').eq('user_id', currentUser.id).eq('status','active').gt('expires_at',new Date().toISOString()).order('expires_at',{ascending:false})),
+          retryTransient(() => supabase.from('community_posts').select('id,content,category,image_url,created_at').eq('author_id', currentUser.id).order('created_at',{ascending:false}).limit(100))
+        ]);
+        if (requestResult.status === 'fulfilled' && !requestResult.value.error) setMyRequests((requestResult.value.data || []) as RequestRow[]);
+        if (subscriptionResult.status === 'fulfilled' && !subscriptionResult.value.error) setMySubscriptions(subscriptionResult.value.data || []);
+        if (ownPostsResult.status === 'fulfilled' && !ownPostsResult.value.error) setSelectablePosts(ownPostsResult.value.data || []);
+        if (requestResult.status === 'rejected') console.warn('Histórico de pedidos indisponível:', requestResult.reason);
+        if (subscriptionResult.status === 'rejected') console.warn('Subscrições indisponíveis:', subscriptionResult.reason);
+        if (ownPostsResult.status === 'rejected') console.warn('Publicações do utilizador indisponíveis:', ownPostsResult.reason);
+      }
+
       if (isAdmin) {
-        const adminResult = await supabase.from('marketplace_plan_requests').select('*').order('submitted_at',{ascending:false}).limit(100);
-        if (adminResult.error) throw adminResult.error;
-        setRequests((adminResult.data || []) as RequestRow[]);
+        try {
+          const adminResult = await retryTransient(
+            () => supabase.from('marketplace_plan_requests').select('*').order('submitted_at',{ascending:false}).limit(100)
+          );
+          if (!adminResult.error) setRequests((adminResult.data || []) as RequestRow[]);
+          else console.warn('Pedidos administrativos indisponíveis:', adminResult.error.message);
+        } catch (adminError) {
+          console.warn('Pedidos administrativos indisponíveis:', adminError);
+        }
       }
     } catch (error: any) {
-      setMessage(error?.message || 'Não foi possível carregar os planos do Marketplace.');
-    } finally { setLoading(false); }
+      console.error('Erro ao carregar catálogo de planos:', error);
+      setMessage(readableLoadError(error));
+    } finally {
+      setLoading(false);
+    }
   };
-
   useEffect(() => { load(); }, [currentUser?.id, isAdmin]);
 
   const submitRequest = async (event: React.FormEvent) => {
@@ -197,7 +242,7 @@ export const MarketplaceMonetizationPanel: React.FC<Props> = ({ currentUser, pro
       </div>
 
       <div className="p-4 sm:p-6 space-y-5">
-        {message && <div role="status" className="rounded-xl bg-blue-50 border border-blue-100 text-blue-800 px-4 py-3 text-sm">{message}</div>}
+        {message && <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-blue-50 border border-blue-100 text-blue-800 px-4 py-3 text-sm"><span>{message}</span><button type="button" onClick={() => void load()} className="shrink-0 rounded-lg bg-white px-3 py-2 text-xs font-extrabold text-[#0866FF] ring-1 ring-blue-200 hover:bg-blue-100">Tentar novamente</button></div>}
         {loading ? <div className="py-8 text-center text-slate-500"><RefreshCw className="w-5 h-5 animate-spin inline mr-2"/>A carregar planos...</div> : tab === 'plans' ? (
           <>
             {currentUser && mySubscriptions.length > 0 && <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
