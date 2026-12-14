@@ -1207,3 +1207,61 @@ body,#root{background:#fff;color:#172033}
 .page-content{width:100%;max-width:1800px;margin-left:auto;margin-right:auto}
 .cv-light-page{min-height:100dvh;width:100%}
 @media(max-width:760px){.page-content{max-width:none;width:100%}.main-area{padding-bottom:max(74px,calc(74px + env(safe-area-inset-bottom)))}}
+
+
+/* CUNENEVAGAS — contraste final dos cartões de planos */
+.cv-plans-page { background:#fff !important; color:#172033 !important; }
+.cv-plans-page .cv-plans-hero {
+  background:linear-gradient(115deg,#fff 0%,#f4f8ff 100%) !important;
+  border:1px solid #dce8f8 !important;
+  box-shadow:0 8px 28px rgba(8,102,255,.06) !important;
+}
+.cv-plans-page .cv-plans-hero h1 { color:#172033 !important; }
+.cv-plans-page .cv-plans-hero p { color:#536178 !important; }
+.cv-plans-page .cv-plans-hero .text-\\[\\#0866FF\\] { color:#0866ff !important; }
+.cv-plans-page .cv-plans-hero .bg-\\[\\#0866FF\\] { background:#0866ff !important; color:#fff !important; }
+.cv-plans-page section { background:#fff !important; color:#172033 !important; }
+.cv-plans-page .cv-plan-card {
+  display:block;
+  width:100%;
+  min-width:0;
+  background:#fff !important;
+  color:#172033 !important;
+  border:1px solid #dce8f8 !important;
+  text-align:left !important;
+  box-shadow:0 5px 18px rgba(16,24,40,.07) !important;
+}
+.cv-plans-page .cv-plan-card:hover { border-color:#0866ff !important; box-shadow:0 12px 28px rgba(8,102,255,.12) !important; }
+.cv-plans-page .cv-plan-card span,
+.cv-plans-page .cv-plan-card p,
+.cv-plans-page .cv-plan-card div { color:inherit; }
+.cv-plans-page .cv-plan-card .font-extrabold { color:#172033 !important; }
+.cv-plans-page .cv-plan-card .cv-plan-price {
+  display:block;
+  background:#edf4ff !important;
+  border:1px solid #b9d3ff !important;
+  color:#0757d9 !important;
+  min-height:78px;
+}
+.cv-plans-page .cv-plan-card .cv-plan-price span { color:#0757d9 !important; }
+.cv-plans-page .cv-plan-card .cv-plan-amount {
+  color:#064fc4 !important;
+  font-size:clamp(1.65rem,3vw,2rem) !important;
+  line-height:1.15 !important;
+  font-weight:900 !important;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+.cv-plans-page .cv-plan-card .cv-plan-description {
+  display:block;
+  min-height:3.5rem;
+  color:#536178 !important;
+  font-size:13px !important;
+  line-height:1.55 !important;
+}
+.cv-plans-page .cv-plan-card svg { color:#0866ff !important; }
+.cv-plans-page .cv-plan-card .text-\\[\\#0866FF\\] { color:#0866ff !important; }
+.cv-plans-page .cv-plan-card .border-t { border-color:#e5eaf1 !important; }
+.cv-pwa-install { color:#0866ff !important; background:#eff6ff !important; border-color:#cfe0ff !important; }
+.cv-pwa-install:hover { color:#fff !important; background:#0866ff !important; border-color:#0866ff !important; }
+.cv-brand-mark { display:grid; place-items:center; color:#0866ff !important; background:#eff6ff !important; border:1px solid #cfe0ff !important; }
