@@ -106,8 +106,11 @@ export const MediaViewer: React.FC<MediaViewerProps> = ({ media, initialIndex = 
             ) : (
               <video
                 src={currentMedia.url}
-                controls
-                autoPlay
+                muted
+                defaultMuted
+                playsInline
+                preload="metadata"
+                onVolumeChange={e => { if (!e.currentTarget.muted) e.currentTarget.muted = true; }}
                 className="max-w-full max-h-full"
                 onLoadedData={() => setLoading(false)}
                 onError={() => { setLoading(false); setError(true); }}
