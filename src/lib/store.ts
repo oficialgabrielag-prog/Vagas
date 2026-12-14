@@ -72,7 +72,7 @@ const writePostsStorageSafely = (posts: CommunityPost[]) => {
   }
 };
 
-const DEFAULT_COMMUNITY_POSTS: CommunityPost[] = [
+const DEFAULT_COMMUNITY_POSTS: CommunityPost[] = [];= [
   {
     id: 'post-official-vdn-001',
     author_id: 'vdn-official-id',
@@ -1505,147 +1505,7 @@ export const StoreService = {
   getDefaultCompanies(): UserProfile[] {
     // Empresas de demonstração removidas: a lista vem exclusivamente do Supabase.
     return [];
-    /* return [
-      {
-        id: 'comp-cunene-agro',
-        email: 'contacto@agropecuariacunene.ao',
-        full_name: 'Agro-Pecuária Cunene Viva',
-        company_name: 'Agro-Pecuária Cunene Viva',
-        role: 'employer',
-        avatar_url: 'https://images.unsplash.com/photo-1500595046743-cd271d694d30?w=150&auto=format&fit=crop&q=80',
-        company_logo: 'https://images.unsplash.com/photo-1500595046743-cd271d694d30?w=150&auto=format&fit=crop&q=80',
-        cover_url: 'https://images.unsplash.com/photo-1500595046743-cd271d694d30?w=600&auto=format&fit=crop&q=80',
-        industry: 'Agricultura & Pecuária',
-        municipality: 'Ondjiva',
-        phone: '+244 923 111 222',
-        whatsapp: '+244 923 111 222',
-        address: 'Zona Industrial de Ondjiva',
-        website: 'https://cunenevagas.online',
-        services: ['Produção de Milho', 'Criação de Gado Bovino', 'Forragens'],
-        bio: 'Empresa agro-pecuária de referência na província do Cunene, dedicada à produção sustentável e abastecimento local.',
-        skills: [],
-        certificates: [],
-        experiences: [],
-        educations: [],
-        created_at: new Date().toISOString()
-      },
-      {
-        id: 'comp-trans-cunene',
-        email: 'geral@transcunene.ao',
-        full_name: 'Trans-Cunene Logística & Cargas',
-        company_name: 'Trans-Cunene Logística & Cargas',
-        role: 'employer',
-        avatar_url: 'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?w=150&auto=format&fit=crop&q=80',
-        company_logo: 'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?w=150&auto=format&fit=crop&q=80',
-        cover_url: 'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?w=600&auto=format&fit=crop&q=80',
-        industry: 'Transporte & Logística',
-        municipality: 'Santa Clara',
-        phone: '+244 931 444 555',
-        whatsapp: '+244 931 444 555',
-        address: 'Posto Fronteiriço de Santa Clara',
-        website: 'https://cunenevagas.online',
-        services: ['Despacho Aduaneiro', 'Fretes Rodoviários', 'Armazenagem'],
-        bio: 'Soluções de transporte de mercadorias e desembaraço alfandegário no corredor comercial Angola-Namíbia.',
-        skills: [],
-        certificates: [],
-        experiences: [],
-        educations: [],
-        created_at: new Date().toISOString()
-      },
-      {
-        id: 'comp-farmacia-santaclara',
-        email: 'atendimento@farmaciasantaclara.ao',
-        full_name: 'Farmácia Central Santa Clara',
-        company_name: 'Farmácia Central Santa Clara',
-        role: 'employer',
-        avatar_url: 'https://images.unsplash.com/photo-1587854692152-cbe660dbde88?w=150&auto=format&fit=crop&q=80',
-        company_logo: 'https://images.unsplash.com/photo-1587854692152-cbe660dbde88?w=150&auto=format&fit=crop&q=80',
-        cover_url: 'https://images.unsplash.com/photo-1587854692152-cbe660dbde88?w=600&auto=format&fit=crop&q=80',
-        industry: 'Saúde & Farmácia',
-        municipality: 'Namacunde',
-        phone: '+244 945 777 888',
-        whatsapp: '+244 945 777 888',
-        address: 'Avenida Principal, Namacunde',
-        website: 'https://cunenevagas.online',
-        services: ['Medicamentos', 'Produtos Hospitalares', 'Cosméticos'],
-        bio: 'Disponibilização contínua de medicamentos essenciais e apoio à saúde comunitária no município de Namacunde.',
-        skills: [],
-        certificates: [],
-        experiences: [],
-        educations: [],
-        created_at: new Date().toISOString()
-      },
-      {
-        id: 'comp-ombandja-const',
-        email: 'obras@ombandjaconstrucoes.ao',
-        full_name: 'Ombandja Engenharia & Obras',
-        company_name: 'Ombandja Engenharia & Obras',
-        role: 'employer',
-        avatar_url: 'https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=150&auto=format&fit=crop&q=80',
-        company_logo: 'https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=150&auto=format&fit=crop&q=80',
-        cover_url: 'https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=600&auto=format&fit=crop&q=80',
-        industry: 'Construção Civil',
-        municipality: 'Ombandja',
-        phone: '+244 922 999 000',
-        whatsapp: '+244 922 999 000',
-        address: 'Bairro Comercial, Xangongo',
-        website: 'https://cunenevagas.online',
-        services: ['Construção de Edifícios', 'Terraplanagem', 'Instalações Hidráulicas'],
-        bio: 'Empresa especializada em engenharia civil, infraestruturas rurais e obras públicas no sul de Angola.',
-        skills: [],
-        certificates: [],
-        experiences: [],
-        educations: [],
-        created_at: new Date().toISOString()
-      },
-      {
-        id: 'comp-cunene-tech',
-        email: 'suporte@cunenetech.ao',
-        full_name: 'Cunene Telecom & Informática',
-        company_name: 'Cunene Telecom & Informática',
-        role: 'employer',
-        avatar_url: 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=150&auto=format&fit=crop&q=80',
-        company_logo: 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=150&auto=format&fit=crop&q=80',
-        cover_url: 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=600&auto=format&fit=crop&q=80',
-        industry: 'Tecnologia & Telecom',
-        municipality: 'Ondjiva',
-        phone: '+244 925 333 444',
-        whatsapp: '+244 925 333 444',
-        address: 'Largo da Feira, Ondjiva',
-        website: 'https://cunenevagas.online',
-        services: ['Redes e Fibra', 'Câmaras de Segurança', 'Assistência Técnica'],
-        bio: 'Fornecimento de equipamentos tecnológicos, redes corporativas e assistência em tecnologias de informação.',
-        skills: [],
-        certificates: [],
-        experiences: [],
-        educations: [],
-        created_at: new Date().toISOString()
-      },
-      {
-        id: 'comp-rainha-muxima',
-        email: 'comercial@rainhamuxima.ao',
-        full_name: 'Supermercado & Padaria Rainha Muxima',
-        company_name: 'Supermercado & Padaria Rainha Muxima',
-        role: 'employer',
-        avatar_url: 'https://images.unsplash.com/photo-1578916171728-46686eac8d58?w=150&auto=format&fit=crop&q=80',
-        company_logo: 'https://images.unsplash.com/photo-1578916171728-46686eac8d58?w=150&auto=format&fit=crop&q=80',
-        cover_url: 'https://images.unsplash.com/photo-1578916171728-46686eac8d58?w=600&auto=format&fit=crop&q=80',
-        industry: 'Comércio Geral & Alimentação',
-        municipality: 'Ondjiva',
-        phone: '+244 924 555 666',
-        whatsapp: '+244 924 555 666',
-        address: 'Centro da Cidade, Ondjiva',
-        website: 'https://cunenevagas.online',
-        services: ['Panificação Diária', 'Alimentos Frescos', 'Bebidas'],
-        bio: 'Supermercado e panificação artesanal com produtos de qualidade para todas as famílias do Cunene.',
-        skills: [],
-        certificates: [],
-        experiences: [],
-        educations: [],
-        created_at: new Date().toISOString()
-      }
-    ]; */
-  },
+ },
 
   // Purge any mock or fake sample data from local cache
   purgeFakeData(currentUser?: UserProfile): void {
@@ -2995,7 +2855,7 @@ export const StoreService = {
         let merged = [...remotePosts, ...recentNotRemote, ...localOnly];
 
         if (merged.length === 0) {
-          merged = DEFAULT_COMMUNITY_POSTS.filter(p => !latestDeletedIds.has(p.id));
+          merged = [];
         }
 
         void startEpoch;
