@@ -2926,11 +2926,13 @@ export const StoreService = {
 
         if (feedRes.status === 'fulfilled' && !feedRes.value.error && Array.isArray(feedRes.value.data)) {
           feedRes.value.data.forEach(item => {
-            if (item && item.id && !uniqueRemoteMap.has(item.id) && !latestDeletedIds.has(item.id)) {
+            // feed_publico também projeta community_posts com prefixo post:; esses itens já vieram da consulta primária.
+            // Mantemos apenas os produtos publicados, sem duplicar publicações da comunidade.
+            if (item && item.id && item.tipo === 'produto' && !uniqueRemoteMap.has(item.id) && !latestDeletedIds.has(item.id)) {
               uniqueRemoteMap.set(item.id, {
                 ...item,
                 content: item.content || item.titulo || '',
-                category: item.category || 'Comunidade'
+                category: item.category || 'Marketplace'
               });
             }
           });
@@ -2939,7 +2941,7 @@ export const StoreService = {
         if (uniqueRemoteMap.size === 0) {
           const validLocal = latestLocalPosts.filter(p => !latestDeletedIds.has(p.id));
           if (validLocal.length === 0) {
-            return this.commitPostsCache(DEFAULT_COMMUNITY_POSTS.filter(p => !latestDeletedIds.has(p.id)));
+            return this.commitPostsCache([]);
           }
           return this.commitPostsCache(validLocal);
         }
@@ -3001,7 +3003,7 @@ export const StoreService = {
       } catch {
         const validLocal = this.getPosts().filter(p => !deletedPostIds.has(p.id));
         if (validLocal.length === 0) {
-          return this.commitPostsCache(DEFAULT_COMMUNITY_POSTS.filter(p => !deletedPostIds.has(p.id)));
+          return this.commitPostsCache([]);
         }
         return this.commitPostsCache(validLocal);
       } finally {
@@ -3414,12 +3416,18 @@ export const StoreService = {
 
   async deletePost(postId: string): Promise<boolean> {
     try {
-      const { error } = await supabase.from('community_posts').delete().eq('id', postId);
-      if (error) throw error;
+      if (postId.startsWith('produto:')) {
+        const productId = postId.slice('produto:'.length);
+        await this.deleteProduct(productId);
+      } else {
+        const actualPostId = postId.startsWith('post:') ? postId.slice('post:'.length) : postId;
+        const { error } = await supabase.from('community_posts').delete().eq('id', actualPostId);
+        if (error) throw error;
+      }
       postsFetchEpoch++;
       recentlyCreatedPosts.delete(postId);
       this.addDeletedId('posts', postId);
-      this.commitPostsCache(this.getPosts().filter(p => p.id !== postId));
+      this.commitPostsCache(this.getPosts().filter(p => p.id !== postId && p.id !== (postId.startsWith('post:') ? postId.slice(5) : postId)));
       try { window.dispatchEvent(new CustomEvent('cunene_post_deleted', { detail: { postId } })); } catch {}
       return true;
     } catch (error) {
