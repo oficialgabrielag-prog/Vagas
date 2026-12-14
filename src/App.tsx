@@ -656,7 +656,7 @@ export function App() {
               onOpenExam={(exam) => handleOpenExam(exam)}
             />
           </div>
-        )}}
+        )}
 
         {(currentTab === 'legal' || currentTab === 'privacy' || currentTab === 'terms') && (
           <LegalPage
