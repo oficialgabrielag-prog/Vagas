@@ -166,7 +166,7 @@ export const ExamModal: React.FC<ExamModalProps> = ({
       }, answers, targetJob);
 
       // Resultados com resposta escrita aguardam avaliação; não publicar nota final na candidatura.
-      if (!isSimulatedExam && attempt.review_status !== 'pending') {
+      if (!isSimulatedExam && attempt.review_status === 'released') {
         if (applicationId) {
           StoreService.updateApplicationExamResult(applicationId, attempt.score, attempt.percentage, attempt.passed);
         } else {
