@@ -943,18 +943,18 @@ export const CandidateProfileView: React.FC<CandidateProfileViewProps> = ({
                       </h3>
                     </div>
                     <div className="w-12 h-12 rounded-2xl bg-amber-50 text-[#f0b823] flex flex-col items-center justify-center border border-[#f0b823]/40 shrink-0 font-display font-black text-sm">
-                      <span>{attempt.percentage}%</span>
+                      <span>{attempt.review_status !== 'released' ? (attempt.provisional_percentage ?? attempt.percentage) : (attempt.final_percentage ?? attempt.percentage)}%</span>
                     </div>
                   </div>
 
                   <div className="flex items-center justify-between text-xs pt-1 border-t border-slate-100">
                     <span className={`font-bold px-2.5 py-0.5 rounded-full ${
-                      attempt.passed ? 'bg-[#d8efe2] text-[#14573a]' : 'bg-[#f7dcdc] text-[#8d2626]'
+                      attempt.review_status !== 'released' ? 'bg-blue-100 text-blue-800' : attempt.passed ? 'bg-[#d8efe2] text-[#14573a]' : 'bg-[#f7dcdc] text-[#8d2626]'
                     }`}>
-                      {attempt.passed ? 'Aprovado' : 'Não Aprovado'}
+                      {attempt.review_status !== 'released' ? 'Em avaliação' : attempt.passed ? 'Aprovado' : 'Não Aprovado'}
                     </span>
                     <span className="text-[11px] text-[#5d6778]">
-                      {new Date(attempt.created_at).toLocaleDateString('pt-AO')}
+                      {attempt.review_status !== 'released' ? 'Nota provisória · ' : 'Nota final · '}{new Date(attempt.created_at).toLocaleDateString('pt-AO')}
                     </span>
                   </div>
                 </div>
