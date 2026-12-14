@@ -1194,3 +1194,8 @@ body,#root{background:#fff;color:#172033}
 .cv-post-content,.cv-post-description{color:#344054!important}
 .cv-post .cv-editorial-btn{color:#475467!important}
 .cv-post textarea,.cv-post input{background:#fff!important;color:#172033!important;border-color:#d0d5dd!important}
+
+/* Ajustes finais para fundos de painéis e modais */
+[class*="from-slate-900"],[class*="to-slate-900"],[class*="via-[#D4AF37]"]{background-image:none!important}
+[class*="bg-gradient-to-r"][class*="D4AF37"]{background:#1877F2!important;color:#fff!important}
+[class*="bg-slate-900"]{background-color:#1877F2!important;color:#fff!important}
