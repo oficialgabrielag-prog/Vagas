@@ -1168,6 +1168,7 @@ export const StoreService = {
   async fetchCompanies(): Promise<UserProfile[]> {
     try {
       const allCompaniesMap = new Map<string, UserProfile>();
+      const publicEmployerIds = new Set<string>();
 
       // 0. Include default/partner companies first
       const defaults = this.getDefaultCompanies();
