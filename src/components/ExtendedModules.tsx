@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { FileText } from 'lucide-react';
 import { supabase } from "../lib/supabase";
 import { toUserErrorMessage } from "../lib/errorMessages";
 import { soundEffects } from "../lib/soundEffects";
@@ -509,7 +510,7 @@ export function ExamsCenter({ session, onOpenExam, canManage = false }: { sessio
         const options = q.type === 'true_false' ? ['Verdadeiro','Falso'] : manual ? ['Resposta escrita','Não aplicável'] : q.options.split(',').map(v=>v.trim()).filter(Boolean);
         if (!manual && (options.length < 2 || options.length > 8)) throw new Error('Cada pergunta de escolha múltipla deve ter entre 2 e 8 opções.');
         const correctIndex = manual ? null : options.findIndex(v=>v.toLowerCase()===q.correct.trim().toLowerCase());
-        if (!manual && correctIndex < 0) throw new Error('Seleciona uma resposta correta válida em cada pergunta objetiva.');
+        if (!manual && (correctIndex === null || correctIndex < 0)) throw new Error('Seleciona uma resposta correta válida em cada pergunta objetiva.');
         return {
           question: { id: crypto.randomUUID(), exam_id: examId, question_text: q.text.trim(), question_type: q.type, options, points: Math.max(1,Number(q.points)||1), position:index },
           key: { question_id: '', correct_option: correctIndex, correct_text: null, accepted_answers: [], requires_manual_review: manual, accepted_text_answers: [], manual_review: manual, explanation: null }
