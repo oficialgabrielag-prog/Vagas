@@ -89,6 +89,18 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
     };
   }, [currentUser.id, currentUser.role]);
 
+  useEffect(() => {
+    if (currentUser.role !== 'candidate') return;
+    const channel = supabase
+      .channel(`candidate-exam-results-${currentUser.id}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'recruitment_exam_attempts', filter: `candidate_id=eq.${currentUser.id}` }, async () => {
+        const synced = await StoreService.fetchRecruitmentExamAttempts(currentUser.id);
+        setAttempts(synced);
+      })
+      .subscribe();
+    return () => { void supabase.removeChannel(channel); };
+  }, [currentUser.id, currentUser.role]);
+
   // Admin platform state
   const [platformStats, setPlatformStats] = useState<PlatformStats | null>(null);
   const [emailVerificationStats, setEmailVerificationStats] = useState({ confirmed: 0, pending: 0, total: 0 });
@@ -916,8 +928,6 @@ Data de Emissão: ${timestamp}
               <span>{loadingStats ? 'A carregar dados...' : 'Atualizar Dados'}</span>
             </button>
           </div>
-
-          <ExamReviewQueue />
 
           {/* Delete feedback banner */}
           {deleteFeedback && (
