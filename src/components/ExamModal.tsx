@@ -32,6 +32,7 @@ export const ExamModal: React.FC<ExamModalProps> = ({
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [timeLeft, setTimeLeft] = useState(0);
   const [attemptResult, setAttemptResult] = useState<ExamAttempt | null>(null);
+  const [remoteAttempts, setRemoteAttempts] = useState<ExamAttempt[]>([]);
 
   useEffect(() => {
     if (exam && isOpen) {
@@ -42,6 +43,19 @@ export const ExamModal: React.FC<ExamModalProps> = ({
       setAttemptResult(null);
     }
   }, [exam, isOpen]);
+
+  useEffect(() => {
+    const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    if (!isOpen || !exam || !currentUser || !uuidPattern.test(exam.id)) {
+      setRemoteAttempts([]);
+      return;
+    }
+    let active = true;
+    StoreService.fetchRecruitmentExamAttempts(currentUser.id, exam.id)
+      .then(items => { if (active) setRemoteAttempts(items); })
+      .catch(() => { if (active) setRemoteAttempts([]); });
+    return () => { active = false; };
+  }, [exam?.id, isOpen, currentUser?.id]);
 
   useEffect(() => {
     let timer: any;
@@ -62,12 +76,15 @@ export const ExamModal: React.FC<ExamModalProps> = ({
 
   if (!isOpen || !exam || !currentUser) return null;
 
-  const previousAttempts = StoreService.getExamAttempts().filter(a => 
-    a.candidate_id === currentUser.id && 
-    (a.exam_id === exam.id || (exam.title && a.exam?.title === exam.title))
-  );
+  const previousAttemptsMap = new Map<string, ExamAttempt>();
+  [...StoreService.getExamAttempts(), ...remoteAttempts].forEach(attempt => {
+    if (attempt.candidate_id === currentUser.id && (attempt.exam_id === exam.id || (exam.title && attempt.exam?.title === exam.title))) {
+      previousAttemptsMap.set(attempt.id, attempt);
+    }
+  });
+  const previousAttempts = Array.from(previousAttemptsMap.values());
   // Regra oficial CuneneVagas: Uma vez feito o exame, não é permitido repetir
-  const hasReachedLimit = previousAttempts.length >= 1;
+  const hasReachedLimit = previousAttempts.length >= Math.max(1, exam.max_attempts || 1);
   const bestAttempt = previousAttempts.length > 0 
     ? [...previousAttempts].sort((a, b) => b.percentage - a.percentage)[0] 
     : null;
@@ -85,30 +102,7 @@ export const ExamModal: React.FC<ExamModalProps> = ({
         (exam.title && j.exam && j.exam.title === exam.title)
       );
 
-      if (!targetJob) {
-        targetJob = {
-          id: exam.job_id && exam.job_id !== 'pending' ? exam.job_id : 'job-' + Date.now(),
-          employer_id: currentUser.id,
-          title: exam.title || 'Avaliação Técnica',
-          company_name: 'Empresa',
-          municipality: 'Ondjiva',
-          category: 'Tecnologia',
-          contract_type: 'Tempo Inteiro',
-          experience_level: 'Intermédio',
-          salary_currency: 'AOA',
-          description: exam.description || '',
-          requirements: [],
-          benefits: [],
-          vacancies_count: 1,
-          status: 'active',
-          has_exam: true,
-          exam: {
-            ...exam,
-            job_id: exam.job_id || 'job-active'
-          },
-          created_at: new Date().toISOString()
-        };
-      }
+      if (!targetJob) throw new Error('A vaga associada a este exame já não está disponível.');
 
       const effectiveJobId = targetJob.id;
 
