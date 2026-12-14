@@ -486,7 +486,7 @@ export const ExamModal: React.FC<ExamModalProps> = ({
             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-1">
               <p>Tempo utilizado: {Math.round(attemptResult.time_spent_seconds / 60)} minutos</p>
               <p>Nota mínima exigida: {exam.passing_score}%</p>
-              {attemptResult.review_status === 'pending_manual_review' || attemptResult.review_status === 'pending_validation' && <p className="font-bold text-[#1877F2]">Estado: Em avaliação manual</p>}
+              {(attemptResult.review_status === 'pending_manual_review' || attemptResult.review_status === 'pending_validation') && <p className="font-bold text-[#1877F2]">Estado: Em avaliação manual</p>}
             </div>
 
             <div className="space-y-2.5 pt-4">
