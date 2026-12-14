@@ -19,13 +19,13 @@ export const ExamReviewQueue: React.FC = () => {
   const load=async()=>{
     setLoading(true);setError('');
     try{
-      const {data,error:attemptError}=await supabase.from('recruitment_exam_attempts').select('*').eq('status','completed').eq('review_status','pending').order('submitted_at',{ascending:true});
+      const {data,error:attemptError}=await supabase.from('recruitment_exam_attempts').select('*').eq('status','submitted').neq('review_status','released').order('submitted_at',{ascending:true});
       if(attemptError)throw attemptError;
       const rows=data||[];
       const ids=[...new Set(rows.map((r:any)=>r.exam_id))];
       let examRows:any[]=[];
       if(ids.length){const {data:exams,error:examError}=await supabase.from('recruitment_exams').select('id,title,passing_score').in('id',ids);if(examError)throw examError;examRows=exams||[];}
-      setItems(rows.map((r:any)=>({id:r.id,exam_id:r.exam_id,candidate_id:r.candidate_id,answers:r.answers||{},provisional_percentage:Number(r.provisional_percentage??r.percentage??0),created_at:r.submitted_at||r.started_at,title:examRows.find(e=>e.id===r.exam_id)?.title||'Exame',passing_score:Number(examRows.find(e=>e.id===r.exam_id)?.passing_score||70)})));
+      setItems(rows.map((r:any)=>({id:r.id,exam_id:r.exam_id,candidate_id:r.candidate_id,answers:r.answers||{},provisional_percentage:Number(r.percentage??0),created_at:r.submitted_at||r.started_at,title:examRows.find(e=>e.id===r.exam_id)?.title||'Exame',passing_score:Number(examRows.find(e=>e.id===r.exam_id)?.passing_score||70)})));
     }catch(err:any){setError(err?.message||'Não foi possível carregar as avaliações pendentes.');}
     finally{setLoading(false);}
   };
@@ -45,9 +45,9 @@ export const ExamReviewQueue: React.FC = () => {
     for(const q of questions){const value=Number(scores[q.id]);if(!Number.isFinite(value)||value<0||value>Number(q.points)){setError('Confirma as pontuações: cada uma deve ficar entre zero e o máximo de pontos.');return;}manualScores[q.id]=value;}
     setSaving(true);setError('');setFeedback('');
     try{
-      const {data,error:rpcError}=await supabase.rpc('review_recruitment_exam_attempt',{p_attempt_id:selected.id,p_manual_scores:manualScores,p_reviewer_note:note.trim()||null,p_publish:true});
+      const {data,error:rpcError}=await supabase.rpc('review_recruitment_exam_attempt',{p_attempt_id:selected.id,p_manual_scores:manualScores,p_note:note.trim()||null});
       if(rpcError)throw rpcError;
-      setFeedback('Resultado final publicado: '+Number(data?.percentage||0)+'%.');
+      setFeedback('Resultado final publicado: '+Number(data?.final_percentage||0)+'%.');
       setSelected(null);await load();
     }catch(err:any){setError(err?.message||'Não foi possível publicar a avaliação.');}
     finally{setSaving(false);}
