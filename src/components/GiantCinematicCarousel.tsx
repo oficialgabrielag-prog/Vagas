@@ -190,7 +190,7 @@ export const GiantCinematicCarousel: React.FC<GiantCinematicCarouselProps> = ({
             />
 
             {/* Gradiente Fotográfico Natural para Contraste e Legibilidade */}
-            <div className="absolute inset-0 bg-gradient-to-t from-[#080808] via-[#080808]/85 via-50% to-black/40 sm:bg-gradient-to-r sm:from-[#080808] sm:via-[#080808]/90 sm:via-60% sm:to-black/30" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#FFFFFF] via-[#FFFFFF]/85 via-50% to-[#1877F2]/15 sm:bg-gradient-to-r sm:from-[#FFFFFF] sm:via-[#FFFFFF]/90 sm:via-60% sm:to-[#1877F2]/15" />
 
             {/* CONTEÚDO INTEGRADO DIRETAMENTE NO FUNDO - AMPLIADO E ESTICADO */}
             <div className="relative z-10 p-6 sm:p-9 md:p-12 max-w-3xl text-white space-y-3 sm:space-y-4">
@@ -256,7 +256,7 @@ export const GiantCinematicCarousel: React.FC<GiantCinematicCarouselProps> = ({
 
         <button 
           onClick={() => setIsPlaying(!isPlaying)}
-          className="w-9 h-9 bg-slate-900/70 hover:bg-black/80 backdrop-blur-md rounded-full flex items-center justify-center text-white border border-white/25 transition cursor-pointer"
+          className="w-9 h-9 bg-slate-900/70 hover:bg-[#1877F2]/80 backdrop-blur-md rounded-full flex items-center justify-center text-white border border-white/25 transition cursor-pointer"
           title={isPlaying ? 'Pausar carrossel' : 'Iniciar carrossel'}
         >
           {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
@@ -266,7 +266,7 @@ export const GiantCinematicCarousel: React.FC<GiantCinematicCarouselProps> = ({
       {/* Setas de Navegação (Discretas nas laterais em ecrãs maiores) */}
       <button 
         onClick={() => setCurrentIndex(prev => (prev - 1 + slides.length) % slides.length)}
-        className="hidden sm:flex absolute left-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 bg-black/50 hover:bg-black/80 backdrop-blur-md rounded-full items-center justify-center text-white border border-white/30 transition cursor-pointer shadow-lg"
+        className="hidden sm:flex absolute left-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 bg-[#1877F2]/65 hover:bg-[#1877F2]/80 backdrop-blur-md rounded-full items-center justify-center text-white border border-white/30 transition cursor-pointer shadow-lg"
         title="Anterior"
       >
         <ChevronLeft className="w-6 h-6" />
@@ -274,7 +274,7 @@ export const GiantCinematicCarousel: React.FC<GiantCinematicCarouselProps> = ({
 
       <button 
         onClick={() => setCurrentIndex(prev => (prev + 1) % slides.length)}
-        className="hidden sm:flex absolute right-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 bg-black/50 hover:bg-black/80 backdrop-blur-md rounded-full items-center justify-center text-white border border-white/30 transition cursor-pointer shadow-lg"
+        className="hidden sm:flex absolute right-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 bg-[#1877F2]/65 hover:bg-[#1877F2]/80 backdrop-blur-md rounded-full items-center justify-center text-white border border-white/30 transition cursor-pointer shadow-lg"
         title="Próximo"
       >
         <ChevronRight className="w-6 h-6" />
