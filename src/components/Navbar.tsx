@@ -337,6 +337,14 @@ export function Navbar({
             </div>
           </div>
         </div>
+        <div className="mx-auto flex max-w-7xl items-center gap-2 overflow-x-auto px-3 pb-2 sm:px-5">
+          <button type="button" onClick={() => navigateTo("featured")} className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-blue-50 px-3.5 py-2 text-xs font-extrabold text-[#0866FF] hover:bg-blue-100">
+            <Sparkles size={14} /> Destaques
+          </button>
+          <button type="button" onClick={() => navigateTo("members")} className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-blue-100 bg-white px-3.5 py-2 text-xs font-extrabold text-slate-700 hover:border-blue-300 hover:text-[#0866FF]">
+            <Users size={14} /> Todos os membros
+          </button>
+        </div>
       </header>
 
       {/* Menu Secundário Elegante (Black & Gold Drawer) */}
