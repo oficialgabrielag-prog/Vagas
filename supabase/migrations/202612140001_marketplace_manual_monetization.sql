@@ -40,7 +40,7 @@ create table if not exists public.marketplace_plan_requests (
   amount numeric(12,2) not null check (amount >= 0),
   currency text not null default 'AOA',
   duration_days integer not null check (duration_days > 0),
-  target_product_id text references public.marketplace_products(id) on delete set null,
+  target_product_id uuid references public.marketplace(id) on delete set null,
   payment_method text not null,
   payer_name text not null,
   transaction_reference text not null,
@@ -69,7 +69,7 @@ create table if not exists public.marketplace_subscriptions (
 
 create table if not exists public.marketplace_product_promotions (
   id uuid primary key default gen_random_uuid(),
-  product_id text not null references public.marketplace_products(id) on delete cascade,
+  product_id uuid not null references public.marketplace(id) on delete cascade,
   user_id uuid not null references auth.users(id) on delete cascade,
   request_id uuid not null unique references public.marketplace_plan_requests(id),
   promotion_type text not null check (promotion_type in ('featured','sponsored')),
@@ -216,8 +216,8 @@ begin
 
   if v_plan.benefit_type <> 'store_pro' then
     if new.target_product_id is null or not exists (
-      select 1 from public.marketplace_products mp
-      where mp.id = new.target_product_id and mp.seller_id = auth.uid()
+      select 1 from public.marketplace mp
+      where mp.id = new.target_product_id and mp.company_id = auth.uid()
     ) then
       raise exception 'Selecciona um produto teu para promover.';
     end if;
