@@ -33,7 +33,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   ];
 
   return (
-    <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#FFFFFF] border-t border-[#FFFFFF] pb-safe shadow-2xl">
+    <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#FFFFFF] border-t border-[#E5EAF1] pb-safe shadow-[0_-4px_18px_rgba(16,24,40,0.08)]">
       <div className="flex items-center justify-around h-16 px-1">
         {navItems.map((item) => {
           const isProfile = item.id === 'profile';
@@ -44,7 +44,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
               key={item.id}
               onClick={() => triggerHaptic(item.id)}
               className={`flex flex-col items-center justify-center flex-1 py-1 transition-all ${
-                isActive ? 'text-[#1877F2] font-bold' : 'text-slate-400 hover:text-slate-200'
+                isActive ? 'text-[#1877F2] font-bold' : 'text-slate-500 hover:text-[#1877F2]'
               }`}
             >
               {isProfile && currentUser ? (
