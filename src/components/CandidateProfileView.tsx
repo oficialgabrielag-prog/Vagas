@@ -160,7 +160,7 @@ export const CandidateProfileView: React.FC<CandidateProfileViewProps> = ({
   };
 
   return (
-    <div className="max-w-[480px] sm:max-w-5xl mx-auto space-y-5 pb-20 font-sans text-[#16213a]">
+    <div className="cv-light-page max-w-[480px] sm:max-w-5xl mx-auto space-y-5 pb-20 font-sans text-[#16213a]">
       
       {/* 1. Header do Perfil: Capa Fina + Avatar Redondo Overlapping */}
       <div className="bg-card rounded-[22px] border border-[#e0e6ee] shadow-2xs overflow-hidden">
@@ -212,7 +212,7 @@ export const CandidateProfileView: React.FC<CandidateProfileViewProps> = ({
 
                   {/* Selos de Reconhecimento */}
                   {isTopTalent && (
-                    <span className="inline-flex items-center gap-1 bg-[#fbeec2] text-[#5b4300] px-2.5 py-0.5 rounded-full text-[12px] font-bold">
+                    <span className="inline-flex items-center gap-1 bg-[#EFF6FF] text-[#1877F2] px-2.5 py-0.5 rounded-full text-[12px] font-bold">
                       <Award className="w-3.5 h-3.5 text-[#f0b823]" />
                       Top Talent
                     </span>
@@ -679,7 +679,7 @@ export const CandidateProfileView: React.FC<CandidateProfileViewProps> = ({
             <div className="bg-card border border-[#e0e6ee] rounded-[18px] p-5 sm:p-6 shadow-2xs space-y-5">
               <div className="flex items-center justify-between pb-3 border-b border-[#e0e6ee]">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-xl bg-[#fbeec2] text-[#5b4300] flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-xl bg-[#EFF6FF] text-[#1877F2] flex items-center justify-center">
                     <GraduationCap className="w-4 h-4 text-[#f0b823]" />
                   </div>
                   <div>
@@ -702,7 +702,7 @@ export const CandidateProfileView: React.FC<CandidateProfileViewProps> = ({
                 {currentUser.educations && currentUser.educations.length > 0 ? (
                   currentUser.educations.map((edu, i) => (
                     <div key={i} className="relative pl-6 pb-2 border-l-2 border-[#f0b823]/50 last:border-transparent space-y-1">
-                      <div className="absolute -left-[7px] top-1.5 w-3 h-3 rounded-full bg-[#f0b823] ring-4 ring-white" />
+                      <div className="absolute -left-[7px] top-1.5 w-3 h-3 rounded-full bg-[#1877F2] ring-4 ring-white" />
                       
                       <div className="flex flex-wrap items-center justify-between gap-1">
                         <h4 className="font-display font-extrabold text-sm sm:text-base text-[#16213a]">{edu.degree}</h4>
@@ -866,7 +866,7 @@ export const CandidateProfileView: React.FC<CandidateProfileViewProps> = ({
 
                     <div className="flex flex-wrap gap-1.5 text-xs pt-1">
                       {job.salary_min && (
-                        <span className="rounded-full bg-[#fbeec2] text-[#5b4300] px-2.5 py-0.5 font-bold">
+                        <span className="rounded-full bg-[#EFF6FF] text-[#1877F2] px-2.5 py-0.5 font-bold">
                           {job.salary_min.toLocaleString('pt-AO')} Kz
                         </span>
                       )}
@@ -903,7 +903,7 @@ export const CandidateProfileView: React.FC<CandidateProfileViewProps> = ({
                 <div key={attempt.id} className="border-2 border-[#f0b823] rounded-2xl p-4 bg-white shadow-2xs space-y-3 relative overflow-hidden">
                   <div className="flex items-start justify-between gap-2">
                     <div className="space-y-1">
-                      <span className="text-[10px] uppercase tracking-wider font-extrabold text-[#5b4300] bg-[#fbeec2] px-2 py-0.5 rounded-md inline-block">
+                      <span className="text-[10px] uppercase tracking-wider font-extrabold text-[#1877F2] bg-[#EFF6FF] px-2 py-0.5 rounded-md inline-block">
                         Certificado Digital
                       </span>
                       <h3 className="font-display font-extrabold text-base text-[#16213a]">
