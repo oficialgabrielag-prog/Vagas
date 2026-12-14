@@ -4,6 +4,7 @@ import { UserProfile, Job, JobApplication, ExamAttempt, Exam, CommunityPost, Pla
 import { StoreService } from '../lib/store';
 import { toUserErrorMessage } from '../lib/errorMessages';
 import { supabase } from '../lib/supabase';
+import { ExamReviewQueue } from '../components/ExamReviewQueue';
 import { cleanDocumentUrl } from '../lib/cloudinary';
 import { FREE_PRACTICE_EXAMS } from '../lib/examTemplates';
 import { EmailCampaignAdmin } from '../components/EmailCampaignAdmin';
@@ -2359,6 +2360,7 @@ Data de Emissão: ${timestamp}
 
       {activeTab === 'candidates' && currentUser.role === 'employer' && (
         <div className="space-y-6">
+          <ExamReviewQueue />
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
             <div>
               <h3 className="text-sm font-bold text-slate-900">Gestão de Candidatos</h3>
