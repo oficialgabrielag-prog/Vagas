@@ -1185,6 +1185,7 @@ export const StoreService = {
           .eq('role', 'empresa')
           .order('created_at', { ascending: false });
 
+        const publicEmployerIds = new Set((directoryData || []).map(p => p.id));
         if (!directoryError && Array.isArray(directoryData)) {
           directoryData.forEach(p => {
             const existing = allCompaniesMap.get(p.id);
@@ -1219,6 +1220,7 @@ export const StoreService = {
         if (companiesData && companiesData.length > 0) {
           companiesData.forEach(c => {
             const id = c.user_id || c.id;
+            if (!publicEmployerIds.has(id)) return;
             let rawDesc = c.descricao || c.description || '';
             let logo = '';
             let cover = '';
