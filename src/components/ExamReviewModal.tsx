@@ -34,12 +34,12 @@ export const ExamReviewModal: React.FC<ExamReviewModalProps> = ({
           <div>
             <div className="flex items-center gap-2">
               <span className="text-[10px] uppercase tracking-widest font-black text-[#FFC20E]">
-                Gabarito & Correção Detalhada
+                {attempt.review_status === 'released' ? 'Resultado Final Validado' : 'Resultado Provisório'}
               </span>
               <span className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase ${
-                attempt.passed ? 'bg-emerald-500 text-white' : 'bg-red-500 text-white'
+                attempt.review_status !== 'released' ? 'bg-blue-500 text-white' : attempt.final_passed ? 'bg-emerald-500 text-white' : 'bg-red-500 text-white'
               }`}>
-                {attempt.passed ? 'Aprovado' : 'Não Aprovado'}
+                {attempt.review_status !== 'released' ? 'Aguardando validação' : attempt.final_passed ? 'Aprovado' : 'Não aprovado'}
               </span>
             </div>
             <h2 className="text-lg sm:text-xl font-black">{attempt.exam?.title || attempt.job_title || 'Avaliação Técnica'}</h2>
@@ -106,8 +106,9 @@ export const ExamReviewModal: React.FC<ExamReviewModalProps> = ({
                 }
               } catch {}
 
-              const isHidden = correctAns === 'HIDDEN';
-              const isCorrect = !isHidden && candidateAns.trim().toLowerCase() === correctAns.trim().toLowerCase();
+              const isHidden = correctAns === 'HIDDEN' || !correctAns;
+              const isPendingManual = q.question_type === 'short_answer' && attempt.review_status !== 'released';
+              const isCorrect = !isHidden && !isPendingManual && candidateAns.trim().toLowerCase() === correctAns.trim().toLowerCase();
 
               return (
                 <div 
@@ -127,14 +128,14 @@ export const ExamReviewModal: React.FC<ExamReviewModalProps> = ({
 
                     <div className="flex items-center gap-2">
                       <span className="text-xs font-bold text-slate-400">{q.points} pts</span>
-                      {isCorrect ? (
-                        <span className="flex items-center gap-1 text-xs font-black text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200/60">
-                          <CheckCircle2 className="w-3.5 h-3.5" /> Correto
-                        </span>
+                      {isPendingManual ? (
+                        <span className="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-black text-amber-800">Aguardando avaliação</span>
+                      ) : isHidden ? (
+                        <span className="rounded-full border border-blue-100 bg-blue-50 px-2.5 py-1 text-xs font-black text-blue-700">Resposta registada</span>
+                      ) : isCorrect ? (
+                        <span className="flex items-center gap-1 text-xs font-black text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200/60"><CheckCircle2 className="w-3.5 h-3.5" /> Correto</span>
                       ) : (
-                        <span className="flex items-center gap-1 text-xs font-black text-red-700 bg-red-50 px-2.5 py-1 rounded-full border border-red-200/60">
-                          <XCircle className="w-3.5 h-3.5" /> Incorreto
-                        </span>
+                        <span className="flex items-center gap-1 text-xs font-black text-red-700 bg-red-50 px-2.5 py-1 rounded-full border border-red-200/60"><XCircle className="w-3.5 h-3.5" /> Incorreto</span>
                       )}
                     </div>
                   </div>
