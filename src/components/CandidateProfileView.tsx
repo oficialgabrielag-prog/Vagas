@@ -498,7 +498,7 @@ export const CandidateProfileView: React.FC<CandidateProfileViewProps> = ({
                 </button>
               </div>
               <p className="text-xs sm:text-sm text-[#16213a] leading-relaxed whitespace-pre-line">
-                {currentUser.bio || 'Adicione um resumo sobre a sua experiência profissional, objetivos de carreira e diferenciais.'}
+                {currentUser.bio || 'Resumo profissional não informado.'}
               </p>
             </div>
 
