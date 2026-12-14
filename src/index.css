@@ -405,87 +405,11 @@ a[role="button"]:active,
   }
 }
 
-/* Garante zero fundos brancos e azuis em toda a plataforma (Empresas, Marketplace, Feed, Perfil, Modais) */
-.bg-white,
-.bg-slate-50,
-.bg-slate-100,
-.bg-slate-200,
-.bg-slate-900,
-.bg-slate-950,
-.bg-card,
-.bg-blue-50,
-.bg-blue-100,
-.bg-blue-500,
-.bg-blue-600,
-.bg-blue-900,
-.bg-sky-50,
-.bg-sky-100,
-.bg-sky-500,
-[class*="bg-white"],
-[class*="bg-slate-50"],
-[class*="bg-slate-100"],
-[class*="bg-blue"],
-[class*="bg-sky"] {
-  background-color: #FFFFFF !important;
-  color: #1877F2 !important;
-  border-color: rgba(212, 175, 55, 0.25) !important;
-}
-
-/* Post text content: soft warm off-white (#EAE4D7) for comfortable readability without harsh glare */
-.post-content-text,
-.community-post-text,
-[data-post-text="true"],
-.post-card p,
-.feed-post-body,
-.cv-ai-response-text {
-  color: #EAE4D7 !important;
-}
-
-input, select, textarea {
-  background-color: #EAF3FF !important;
-  color: #FFFFFF !important;
-  border-color: rgba(212, 175, 55, 0.35) !important;
-}
-
-input::placeholder, textarea::placeholder {
-  color: #667085 !important;
-}
-
-/* Forçar letras douradas em títulos, nomes, botões de abas e cabeçalhos */
-h1, h2, h3, h4, h5, h6,
-.font-bold, .font-extrabold, .font-black {
-  color: #1877F2 !important;
-}
-
-/* Abas e botões de acção (curtir, partilhar, etc.) com fundo preto premium e letras douradas */
-button:not(.gold-cta):not([class*="bg-[#1877F2]"]):not(.btn-gold-action):not(.cv-brand):not(.cv-icon-button):not(.cv-login-button):not(.cv-register-button):not(.cv-avatar-button):not(.cv-drawer-btn):not(.cv-editorial-btn),
-.btn-secondary {
-  background-color: #16140F !important;
-  color: #1877F2 !important;
-  border-color: rgba(212, 175, 55, 0.3) !important;
-}
-
-button:not(.gold-cta):not([class*="bg-[#1877F2]"]):not(.btn-gold-action):not(.cv-brand):not(.cv-icon-button):not(.cv-login-button):not(.cv-register-button):not(.cv-avatar-button):not(.cv-drawer-btn):not(.cv-editorial-btn):hover {
-  background-color: #EAF3FF !important;
-  border-color: rgba(212, 175, 55, 0.6) !important;
-  color: #FFFFFF !important;
-}
-
-/* Primary Gold CTA Buttons */
-.gold-cta,
-.btn-gold-action {
-  background-color: #1877F2 !important;
-  color: #FFFFFF !important;
-  border-color: #1877F2 !important;
-  font-weight: 800 !important;
-}
-
-.gold-cta:hover,
-.btn-gold-action:hover {
-  background-color: #1877F2 !important;
-  color: #000000 !important;
-}
-
+/* Base corrigida: tema claro, campos legíveis e ícones sem recoloração forçada */
+:root{color-scheme:light;--bg-main:#FFFFFF;--bg-secondary:#F5F8FC;--gold:#1877F2;--gold-light:#1877F2;--text-main:#111827;--text-muted:#667085;--line:#E5EAF1}
+html,body,#root{background:#FFFFFF;color:#111827}
+input,select,textarea{background:#FFFFFF;color:#111827;border-color:#D8E7FA}
+input::placeholder,textarea::placeholder{color:#98A2B3}
 /* ==================================
    CUNENEVAGAS PREMIUM HEADER
 ================================== */
@@ -868,158 +792,82 @@ button:not(.gold-cta):not([class*="bg-[#1877F2]"]):not(.btn-gold-action):not(.cv
 
 
 
-/* FINAL BRAND OVERRIDE — CUNENEVAGAS BLUE + WHITE ONLY */
+
+/* CUNENEVAGAS — acabamento claro, azul Facebook e tipografia consistente */
 :root {
-  color-scheme: light !important;
-  --gold: #1877F2 !important;
-  --gold-light: #5AA5FF !important;
-  --yellow: #1877F2 !important;
-  --cv-gold: #1877F2 !important;
-  --cv-gold-light: #5AA5FF !important;
-  --primary: #1877F2 !important;
-  --accent: #1877F2 !important;
+  color-scheme: light;
+  --cv-blue:#1877F2; --cv-blue-hover:#166FE5; --cv-blue-soft:#EFF6FF;
+  --cv-ink:#111827; --cv-muted:#667085; --cv-line:#E5EAF1;
+  --cv-surface:#FFFFFF; --cv-surface-soft:#F5F8FC;
+  --gold:#1877F2; --gold-light:#1877F2; --gold-dark:#166FE5;
+  --yellow:#1877F2; --accent:#1877F2; --cv-gold:#1877F2; --cv-gold-light:#5AA5FF;
+  --panel:#FFFFFF; --panel-2:#F5F8FC; --border:#E5EAF1; --muted:#667085;
 }
-html, body, #root { background:#FFFFFF !important; color:#101828 !important; }
-button.gold-cta, button.btn-gold-action, .gold-cta, .btn-gold-action,
-button[class*="bg-[#1877F2]"], .canva-btn-yellow {
- background:#1877F2 !important; color:#FFFFFF !important; border-color:#1877F2 !important;
-}
-.gold-cta:hover,.btn-gold-action:hover,.canva-btn-yellow:hover { background:#166FE5 !important; color:#FFFFFF !important; }
-.cv-gold-pulse,.cv-gold-orbit,.cv-gold-orbit::before { border-color:#1877F2 !important; color:#1877F2 !important; }
+html,body,#root{min-height:100%;background:#FFFFFF!important;color:#111827}
+body{font-family:"DM Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;text-shadow:none}
+#root{isolation:isolate}
+h1,h2,h3,h4,h5,h6{color:#111827;letter-spacing:-.025em}
+p,li,label,small{text-shadow:none}
+input,select,textarea,.form-input,.form-textarea,.cv-search{color:#111827!important;background:#FFFFFF!important;border-color:#D8E7FA!important;caret-color:#1877F2}
+input::placeholder,textarea::placeholder,.cv-search::placeholder{color:#98A2B3!important;opacity:1}
+input:focus,select:focus,textarea:focus,.cv-search:focus{outline:none;border-color:#1877F2!important;box-shadow:0 0 0 3px rgba(24,119,242,.12)}
+button,[role="button"]{--tw-ring-color:#1877F2}
+button:focus-visible,a:focus-visible,[role="button"]:focus-visible{outline:3px solid rgba(24,119,242,.35);outline-offset:2px}
+/* Remove fundos escuros residuais sem alterar overlays, fotografias ou botões azuis */
+[class*="bg-[#080808]"],[class*="bg-[#090806]"],[class*="bg-[#0d0b07]"],[class*="bg-[#141009]"],[class*="bg-[#16140F]"],[class*="bg-[#17150f]"],[class*="bg-[#18140d]"],[class*="bg-[#201d14]"],[class*="bg-slate-950"]{background-color:#FFFFFF!important;background-image:none!important;color:#111827!important}
+.cv-header{background:rgba(255,255,255,.96)!important;border-bottom:1px solid #E5EAF1!important;box-shadow:0 2px 16px rgba(16,24,40,.04);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.cv-header-inner{min-height:72px;max-width:1320px}
+.cv-brand-icon{color:#1877F2!important;background:#EFF6FF!important;border:1px solid #D8E7FA!important;border-radius:17px}
+.cv-brand-name{color:#111827!important;letter-spacing:-1.1px}
+.cv-brand-name span{color:#1877F2!important}
+.cv-icon-button{color:#1877F2!important;background:#EFF6FF!important;border:1px solid #E1EDFC!important;border-radius:14px}
+.cv-icon-button:hover{color:#FFFFFF!important;background:#1877F2!important;border-color:#1877F2!important}
+.cv-login-button{color:#1877F2!important;background:#FFFFFF!important;border:1px solid #D8E7FA!important}
+.cv-login-button:hover{color:#166FE5!important;background:#EFF6FF!important;border-color:#1877F2!important}
+.cv-register-button,.cv-gold-button,.gold-cta,.btn-gold-action,.gold-button,.canva-btn-yellow,.cv-fab{color:#FFFFFF!important;background:#1877F2!important;border-color:#1877F2!important;box-shadow:0 6px 18px rgba(24,119,242,.18)}
+.cv-register-button:hover,.cv-gold-button:hover,.gold-cta:hover,.btn-gold-action:hover,.gold-button:hover,.canva-btn-yellow:hover,.cv-fab:hover{color:#FFFFFF!important;background:#166FE5!important;border-color:#166FE5!important}
+.cv-avatar-button{color:#1877F2!important;background:#EFF6FF!important;border:2px solid #1877F2!important}
+.cv-notification-count{color:#FFFFFF!important;background:#1877F2!important}
+.cv-post,.cv-product{color:#111827;border-color:#E5EAF1!important}
+.cv-post-title,.cv-product-title{color:#111827!important}
+.cv-post-description,.cv-post-meta{color:#667085!important}
+.cv-post-actions button,.cv-editorial-btn{color:#475467!important;background:transparent!important}
+.cv-post-actions button:hover,.cv-editorial-btn:hover{color:#1877F2!important;background:#EFF6FF!important}
+.content-card,.cv-company-card,.cv-candidate-card,.cv-exam-card,.cv-job-card,.cv-product-card,.cv-post-card,.cv-card-pressable,.panel,.card,.stat-card,.profile-card,.cv-module,.cv-panel,.cv-feed-card{background-color:#FFFFFF!important;color:#111827!important;border-color:#E5EAF1!important;box-shadow:0 4px 18px rgba(16,24,40,.055)}
+.content-card:hover,.cv-company-card:hover,.cv-candidate-card:hover,.cv-exam-card:hover,.cv-job-card:hover,.cv-product-card:hover,.cv-post-card:hover{border-color:rgba(24,119,242,.45)!important;box-shadow:0 10px 26px rgba(24,119,242,.09)}
+.cv-category-row button{color:#475467!important;background:#FFFFFF!important;border:1px solid #D8E7FA!important}
+.cv-category-row button.selected,.cv-category-row button:hover{color:#FFFFFF!important;background:#1877F2!important;border-color:#1877F2!important}
+.cv-search{border-radius:12px;background:#FFFFFF!important}
+.cv-post-card-author strong,.cv-post-author strong,.cv-comment strong,.cv-post-caption,.cv-comment p,.cv-post-open p{color:#344054!important}
+.cv-post-card-author small,.cv-post-author small,.cv-comments-heading,.cv-video-label,.cv-post-card-footer span:last-child{color:#1877F2!important}
+.cv-post-card-footer,.cv-post-author,.cv-post-caption,.cv-post-visual,.cv-comment-form{border-color:#E5EAF1!important}
+.cv-comment-form input{color:#111827!important;background:#FFFFFF!important;border-color:#D8E7FA!important}
+.cv-post-modal{color:#111827!important;background:#FFFFFF!important;border-color:#D8E7FA!important;box-shadow:0 24px 64px rgba(16,24,40,.18)!important}
+.cv-modal-backdrop{background:rgba(16,24,40,.42)!important}
+.cv-modal-close{color:#FFFFFF!important;background:#1877F2!important;border-color:#1877F2!important}
+.cv-skeleton{background:linear-gradient(90deg,#F5F8FC 20%,#E5EFFB 50%,#F5F8FC 80%)!important}
+.cv-certificate-card{color:#111827!important;background:#FFFFFF!important;border-color:#1877F2!important;box-shadow:0 12px 36px rgba(16,24,40,.08)!important}
+.cv-cert-seal,.cv-cert-code{color:#1877F2!important;background:#EFF6FF!important;border-color:#1877F2!important;box-shadow:none!important}
+.cv-cert-title{color:#1877F2!important}.cv-cert-name{color:#111827!important;border-color:#D8E7FA!important}
+.gold-text,.gold-icon,.gold-accent,[class*="text-gold"],[class*="text-yellow"],[class*="text-amber"]{color:#1877F2!important}
+[class*="border-gold"],[class*="border-yellow"],[class*="border-amber"]{border-color:#D8E7FA!important}
+.sidebar,.topbar,.login-panel,.modal-card,.page-content,.dashboard,.main-area,.app-shell,.sidebar-message,.search-box{color:#111827!important;background:#FFFFFF!important;border-color:#E5EAF1!important}
+.nav-item{color:#344054!important;background:transparent!important;border-color:transparent!important}
+.nav-item:hover,.nav-item.active{color:#1877F2!important;background:#EFF6FF!important;border-color:#D8E7FA!important;box-shadow:none!important}
+.nav-icon,.topbar-bell{color:#1877F2!important}
+.search-box input{color:#111827!important;background:transparent!important}
+.search-box input::placeholder{color:#98A2B3!important}
+.hero-banner{color:#111827!important;background:#EFF6FF!important;border-color:#D8E7FA!important;box-shadow:none!important}
+.hero-content h1,.hero-content h2,.hero-content h1 span,.hero-tags span{color:#111827!important;text-shadow:none!important}
+.eyebrow,.hero-content .gold-text{color:#1877F2!important}
+footer,.footer{background:#FFFFFF!important;color:#667085!important}
+footer .border-b,footer .border-t{border-color:#E5EAF1!important}
+footer h3,footer h4{color:#111827!important}
+footer p,footer li,footer span{text-shadow:none!important}
+@media(max-width:640px){.cv-header-inner{padding:9px 12px;min-height:66px}.cv-brand-icon{width:43px;height:43px;border-radius:13px}.cv-icon-button{width:40px;height:40px;border-radius:12px}.cv-login-button,.cv-register-button{height:40px;padding:0 10px;font-size:12px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important}}
 
-
-/* CUNENEVAGAS GLOBAL LIGHT THEME — WHITE + BLUE ONLY */
-:root {
- color-scheme: light !important;
- --bg-main:#FFFFFF !important; --bg-secondary:#F5F8FC !important;
- --panel:#FFFFFF !important; --panel-2:#F5F8FC !important;
- --cv-black:#FFFFFF !important; --cv-gold:#1877F2 !important;
- --cv-gold-light:#5AA5FF !important; --gold:#1877F2 !important;
- --gold-light:#5AA5FF !important; --gold-dark:#166FE5 !important;
- --yellow:#1877F2 !important; --accent:#1877F2 !important;
-}
-html,body,#root { background:#FFFFFF !important; color:#17233B !important; }
-body,main,section,article,aside,header,footer,nav,
-.app-shell,.main-area,.dashboard,.page-content,.min-h-screen {
- background-color:#FFFFFF !important; color:#17233B !important;
-}
-[class*="bg-[#080"],[class*="bg-[#0d"],[class*="bg-[#10"],[class*="bg-[#11"],[class*="bg-[#12"],[class*="bg-[#14"],[class*="bg-[#17"],[class*="bg-[#18"],[class*="bg-[#1a"],[class*="bg-[#1b"],[class*="bg-[#1c"],[class*="bg-[#20"],[class*="bg-[#21"],[class*="bg-[#23"] {
- background-color:#FFFFFF !important; color:#17233B !important;
-}
-[class*="text-[#D4"],[class*="text-[#F5D"],[class*="text-[#e6c"],[class*="text-[#f5d"],[class*="text-[#f8f"],[class*="text-[#F5F"] { color:#1877F2 !important; }
-[class*="border-[#D4"],[class*="border-[#e6c"],[class*="border-[#f5d"] { border-color:#D6E6FC !important; }
-button,[role="button"] { --tw-ring-color:#1877F2; }
-.cv-card-pressable,.panel,.card,.stat-card,.profile-card { background:#FFFFFF !important; color:#17233B !important; border-color:#E5EAF1 !important; }
-
-
-
-/* CUNENEVAGAS — GLOBAL WHITE CANVAS / BLACK TEXT / FACEBOOK BLUE */
-:root {
-  color-scheme: light !important;
-  --cv-blue: #1877F2 !important;
-  --cv-blue-light: #EAF3FF !important;
-  --cv-gold: #1877F2 !important;
-  --gold: #1877F2 !important;
-  --gold-light: #1877F2 !important;
-  --gold-dark: #166FE5 !important;
-  --yellow: #1877F2 !important;
-  --accent: #1877F2 !important;
-  --bg-main: #FFFFFF !important;
-  --bg-secondary: #FFFFFF !important;
-  --panel: #FFFFFF !important;
-  --panel-2: #FFFFFF !important;
-}
-html, body, #root, #root > *, main, footer, header, nav, aside,
-.app-shell, .main-area, .dashboard, .page-content, .min-h-screen,
-.cv-header, .cv-header-inner, .sidebar, .topbar, .footer,
-.login-screen, .login-panel, .modal-card, .modal-overlay,
-.cv-notification-dropdown, .cv-notif-dropdown-header,
-.cv-notif-dropdown-footer, .cv-notification-toast,
-.cv-card-pressable, .panel, .card, .stat-card, .profile-card,
-.content-card, .cv-company-card, .cv-candidate-card, .cv-job-card,
-.cv-product-card, .cv-post-card, .shortcut-card, .cv-module,
-.cv-detail-modal, .cv-modal-backdrop {
-  background: #FFFFFF !important;
-  background-color: #FFFFFF !important;
-  background-image: none !important;
-  color: #111827 !important;
-  border-color: #D8E7FA !important;
-  box-shadow: 0 2px 12px rgba(24,119,242,.07) !important;
-}
-body, body * {
-  color: #111827 !important;
-  text-shadow: none !important;
-}
-h1, h2, h3, h4, h5, h6,
-.section-heading h1, .login-panel h1,
-.cv-module-heading h1, .cv-brand-name {
-  color: #111111 !important;
-}
-p, li, label, small, .muted, .cv-muted,
-.post-content-text, .community-post-text, [data-post-text="true"],
-.post-card p, .feed-post-body, .cv-ai-response-text {
-  color: #111111 !important;
-}
-a, a:visited, .gold-text, .gold-icon, .gold-accent,
-[class*="gold"], [class*="yellow"], [class*="amber"],
-.cv-brand-name span, .cv-brand-icon, .cv-icon-button,
-.nav-icon, .topbar-bell, .cv-post-actions button,
-.cv-editorial-btn, .cv-post-actions svg, .cv-notif-empty span,
-.cv-notif-dot, .cv-toast-bell {
-  color: #1877F2 !important;
-}
-svg, svg * {
-  stroke: #1877F2;
-}
-button, [role="button"], .btn-secondary,
-input, select, textarea, .form-input, .form-textarea {
-  background-color: #FFFFFF !important;
-  color: #111111 !important;
-  border-color: #D8E7FA !important;
-}
-button[class*="bg-[#1877F2]"], .btn-primary, .gold-cta,
-.btn-gold-action, .cv-login-button, .cv-register-button,
-button.primary, a.primary, .cv-gold-button {
-  background: #1877F2 !important;
-  background-color: #1877F2 !important;
-  color: #FFFFFF !important;
-  border-color: #1877F2 !important;
-}
-button[class*="bg-[#1877F2]"] *, .btn-primary *,
-.gold-cta *, .btn-gold-action *, .cv-login-button *,
-.cv-register-button *, .cv-gold-button * {
-  color: #FFFFFF !important;
-  stroke: #FFFFFF !important;
-}
-[class*="bg-black"], [class*="bg-gray-9"], [class*="bg-slate-9"],
-[class*="bg-zinc-9"], [class*="bg-neutral-9"],
-[class*="text-gold"], [class*="text-yellow"], [class*="text-amber"],
-[class*="border-gold"], [class*="border-yellow"], [class*="border-amber"] {
-  background-color: #FFFFFF !important;
-  background-image: none !important;
-  color: #111111 !important;
-  border-color: #D8E7FA !important;
-}
-.cv-header, .sidebar, .topbar, footer, .footer,
-.cv-notification-dropdown, .cv-notif-dropdown-header,
-.cv-notif-dropdown-footer, .login-panel, .modal-card,
-.cv-detail-modal, .cv-notification-toast {
-  background: #FFFFFF !important;
-  background-image: none !important;
-}
-.cv-skeleton {
-  background: linear-gradient(90deg,#F3F7FC 20%,#E4EFFD 50%,#F3F7FC 80%) !important;
-}
-.cv-candidate-marquee-track {
-  display: flex !important;
-  width: max-content !important;
-  animation: cvCandidateMarquee 24s linear infinite !important;
-}
-.cv-candidate-marquee-track:hover { animation-play-state: paused !important; }
-@keyframes cvCandidateMarquee {
-  from { transform: translateX(100%); }
-  to { transform: translateX(-100%); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .cv-candidate-marquee-track { animation: none !important; }
-}
+.cv-candidate-marquee-track{display:flex!important;width:max-content!important;animation:cvCandidateMarquee 24s linear infinite!important}
+.cv-candidate-marquee-track:hover{animation-play-state:paused!important}
+@keyframes cvCandidateMarquee{from{transform:translateX(100%)}to{transform:translateX(-100%)}}
+@media(prefers-reduced-motion:reduce){.cv-candidate-marquee-track{animation:none!important}}
