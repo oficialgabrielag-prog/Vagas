@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { UserProfile, CommunityPost, FollowerItem, ExamAttempt } from '../lib/types';
 import { StoreService } from '../lib/store';
+import { supabase } from '../lib/supabase';
 import { toUserErrorMessage } from '../lib/errorMessages';
 import { uploadToCloudinary } from '../lib/cloudinary';
 import { MediaViewer } from './MediaViewer';
