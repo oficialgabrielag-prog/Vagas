@@ -165,7 +165,7 @@ export function CompaniesBrowser({ onSelectCompany }: { onSelectCompany?: (compa
             <button className="cv-modal-close" onClick={() => setSelected(null)}>×</button>
 
             {/* Capa e Logo */}
-            <div style={{ height: 180, background: "#16130d", borderRadius: 14, overflow: "hidden", marginBottom: 16 }}>
+            <div style={{ height: 180, background: "#EFF6FF", borderRadius: 14, overflow: "hidden", marginBottom: 16 }}>
               {selected.cover_url ? <img src={selected.cover_url} alt="Capa" style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : null}
             </div>
             
@@ -174,21 +174,21 @@ export function CompaniesBrowser({ onSelectCompany }: { onSelectCompany?: (compa
                 <img
                   src={selected.logo_url}
                   alt={selected.name}
-                  style={{ width: 80, height: 80, borderRadius: 14, objectFit: "cover", border: "4px solid #080808" }}
+                  style={{ width: 80, height: 80, borderRadius: 14, objectFit: "cover", border: "4px solid #FFFFFF" }}
                 />
               ) : (
-                <div className="cv-avatar cv-avatar-fallback" style={{ width: 80, height: 80, fontSize: 32, border: "4px solid #080808" }}>
+                <div className="cv-avatar cv-avatar-fallback" style={{ width: 80, height: 80, fontSize: 32, border: "4px solid #FFFFFF" }}>
                   {(selected.name || "E").charAt(0).toUpperCase()}
                 </div>
               )}
-              <h2 style={{ margin: "0 0 10px", color: "#fff", fontSize: 24 }}>{selected.name || "Empresa"}</h2>
+              <h2 style={{ margin: "0 0 10px", color: "#172033", fontSize: 24 }}>{selected.name || "Empresa"}</h2>
             </div>
 
-            <p style={{ color: "#e5ded2", fontSize: 14, lineHeight: 1.6, padding: "0 20px" }}>
+            <p style={{ color: "#667085", fontSize: 14, lineHeight: 1.6, padding: "0 20px" }}>
               {selected.description || selected.slogan || "Sem descrição disponível."}
             </p>
 
-            <div style={{ background: "#16130d", border: "1px solid #362914", borderRadius: 10, padding: 14, margin: "14px 20px" }}>
+            <div style={{ background: "#EFF6FF", border: "1px solid #BFDBFE", borderRadius: 10, padding: 14, margin: "14px 20px" }}>
               <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, marginBottom: 6 }}>
                 <span className="cv-muted">Município:</span>
                 <strong>{selected.municipio || "Ondjiva"}</strong>
@@ -384,16 +384,16 @@ export function CandidatesBrowser({ onSelectCandidate }: { onSelectCandidate?: (
               </div>
             </div>
 
-            <p style={{ color: "#e5ded2", fontSize: 13, lineHeight: 1.6 }}>
+            <p style={{ color: "#667085", fontSize: 13, lineHeight: 1.6 }}>
               {selected.bio || "Sem resumo profissional disponível."}
             </p>
 
             {selected.exam_title && (
-              <div style={{ background: "#211a0e", border: "1px solid var(--gold)", borderRadius: 10, padding: 12, margin: "14px 0" }}>
+              <div style={{ background: "#EFF6FF", border: "1px solid var(--gold)", borderRadius: 10, padding: 12, margin: "14px 0" }}>
                 <div style={{ fontSize: 11, textTransform: "uppercase", color: "var(--gold)", fontWeight: 700 }}>
                   ✦ Certificação Técnica CuneneVagas
                 </div>
-                <div style={{ fontSize: 14, fontWeight: 700, color: "#fff", marginTop: 4 }}>
+                <div style={{ fontSize: 14, fontWeight: 700, color: "#172033", marginTop: 4 }}>
                   {selected.exam_title}
                 </div>
               </div>
@@ -741,7 +741,7 @@ export function ExamsCenter({ session }: { session: any }) {
                     ? isPassed
                       ? "1px solid #2e7d32"
                       : "1px solid #8d2626"
-                    : "1px solid #362914",
+                    : "1px solid #BFDBFE",
                 }}
               >
                 <div style={{ display: "flex", alignItems: "flex-start", gap: 14 }}>
@@ -764,7 +764,7 @@ export function ExamsCenter({ session }: { session: any }) {
                         </span>
                       )}
                     </div>
-                    <h3 style={{ margin: "6px 0 4px", fontSize: 17, color: "#fff" }}>{exam.title}</h3>
+                    <h3 style={{ margin: "6px 0 4px", fontSize: 17, color: "#172033" }}>{exam.title}</h3>
                   </div>
                 </div>
 
@@ -824,7 +824,7 @@ export function ExamsCenter({ session }: { session: any }) {
       {/* Simulador Interativo do Exame */}
       {activeExam && !isFinished && (
         <div className="panel" style={{ maxWidth: 640, margin: "0 auto" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid #362914", paddingBottom: 12, marginBottom: 16 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid #BFDBFE", paddingBottom: 12, marginBottom: 16 }}>
             <div>
               <span className="cv-kicker">{activeExam.category}</span>
               <h2 style={{ margin: 0, fontSize: 18, color: "var(--gold-light)" }}>{activeExam.title}</h2>
@@ -837,8 +837,8 @@ export function ExamsCenter({ session }: { session: any }) {
             <span>Progresso: {Math.round(((currentQIndex + 1) / activeExam.questions.length) * 100)}%</span>
           </div>
 
-          <div style={{ background: "#16130d", border: "1px solid #362914", borderRadius: 12, padding: 18, marginBottom: 18 }}>
-            <h3 style={{ margin: "0 0 14px", fontSize: 15, color: "#fff", lineHeight: 1.5 }}>
+          <div style={{ background: "#EFF6FF", border: "1px solid #BFDBFE", borderRadius: 12, padding: 18, marginBottom: 18 }}>
+            <h3 style={{ margin: "0 0 14px", fontSize: 15, color: "#172033", lineHeight: 1.5 }}>
               {activeExam.questions[currentQIndex].q}
             </h3>
 
@@ -855,7 +855,7 @@ export function ExamsCenter({ session }: { session: any }) {
                       borderRadius: 10,
                       background: isSelected ? "linear-gradient(110deg, #f6d77f, #bd852b)" : "#0f0d09",
                       color: isSelected ? "#1a1205" : "#e5ded2",
-                      border: isSelected ? "1px solid var(--gold)" : "1px solid #362914",
+                      border: isSelected ? "1px solid var(--gold)" : "1px solid #BFDBFE",
                       fontWeight: isSelected ? 800 : 500,
                       cursor: "pointer",
                       fontSize: 13,
@@ -905,7 +905,7 @@ export function ExamsCenter({ session }: { session: any }) {
             <h2 style={{ fontSize: 28, margin: "6px 0", color: score >= 70 ? "var(--gold-light)" : "#f28b82" }}>
               {score >= 70 ? "Parabéns! Foste Aprovado!" : "Avaliação Concluída"}
             </h2>
-            <p style={{ fontSize: 18, color: "#fff", fontWeight: 700 }}>
+            <p style={{ fontSize: 18, color: "#172033", fontWeight: 700 }}>
               Classificação: <span style={{ color: "var(--gold)" }}>{score}%</span>
             </p>
             <p className="cv-muted" style={{ margin: "4px 0 16px" }}>
@@ -964,7 +964,7 @@ export function ExamsCenter({ session }: { session: any }) {
                     }}
                   >
                     <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
-                      <strong style={{ fontSize: 13, color: "#fff" }}>Questão {idx + 1}</strong>
+                      <strong style={{ fontSize: 13, color: "#172033" }}>Questão {idx + 1}</strong>
                       <span style={{ fontSize: 12, color: isCorrect ? "#81c784" : "#e57373", fontWeight: 700 }}>
                         {isCorrect ? "✓ Correto" : "✗ Incorreto"}
                       </span>
@@ -1158,7 +1158,7 @@ export function NotificationsCenter({ session }: { session: any }) {
               key={notif.id}
               style={{
                 background: isUnread ? "#1f180d" : "#11100d",
-                border: isUnread ? "1px solid var(--gold)" : "1px solid #362914",
+                border: isUnread ? "1px solid var(--gold)" : "1px solid #BFDBFE",
                 borderRadius: 12,
                 padding: "16px 20px",
                 display: "flex",
@@ -1355,7 +1355,7 @@ export function UserProfileDashboard({
               <span className="cv-badge-gold">
                 {role === "empresa" ? "Conta Empresa" : "Conta Candidato"}
               </span>
-              <h2 style={{ margin: "4px 0 2px", color: "#fff", fontSize: 22 }}>
+              <h2 style={{ margin: "4px 0 2px", color: "#172033", fontSize: 22 }}>
                 {fullName || "Utilizador CuneneVagas"}
               </h2>
               <p className="cv-muted" style={{ margin: 0 }}>{user?.email}</p>
@@ -1485,7 +1485,7 @@ export function UserProfileDashboard({
             </strong>
           </p>
 
-          <div style={{ background: "#16130d", border: "1px solid #362914", borderRadius: 12, padding: 16, margin: "14px 0" }}>
+          <div style={{ background: "#EFF6FF", border: "1px solid #BFDBFE", borderRadius: 12, padding: 16, margin: "14px 0" }}>
             <p style={{ margin: 0, fontSize: 13, color: "#ccc" }}>
               {role === "empresa"
                 ? "Como Empresa, podes publicar ofertas de emprego, produtos no Marketplace e receber candidaturas."
