@@ -93,6 +93,24 @@ export const ExamModal: React.FC<ExamModalProps> = ({
     setAnswers({ ...answers, [questionId]: answer });
   };
 
+  const handleStartExam = async () => {
+    try {
+      const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+      const durationSeconds = (exam.time_limit_minutes || 15) * 60;
+      let startedAt = Date.now();
+      if (!exam.is_simulated && uuidPattern.test(exam.id)) {
+        const started = await StoreService.startRecruitmentExamAttempt(exam.id, applicationId);
+        startedAt = new Date(started.started_at).getTime();
+      }
+      const elapsed = Math.max(0, Math.floor((Date.now() - startedAt) / 1000));
+      setTimeLeft(Math.max(1, durationSeconds - elapsed));
+      setCurrentStep('taking');
+    } catch (err: unknown) {
+      console.warn('Não foi possível iniciar o exame:', err);
+      alert(toUserErrorMessage(err, 'Não foi possível iniciar o exame. Confirma a candidatura e tenta novamente.'));
+    }
+  };
+
   const handleSubmitExam = async () => {
     try {
       // Find job through prop, by id, by embedded exam id, or fallback
@@ -285,7 +303,7 @@ export const ExamModal: React.FC<ExamModalProps> = ({
                         </div>
 
                         <button
-                          onClick={() => setCurrentStep('taking')}
+                          onClick={handleStartExam}
                           className="w-full bg-[#D4AF37] hover:bg-[#F5D77A] text-white font-bold py-3.5 px-6 rounded-2xl text-sm transition shadow-sm flex items-center justify-center gap-2 active:scale-98 cursor-pointer"
                         >
                           <FileText className="w-4 h-4 text-[#FFC20E]" />
