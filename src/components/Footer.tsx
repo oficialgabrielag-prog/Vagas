@@ -35,7 +35,7 @@ export const Footer: React.FC<FooterProps> = ({
   setCurrentTab
 }) => {
   const [activeCandidateIndex, setActiveCandidateIndex] = useState(0);
-  const [slideInterval, setSlideInterval] = useState<number>(5000);
+  const slideInterval = 5000;
   const [failedAvatars, setFailedAvatars] = useState<Record<string, boolean>>({});
 
   // Apenas perfis reais de candidatos registados na plataforma
@@ -106,8 +106,8 @@ export const Footer: React.FC<FooterProps> = ({
       </div>
 
       {/* Rodapé claro da plataforma */}
-      <div className="bg-[#FFFFFF] text-[#17233B] pt-8 pb-10 border-t border-[#1877F2]/20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="bg-[#FFFFFF] text-[#17233B] pt-8 pb-8 border-t border-[#1877F2]/20">
+        <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8">
           
           {/* SECÇÃO 1: CANDIDATOS EM DESTAQUE ROTATIVOS */}
           <div className="bg-[#FFFFFF] border border-[#1877F2]/30 rounded-3xl p-5 sm:p-6 mb-10 shadow-xl flex flex-col lg:flex-row items-center justify-between gap-6">
@@ -126,9 +126,9 @@ export const Footer: React.FC<FooterProps> = ({
               </p>
             </div>
 
-            <div className="flex items-center gap-3 w-full lg:w-auto justify-center">
+            <div className="flex items-center gap-3 w-full lg:flex-1 min-w-0 justify-center">
               {totalCandidates > 0 ? (
-                <div className="flex items-center gap-2.5 overflow-x-auto py-1 max-w-full">
+                <div className="flex items-center gap-2.5 w-full min-w-0 justify-center">
                   <button
                     type="button"
                     onClick={handlePrevCandidate}
@@ -139,7 +139,7 @@ export const Footer: React.FC<FooterProps> = ({
                     <ChevronLeft className="w-4 h-4" />
                   </button>
 
-                  <div className="cv-candidate-marquee-track flex items-center gap-2.5 overflow-hidden">
+                  <div className="cv-footer-candidates-list flex flex-wrap items-center justify-center gap-2.5 w-full min-w-0">
                     {visibleCandidates.map((cand) => {
                       const avatar = cand.avatar_url && !failedAvatars[cand.id] ? cand.avatar_url : '';
                       const name = cand.full_name || 'Candidato';
@@ -155,7 +155,7 @@ export const Footer: React.FC<FooterProps> = ({
                           onClick={() =>
                             onSelectCandidate ? onSelectCandidate(cand) : handleNavClick('candidates')
                           }
-                          className="cv-card-pressable bg-[#FFFFFF] text-[#17233B] border border-[#1877F2]/30 hover:border-[#1877F2] rounded-2xl px-3.5 py-2.5 h-14 flex items-center gap-3 transition-all duration-150 cursor-pointer shrink-0 max-w-[220px] text-left active:scale-[0.96] shadow-md"
+                          className="cv-card-pressable bg-[#FFFFFF] text-[#17233B] border border-[#1877F2]/30 hover:border-[#1877F2] rounded-2xl px-3.5 py-2.5 h-14 flex items-center gap-3 transition-all duration-150 cursor-pointer shrink-0 max-w-[220px] min-w-0 text-left active:scale-[0.96] shadow-sm"
                           title={`${name} · ${roleLabel}`}
                         >
                           <div className="w-9 h-9 rounded-full bg-[#EAF3FF] border border-[#1877F2]/50 flex items-center justify-center overflow-hidden shrink-0">
@@ -212,10 +212,10 @@ export const Footer: React.FC<FooterProps> = ({
           </div>
 
           {/* SECÇÃO 2: GRID COMPLETA DO RODAPÉ (4 COLUNAS) */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-8 pb-10 border-b border-[#E5EAF1]">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-10 pb-10 border-b border-[#E5EAF1]">
             
             {/* Coluna 1: Marca & Plataforma Mãe */}
-            <div className="lg:col-span-4 space-y-4">
+            <div className="space-y-4">
               <button
                 type="button"
                 className="cv-editorial-btn flex items-center space-x-2.5 cursor-pointer inline-flex active:scale-[0.96] transition-transform"
@@ -230,7 +230,7 @@ export const Footer: React.FC<FooterProps> = ({
                 </div>
               </button>
 
-              <p className="text-xs sm:text-sm text-[#667085] leading-relaxed">
+              <p className="text-xs sm:text-sm text-[#667085] leading-relaxed max-w-sm">
                 A maior rede de oportunidades profissionais, vagas de emprego, comércio local e exames de mérito na Província do Cunene, Angola.
               </p>
 
@@ -253,7 +253,7 @@ export const Footer: React.FC<FooterProps> = ({
             </div>
 
             {/* Coluna 2: Municípios & Cobertura */}
-            <div className="lg:col-span-3 space-y-3 text-xs">
+            <div className="space-y-3 text-xs">
               <h4 className="font-extrabold text-[#1877F2] tracking-wider uppercase text-[11px]">
                 Municípios do Cunene
               </h4>
@@ -274,7 +274,7 @@ export const Footer: React.FC<FooterProps> = ({
             </div>
 
             {/* Coluna 3: Navegação Principal */}
-            <div className="lg:col-span-2 space-y-3 text-xs">
+            <div className="space-y-3 text-xs">
               <h4 className="font-extrabold text-[#1877F2] tracking-wider uppercase text-[11px]">
                 Navegação
               </h4>
@@ -337,7 +337,7 @@ export const Footer: React.FC<FooterProps> = ({
             </div>
 
             {/* Coluna 4: Contacto & Suporte */}
-            <div className="lg:col-span-3 space-y-3 text-xs">
+            <div className="space-y-3 text-xs">
               <h4 className="font-extrabold text-[#1877F2] tracking-wider uppercase text-[11px]">
                 Contacto & Suporte
               </h4>
@@ -383,8 +383,8 @@ export const Footer: React.FC<FooterProps> = ({
           </div>
 
           {/* SECÇÃO 3: COPYRIGHT, TERMOS E MODO PC */}
-          <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#667085]">
-            <div className="flex flex-wrap items-center gap-3">
+          <div className="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#667085]">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 min-w-0">
               <p>&copy; {new Date().getFullYear()} CuneneVagas. Todos os direitos reservados.</p>
 
               <a
