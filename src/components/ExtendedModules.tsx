@@ -421,634 +421,145 @@ export function CandidatesBrowser({ onSelectCandidate }: { onSelectCandidate?: (
 // ========================================================
 // 3. EXAMES TÉCNICOS & CERTIFICAÇÃO (EXAMS CENTER)
 // ========================================================
-interface ExamDef {
-  id: string;
-  title: string;
-  category: string;
-  timeLimit: number; // minutos
-  questions: Array<{
-    id: number;
-    q: string;
-    options: string[];
-    correct: number;
-    explanation: string;
-  }>;
-}
+export function ExamsCenter({ session, onOpenExam, canManage = false }: { session: any; onOpenExam?: (exam: any) => void; canManage?: boolean }) {
+  const [exams, setExams] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [showCreator, setShowCreator] = useState(false);
+  const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
+  const [duration, setDuration] = useState('30');
+  const [passing, setPassing] = useState('70');
+  const [questions, setQuestions] = useState<Array<{text:string;type:'multiple_choice'|'true_false'|'short_answer';options:string;correct:string;points:string}>>([
+    { text: '', type: 'multiple_choice', options: 'Opção A, Opção B, Opção C', correct: 'Opção A', points: '10' }
+  ]);
 
-const OFFICIAL_EXAMS: ExamDef[] = [
-  {
-    id: "exam-logistica",
-    title: "Gestão de Logística, Armazém & Distribuição",
-    category: "Logística & Transporte",
-    timeLimit: 12,
-    questions: [
-      {
-        id: 1,
-        q: "No controlo de stocks de mercadorias perecíveis, qual é o método de rotação recomendado?",
-        options: ["LIFO (Último a entrar, primeiro a sair)", "FIFO/PEPS (Primeiro a entrar, primeiro a sair)", "Preço Médio Ponderado", "Rotação Aleatória"],
-        correct: 1,
-        explanation: "O método FIFO (First In, First Out) garante que os produtos mais antigos sejam expedidos primeiro, evitando quebras.",
-      },
-      {
-        id: 2,
-        q: "Qual é a função do documento de 'Guia de Remessa / Guia de Transporte' em Angola?",
-        options: ["Substituir a fatura comercial definitiva", "Acompanhar a circulação de mercadorias e comprovar a carga perante a AGT", "Isentar de imposto sobre o valor acrescentado", "Comprovar apenas a saída de pessoal"],
-        correct: 1,
-        explanation: "A Guia de Transporte comprova legalmente perante as autoridades fiscais (AGT) a origem e o destino da mercadoria em trânsito.",
-      },
-      {
-        id: 3,
-        q: "O que significa 'Cross-docking' na operação logística de armazém?",
-        options: ["Guardar mercadorias durante mais de um ano", "Transferir produtos diretamente do recebimento para a expedição sem estocagem prévia", "Pintar as paredes da doca", "Despejo de resíduos industriais"],
-        correct: 1,
-        explanation: "O Cross-docking agiliza a entrega ao transferir cargas diretamente da receção para a expedição com tempo mínimo de paragem.",
-      },
-      {
-        id: 4,
-        q: "Qual o indicador logístico utilizado para medir a percentagem de pedidos entregues sem atrasos e sem avarias?",
-        options: ["OTIF (On-Time In-Full)", "ROI (Retorno do Investimento)", "EBITDA", "Margem Bruta"],
-        correct: 0,
-        explanation: "O OTIF (On-Time In-Full) mede a eficácia no cumprimento dos prazos e a integridade dos pedidos aos clientes.",
-      },
-    ],
-  },
-  {
-    id: "exam-contabilidade",
-    title: "Contabilidade Geral, Fiscalidade AGT & Finanças",
-    category: "Finanças & Administração",
-    timeLimit: 12,
-    questions: [
-      {
-        id: 1,
-        q: "Em conformidade com o regime fiscal angolano, qual é a taxa normal do IVA (Imposto sobre o Valor Acrescentado)?",
-        options: ["7%", "10%", "14%", "20%"],
-        correct: 2,
-        explanation: "A taxa normal de IVA em Angola é de 14%, aplicável às transmissões de bens e prestações de serviços tributáveis.",
-      },
-      {
-        id: 2,
-        q: "O que representa o princípio contabilístico das partidas dobradas?",
-        options: ["Cada lançamento tem um débito e um crédito de igual valor", "Emitir duas faturas para a mesma venda", "Pagar salários duas vezes por mês", "Cobrar o dobro do preço no cliente"],
-        correct: 0,
-        explanation: "Para todo o débito efetuado deve existir um crédito de igual valor, garantindo o equilíbrio da equação patrimonial.",
-      },
-      {
-        id: 3,
-        q: "O que é o NIF em Angola?",
-        options: ["Número de Inscrição em Farmácias", "Número de Identificação Fiscal atribuído pela AGT", "Norma Internacional de Faturação", "Nome do Instituto Financeiro"],
-        correct: 1,
-        explanation: "O NIF é o Número de Identificação Fiscal gerido pela Administração Geral Tributária (AGT).",
-      },
-      {
-        id: 4,
-        q: "No Plano Geral de Contabilidade de Angola (PGC), a que classe pertencem as 'Existências' (Stocks)?",
-        options: ["Classe 1 - Meios Fixos e Investimentos", "Classe 2 - Existências", "Classe 3 - Terceiros", "Classe 4 - Meios Monetários"],
-        correct: 1,
-        explanation: "A Classe 2 do PGC de Angola destina-se ao registo das compras, matérias-primas e existências de mercadorias.",
-      },
-    ],
-  },
-  {
-    id: "exam-ti",
-    title: "Informática Prática, Redes & Tecnologias de Informação",
-    category: "Tecnologia & Informática",
-    timeLimit: 10,
-    questions: [
-      {
-        id: 1,
-        q: "Qual protocolo é utilizado para a navegação segura na Internet com criptografia de dados?",
-        options: ["HTTP", "FTP", "HTTPS (SSL/TLS)", "SMTP"],
-        correct: 2,
-        explanation: "O HTTPS garante a confidencialidade e integridade da comunicação entre o navegador e o servidor web.",
-      },
-      {
-        id: 2,
-        q: "Qual é a função primordial de um 'Firewall' numa rede informática empresarial?",
-        options: ["Aumentar a velocidade da corrente elétrica", "Monitorar e bloquear tráfego de rede não autorizado", "Formatar discos rígidos automaticamente", "Imprimir relatórios diários"],
-        correct: 1,
-        explanation: "A firewall protege a rede interna contra acessos não autorizados e ataques provenientes da Internet.",
-      },
-      {
-        id: 3,
-        q: "Para realizar cópias de segurança confiáveis contra ransomware, qual é a boa prática recomendada?",
-        options: ["Salvar apenas no ambiente de trabalho", "Regra 3-2-1 (3 cópias, 2 mídias diferentes, 1 cópia externa/nuvem)", "Desligar o monitor à noite", "Enviar por email num anexo não protegido"],
-        correct: 1,
-        explanation: "A estratégia 3-2-1 é a referência padrão internacional para proteção contra perda irreversível de ficheiros corporativos.",
-      },
-    ],
-  },
-  {
-    id: "exam-vendas",
-    title: "Atendimento ao Cliente, Vendas & Negociação Comercial",
-    category: "Comércio & Vendas",
-    timeLimit: 10,
-    questions: [
-      {
-        id: 1,
-        q: "Na abordagem moderna de vendas, qual é o primeiro passo para conquistar um cliente exigente?",
-        options: ["Pressionar imediatamente para fechar contrato", "Ouvir ativamente e diagnosticar as necessidades reais do cliente", "Oferecer descontos sem perguntar o que precisa", "Criticar os concorrentes"],
-        correct: 1,
-        explanation: "A escuta ativa e o diagnóstico correto das dores do cliente geram confiança e fundamentam a proposta de valor.",
-      },
-      {
-        id: 2,
-        q: "O que significa 'Pós-Venda' numa empresa comercial no Cunene?",
-        options: ["Ações e acompanhamento após a conclusão da compra para fidelizar o cliente", "Cobrança de juros adicionais", "Venda de produtos fora do prazo", "Devolução imediata de toda a mercadoria"],
-        correct: 0,
-        explanation: "O pós-venda assegura a satisfação do cliente, resolve eventuais dúvidas e incentiva novas compras futuras.",
-      },
-      {
-        id: 3,
-        q: "Quando um cliente manifesta uma objeção em relação ao preço, qual é a conduta ideal do vendedor?",
-        options: ["Abandonar o atendimento", "Demonstrar o valor, a durabilidade e o retorno que o produto oferece", "Dizer que o cliente não tem dinheiro suficiente", "Ignorar o comentário do cliente"],
-        correct: 1,
-        explanation: "Superar objeções exige reforçar os benefícios, a garantia e o custo-benefício prático da solução.",
-      },
-    ],
-  },
-  {
-    id: "exam-secretariado",
-    title: "Secretariado Executivo, Gestão de Documentos & RH",
-    category: "Recursos Humanos & Administração",
-    timeLimit: 10,
-    questions: [
-      {
-        id: 1,
-        q: "Qual é o documento formal utilizado para resumir deliberações e decisões tomadas numa reunião corporativa?",
-        options: ["Ata de Reunião", "Aviso Prévio", "Fatura Pró-forma", "Recibo de Vencimento"],
-        correct: 0,
-        explanation: "A Ata regista de forma fiel, cronológica e legal os temas debatidos e as decisões aprovadas numa reunião de trabalho.",
-      },
-      {
-        id: 2,
-        q: "Segundo a Lei Geral do Trabalho em Angola, qual é a duração padrão do período normal de trabalho semanal?",
-        options: ["30 horas", "44 horas semanais", "60 horas semanais", "20 horas semanais"],
-        correct: 1,
-        explanation: "O regime legal de trabalho ordinário em Angola estabelece por regra um teto de 44 horas semanais.",
-      },
-      {
-        id: 3,
-        q: "Na correspondência oficial em Angola, qual é o vocativo de abertura formal para dirigir um ofício a um Diretor Provincial?",
-        options: ["Olá amigo,", "Excelentíssimo Senhor Diretor,", "Prezado colega de trabalho,", "A quem possa interessar,"],
-        correct: 1,
-        explanation: "O vocativo 'Excelentíssimo Senhor' respeita os padrões protocolares de deferência administrativa e institucional.",
-      },
-    ],
-  },
-];
-
-export function ExamsCenter({ session }: { session: any }) {
-  const [activeExam, setActiveExam] = useState<ExamDef | null>(null);
-  const [currentQIndex, setCurrentQIndex] = useState(0);
-  const [answers, setAnswers] = useState<Record<number, number>>({});
-  const [isFinished, setIsFinished] = useState(false);
-  const [score, setScore] = useState(0);
-  const [certificateData, setCertificateData] = useState<any>(null);
-  const [completedExams, setCompletedExams] = useState<Record<string, any>>({});
-  const [viewingCertificate, setViewingCertificate] = useState<any>(null);
-  const [reviewingExam, setReviewingExam] = useState<{ exam: ExamDef; result: any } | null>(null);
-
-  const userId = session?.user?.id || "anon";
-
-  // Carregar histórico de exames realizados para impedir repetições
-  useEffect(() => {
+  const loadExams = async () => {
+    setLoading(true);
+    setError('');
     try {
-      const storageKey = `cv_user_exams_${userId}`;
-      const saved = localStorage.getItem(storageKey);
-      if (saved) {
-        setCompletedExams(JSON.parse(saved));
+      const { data: examRows, error: examError } = await supabase
+        .from('recruitment_exams')
+        .select('id,title,description,duration_minutes,passing_score,max_attempts,job_id,opens_at,closes_at')
+        .eq('owner_type', 'platform')
+        .eq('status', 'published')
+        .is('job_id', null)
+        .order('created_at', { ascending: false });
+      if (examError) throw examError;
+      const ids = (examRows || []).map((row:any) => row.id);
+      let questionRows:any[] = [];
+      if (ids.length) {
+        const { data, error: questionError } = await supabase
+          .from('recruitment_exam_questions')
+          .select('id,exam_id,question_text,question_type,options,points,position')
+          .in('exam_id', ids)
+          .order('position', { ascending: true });
+        if (questionError) throw questionError;
+        questionRows = data || [];
       }
-    } catch {
-      // ignore
+      setExams((examRows || []).map((row:any) => ({
+        id: row.id,
+        job_id: '',
+        title: row.title,
+        description: row.description || '',
+        time_limit_minutes: row.duration_minutes,
+        passing_score: Number(row.passing_score || 70),
+        max_attempts: Number(row.max_attempts || 1),
+        is_required: true,
+        created_at: new Date().toISOString(),
+        questions: questionRows.filter(q => q.exam_id === row.id).map(q => ({
+          id: q.id, exam_id: q.exam_id, question_text: q.question_text,
+          question_type: q.question_type, options: q.options || [], points: Number(q.points || 1),
+          correct_answer: '', explanation: '', is_required: true
+        }))
+      })));
+    } catch (e:any) {
+      setError(e?.message || 'Não foi possível carregar os exames publicados.');
+    } finally {
+      setLoading(false);
     }
-  }, [userId]);
+  };
 
-  function startExam(exam: ExamDef) {
-    // Regra obrigatória: uma vez feito o exame não permitir repetir
-    if (completedExams[exam.id]) {
-      return;
-    }
-    setActiveExam(exam);
-    setCurrentQIndex(0);
-    setAnswers({});
-    setIsFinished(false);
-    setScore(0);
-    setCertificateData(null);
-  }
+  useEffect(() => { void loadExams(); }, []);
 
-  function handleSelectOption(optIndex: number) {
-    setAnswers((prev) => ({ ...prev, [currentQIndex]: optIndex }));
-  }
+  const updateQuestion = (index:number, patch:Partial<typeof questions[number]>) => {
+    setQuestions(prev => prev.map((q,i) => i === index ? { ...q, ...patch } : q));
+  };
 
-  function submitExam() {
-    if (!activeExam) return;
-
-    let correctCount = 0;
-    activeExam.questions.forEach((q, idx) => {
-      if (answers[idx] === q.correct) {
-        correctCount++;
-      }
-    });
-
-    const finalScore = Math.round((correctCount / activeExam.questions.length) * 100);
-    const passed = finalScore >= 70;
-    setScore(finalScore);
-    setIsFinished(true);
-
+  const createPlatformExam = async (event:React.FormEvent) => {
+    event.preventDefault();
+    if (!session?.user?.id) { setError('Inicia sessão como administrador para criar um exame.'); return; }
+    if (!title.trim() || questions.some(q => !q.text.trim())) { setError('Preenche o título e o enunciado de todas as perguntas.'); return; }
+    setSaving(true); setError('');
+    const examId = crypto.randomUUID();
     try {
-      soundEffects.playLikeSound();
-    } catch {}
+      const examPayload = {
+        id: examId, company_id: null, created_by: session.user.id, owner_type: 'platform',
+        job_id: null, title: title.trim(), description: description.trim(),
+        duration_minutes: Math.max(5, Math.min(240, Number(duration) || 30)),
+        passing_score: Math.max(0, Math.min(100, Number(passing) || 70)),
+        max_attempts: 1, status: 'published'
+      };
+      const { error: insertExamError } = await supabase.from('recruitment_exams').insert(examPayload);
+      if (insertExamError) throw insertExamError;
 
-    const certId = `CUN-CERT-${Math.random().toString(36).substring(2, 9).toUpperCase()}`;
-    const cert = {
-      id: certId,
-      examId: activeExam.id,
-      candidateName: session?.user?.user_metadata?.full_name || session?.user?.email?.split("@")[0] || "Candidato CuneneVagas",
-      examTitle: activeExam.title,
-      category: activeExam.category,
-      score: finalScore,
-      passed,
-      date: new Date().toLocaleDateString("pt-AO", { day: "2-digit", month: "long", year: "numeric" }),
-      timestamp: new Date().toISOString(),
-      userAnswers: answers,
-    };
-
-    if (passed) {
-      setCertificateData(cert);
-    }
-
-    // Persistir o exame como REALIZADO e BLOQUEAR repetição
-    const updated = {
-      ...completedExams,
-      [activeExam.id]: cert,
-    };
-    setCompletedExams(updated);
-    try {
-      localStorage.setItem(`cv_user_exams_${userId}`, JSON.stringify(updated));
-    } catch {}
-
-    // Notificação em tempo real
-    if (session?.user?.id) {
-      supabase.from("notifications").insert({
-        user_id: session.user.id,
-        title: passed ? "🎉 Exame Aprovado & Certificado Emitido!" : "📋 Avaliação Concluída",
-        message: passed
-          ? `Parabéns! Foste aprovado no exame "${activeExam.title}" com ${finalScore}%. O teu certificado oficial foi emitido.`
-          : `Concluíste a avaliação oficial "${activeExam.title}" com aproveitamento de ${finalScore}%.`,
-        read: false,
-        link: "Exames",
-      }).then(() => {});
-
-      // Se passou, atualizar o perfil com o título do exame
-      if (passed) {
-        supabase.auth.getUser().then(({ data: { user: authUser } }) => {
-          if (authUser) {
-            supabase.from("profiles").update({
-              bio: `Profissional certificado CuneneVagas: ${activeExam.title}`,
-            }).eq("id", authUser.id).then(() => {});
-          }
-        });
-      }
-    }
-  }
+      const rows = questions.map((q,index) => {
+        const manual = q.type === 'short_answer';
+        const options = q.type === 'true_false' ? ['Verdadeiro','Falso'] : manual ? ['Resposta escrita','Não aplicável'] : q.options.split(',').map(v=>v.trim()).filter(Boolean);
+        if (!manual && (options.length < 2 || options.length > 8)) throw new Error('Cada pergunta de escolha múltipla deve ter entre 2 e 8 opções.');
+        const correctIndex = manual ? null : options.findIndex(v=>v.toLowerCase()===q.correct.trim().toLowerCase());
+        if (!manual && correctIndex < 0) throw new Error('Seleciona uma resposta correta válida em cada pergunta objetiva.');
+        return {
+          question: { id: crypto.randomUUID(), exam_id: examId, question_text: q.text.trim(), question_type: q.type, options, points: Math.max(1,Number(q.points)||1), position:index },
+          key: { question_id: '', correct_option: correctIndex, correct_text: null, accepted_answers: [], requires_manual_review: manual, explanation: null }
+        };
+      });
+      rows.forEach((row,index)=>{ row.key.question_id = row.question.id; });
+      const { error: questionsError } = await supabase.from('recruitment_exam_questions').insert(rows.map(r=>r.question));
+      if (questionsError) throw questionsError;
+      const { error: keysError } = await supabase.from('recruitment_exam_answer_keys').insert(rows.map(r=>r.key));
+      if (keysError) throw keysError;
+      setTitle(''); setDescription(''); setQuestions([{text:'',type:'multiple_choice',options:'Opção A, Opção B, Opção C',correct:'Opção A',points:'10'}]);
+      setShowCreator(false);
+      await loadExams();
+    } catch (e:any) {
+      await supabase.from('recruitment_exams').delete().eq('id', examId);
+      setError(e?.message || 'Não foi possível criar o exame.');
+    } finally { setSaving(false); }
+  };
 
   return (
-    <section className="cv-module">
-      <div className="cv-module-heading">
-        <div>
-          <span className="cv-kicker">AVALIAÇÃO OFICIAL DE COMPETÊNCIAS</span>
-          <h1>Exames Técnicos & Certificação</h1>
-          <p className="cv-muted">
-            Avaliações de aptidão técnica profissional do Cunene. 
-            <strong> Regra Oficial:</strong> Uma vez realizado o exame, o resultado torna-se definitivo e intransmissível.
-          </p>
-        </div>
+    <section className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div><span className="text-[10px] font-black uppercase tracking-widest text-[#1877F2]">Centro oficial de avaliação</span><h1 className="text-2xl font-black text-slate-900">Exames e Certificação</h1><p className="mt-1 text-sm text-slate-500">Provas oficiais publicadas pela administração do CuneneVagas.</p></div>
+        {canManage && <button onClick={()=>setShowCreator(v=>!v)} className="rounded-xl bg-[#1877F2] px-4 py-3 text-sm font-black text-white">{showCreator ? 'Fechar formulário' : 'Criar exame da plataforma'}</button>}
       </div>
-
-      {/* Cartões de Exames */}
-      {!activeExam && (
-        <div className="cv-exams-grid">
-          {OFFICIAL_EXAMS.map((exam) => {
-            const attempt = completedExams[exam.id];
-            const isCompleted = !!attempt;
-            const isPassed = attempt?.passed;
-
-            return (
-              <article
-                className="cv-exam-card"
-                key={exam.id}
-                style={{
-                  border: isCompleted
-                    ? isPassed
-                      ? "1px solid #2e7d32"
-                      : "1px solid #8d2626"
-                    : "1px solid #BFDBFE",
-                }}
-              >
-                <div style={{ display: "flex", alignItems: "flex-start", gap: 14 }}>
-                  <div className="cv-exam-icon">{isCompleted ? (isPassed ? "✓" : "✗") : "✦"}</div>
-                  <div style={{ flex: 1 }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                      <span className="cv-badge-gold">{exam.category}</span>
-                      {isCompleted && (
-                        <span
-                          style={{
-                            fontSize: 11,
-                            padding: "3px 8px",
-                            borderRadius: 6,
-                            background: isPassed ? "#153d19" : "#421515",
-                            color: isPassed ? "#81c784" : "#e57373",
-                            fontWeight: 700,
-                          }}
-                        >
-                          {isPassed ? `Aprovado (${attempt.score}%)` : `Realizado (${attempt.score}%)`}
-                        </span>
-                      )}
-                    </div>
-                    <h3 style={{ margin: "6px 0 4px", fontSize: 17, color: "#172033" }}>{exam.title}</h3>
-                  </div>
-                </div>
-
-                <div className="cv-exam-meta">
-                  <span>⏱ {exam.timeLimit} minutos</span>
-                  <span>• {exam.questions.length} Questões</span>
-                  <span>• Nota mínima: 70%</span>
-                </div>
-
-                {isCompleted ? (
-                  <div style={{ display: "flex", gap: 8, marginTop: "auto" }}>
-                    {isPassed ? (
-                      <button
-                        className="cv-gold-button"
-                        style={{ flex: 1 }}
-                        onClick={() => setViewingCertificate(attempt)}
-                      >
-                        ★ Ver Certificado
-                      </button>
-                    ) : (
-                      <div
-                        style={{
-                          flex: 1,
-                          padding: "10px",
-                          textAlign: "center",
-                          background: "#181212",
-                          border: "1px dashed #6b2828",
-                          borderRadius: 8,
-                          color: "#d9a0a0",
-                          fontSize: 12,
-                          fontWeight: 600,
-                        }}
-                      >
-                        🔒 Exame Realizado ({attempt.score}%) — Não Repetível
-                      </div>
-                    )}
-                    <button
-                      className="cv-outline-button"
-                      style={{ padding: "8px 12px", fontSize: 12 }}
-                      onClick={() => setReviewingExam({ exam, result: attempt })}
-                      title="Rever perguntas e respostas"
-                    >
-                      Revisão
-                    </button>
-                  </div>
-                ) : (
-                  <button className="cv-gold-button" onClick={() => startExam(exam)}>
-                    Iniciar Avaliação Oficial →
-                  </button>
-                )}
-              </article>
-            );
-          })}
+      {error && <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</div>}
+      {showCreator && canManage && <form onSubmit={createPlatformExam} className="space-y-4 rounded-2xl border border-blue-100 bg-white p-5 shadow-sm">
+        <h2 className="text-lg font-black text-slate-900">Novo exame oficial</h2>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className="text-xs font-bold text-slate-700">Título<input required value={title} onChange={e=>setTitle(e.target.value)} className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"/></label>
+          <label className="text-xs font-bold text-slate-700">Duração (minutos)<input type="number" min="5" max="240" value={duration} onChange={e=>setDuration(e.target.value)} className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"/></label>
+          <label className="text-xs font-bold text-slate-700 sm:col-span-2">Descrição<textarea value={description} onChange={e=>setDescription(e.target.value)} rows={2} className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"/></label>
+          <label className="text-xs font-bold text-slate-700">Nota mínima (%)<input type="number" min="0" max="100" value={passing} onChange={e=>setPassing(e.target.value)} className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"/></label>
         </div>
-      )}
-
-      {/* Simulador Interativo do Exame */}
-      {activeExam && !isFinished && (
-        <div className="panel" style={{ maxWidth: 640, margin: "0 auto" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid #BFDBFE", paddingBottom: 12, marginBottom: 16 }}>
-            <div>
-              <span className="cv-kicker">{activeExam.category}</span>
-              <h2 style={{ margin: 0, fontSize: 18, color: "var(--gold-light)" }}>{activeExam.title}</h2>
-            </div>
-            <button className="cv-modal-close" onClick={() => setActiveExam(null)}>✕</button>
-          </div>
-
-          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: "var(--muted)", marginBottom: 12 }}>
-            <span>Questão {currentQIndex + 1} de {activeExam.questions.length}</span>
-            <span>Progresso: {Math.round(((currentQIndex + 1) / activeExam.questions.length) * 100)}%</span>
-          </div>
-
-          <div style={{ background: "#EFF6FF", border: "1px solid #BFDBFE", borderRadius: 12, padding: 18, marginBottom: 18 }}>
-            <h3 style={{ margin: "0 0 14px", fontSize: 15, color: "#172033", lineHeight: 1.5 }}>
-              {activeExam.questions[currentQIndex].q}
-            </h3>
-
-            <div style={{ display: "grid", gap: 10 }}>
-              {activeExam.questions[currentQIndex].options.map((option, optIdx) => {
-                const isSelected = answers[currentQIndex] === optIdx;
-                return (
-                  <button
-                    key={optIdx}
-                    onClick={() => handleSelectOption(optIdx)}
-                    style={{
-                      textAlign: "left",
-                      padding: "12px 16px",
-                      borderRadius: 10,
-                      background: isSelected ? "linear-gradient(110deg, #f6d77f, #bd852b)" : "#0f0d09",
-                      color: isSelected ? "#1a1205" : "#e5ded2",
-                      border: isSelected ? "1px solid var(--gold)" : "1px solid #BFDBFE",
-                      fontWeight: isSelected ? 800 : 500,
-                      cursor: "pointer",
-                      fontSize: 13,
-                      transition: "all 0.2s",
-                    }}
-                  >
-                    <strong>{String.fromCharCode(65 + optIdx)})</strong> {option}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
-            <button
-              className="cv-outline-button"
-              disabled={currentQIndex === 0}
-              onClick={() => setCurrentQIndex((prev) => Math.max(0, prev - 1))}
-            >
-              ← Anterior
-            </button>
-
-            {currentQIndex < activeExam.questions.length - 1 ? (
-              <button
-                className="cv-gold-button"
-                onClick={() => setCurrentQIndex((prev) => prev + 1)}
-              >
-                Próxima Questão →
-              </button>
-            ) : (
-              <button
-                className="cv-gold-button"
-                onClick={submitExam}
-              >
-                Submeter Avaliação Definitiva ✓
-              </button>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* Ecrã de Resultado Imediato */}
-      {activeExam && isFinished && (
-        <div style={{ maxWidth: 640, margin: "0 auto" }}>
-          <div className="panel" style={{ textAlign: "center", marginBottom: 20 }}>
-            <span className="cv-kicker">RESULTADO FINAL DEFINITIVO</span>
-            <h2 style={{ fontSize: 28, margin: "6px 0", color: score >= 70 ? "var(--gold-light)" : "#f28b82" }}>
-              {score >= 70 ? "Parabéns! Foste Aprovado!" : "Avaliação Concluída"}
-            </h2>
-            <p style={{ fontSize: 18, color: "#172033", fontWeight: 700 }}>
-              Classificação: <span style={{ color: "var(--gold)" }}>{score}%</span>
-            </p>
-            <p className="cv-muted" style={{ margin: "4px 0 16px" }}>
-              {score >= 70
-                ? "Demonstraste competências comprovadas e o teu certificado oficial foi registado com sucesso no CuneneVagas."
-                : "Obtiveste uma pontuação inferior a 70%. O teu resultado foi registado na plataforma como definitivo para este ciclo."}
-            </p>
-
-            <div style={{ display: "flex", justifyContent: "center", gap: 12 }}>
-              {score >= 70 && certificateData && (
-                <button
-                  className="cv-gold-button"
-                  onClick={() => setViewingCertificate(certificateData)}
-                >
-                  ★ Ver & Imprimir Certificado
-                </button>
-              )}
-              <button
-                className="cv-outline-button"
-                onClick={() => setActiveExam(null)}
-              >
-                Voltar à Lista de Exames
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Modal de Revisão do Exame Feito */}
-      {reviewingExam && (
-        <div className="cv-modal-backdrop" onMouseDown={() => setReviewingExam(null)}>
-          <section className="cv-detail-modal" onMouseDown={(e) => e.stopPropagation()} style={{ maxWidth: 640 }}>
-            <button className="cv-modal-close" onClick={() => setReviewingExam(null)}>✕</button>
-            <span className="cv-kicker">{reviewingExam.exam.category}</span>
-            <h2 style={{ margin: "4px 0 12px", color: "var(--gold-light)", fontSize: 20 }}>
-              Revisão: {reviewingExam.exam.title}
-            </h2>
-            <p className="cv-muted" style={{ marginBottom: 16 }}>
-              Nota obtida: <strong style={{ color: reviewingExam.result.passed ? "#81c784" : "#e57373" }}>{reviewingExam.result.score}%</strong> · 
-              Estado: <strong>{reviewingExam.result.passed ? "Aprovado" : "Não Aprovado"}</strong>
-            </p>
-
-            <div style={{ display: "grid", gap: 14, maxHeight: 380, overflowY: "auto", paddingRight: 6 }}>
-              {reviewingExam.exam.questions.map((q, idx) => {
-                const chosen = reviewingExam.result.userAnswers?.[idx];
-                const isCorrect = chosen === q.correct;
-
-                return (
-                  <div
-                    key={q.id}
-                    style={{
-                      background: "#12100b",
-                      border: isCorrect ? "1px solid #2e7d32" : "1px solid #7f2b2b",
-                      borderRadius: 10,
-                      padding: 14,
-                    }}
-                  >
-                    <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
-                      <strong style={{ fontSize: 13, color: "#172033" }}>Questão {idx + 1}</strong>
-                      <span style={{ fontSize: 12, color: isCorrect ? "#81c784" : "#e57373", fontWeight: 700 }}>
-                        {isCorrect ? "✓ Correto" : "✗ Incorreto"}
-                      </span>
-                    </div>
-                    <p style={{ margin: "0 0 8px", fontSize: 13, color: "#e0d9ce" }}>{q.q}</p>
-                    <div style={{ fontSize: 12, color: "#bbb", marginBottom: 6 }}>
-                      A tua resposta: <strong style={{ color: isCorrect ? "#81c784" : "#e57373" }}>{chosen !== undefined ? q.options[chosen] : "Não respondida"}</strong>
-                    </div>
-                    {!isCorrect && (
-                      <div style={{ fontSize: 12, color: "var(--gold-light)", marginBottom: 4 }}>
-                        Resposta correta: <strong>{q.options[q.correct]}</strong>
-                      </div>
-                    )}
-                    <small style={{ display: "block", color: "#888", fontStyle: "italic", marginTop: 4 }}>
-                      Explicação: {q.explanation}
-                    </small>
-                  </div>
-                );
-              })}
-            </div>
-
-            <div style={{ marginTop: 18, textAlign: "right" }}>
-              <button className="cv-gold-button" onClick={() => setReviewingExam(null)}>
-                Fechar Revisão
-              </button>
-            </div>
-          </section>
-        </div>
-      )}
-
-      {/* Modal / Visualizador do Certificado Oficial */}
-      {viewingCertificate && (
-        <div className="cv-modal-backdrop" onMouseDown={() => setViewingCertificate(null)}>
-          <section className="cv-detail-modal" onMouseDown={(e) => e.stopPropagation()} style={{ maxWidth: 660, background: "#0a0a08" }}>
-            <button className="cv-modal-close" onClick={() => setViewingCertificate(null)}>✕</button>
-
-            <div className="cv-certificate-card" id="printable-certificate" style={{ margin: 0 }}>
-              <div className="cv-cert-seal">★</div>
-              <span className="cv-kicker">REPÚBLICA DE ANGOLA · PROVÍNCIA DO CUNENE</span>
-              <h2 className="cv-cert-title">Certificado de Mérito Profissional</h2>
-              <p style={{ margin: "4px 0", color: "#bbb", fontSize: 13 }}>
-                Certifica-se formalmente que
-              </p>
-              <div className="cv-cert-name">{viewingCertificate.candidateName}</div>
-              <p style={{ margin: "4px 0", color: "#ddd", fontSize: 13 }}>
-                concluiu com êxito a avaliação técnica oficial de competências em
-              </p>
-              <h3 style={{ color: "var(--gold-light)", margin: "8px 0", fontSize: 18 }}>
-                {viewingCertificate.examTitle}
-              </h3>
-              <p style={{ margin: "4px 0", fontSize: 12, color: "#aaa" }}>
-                Classificação obtida: <strong>{viewingCertificate.score}%</strong> · Emitido em <strong>{viewingCertificate.date}</strong>
-              </p>
-
-              <div>
-                <span className="cv-cert-code">{viewingCertificate.id}</span>
-              </div>
-
-              <div style={{ marginTop: 22, display: "flex", justifyContent: "center", gap: 12 }}>
-                <button
-                  className="cv-gold-button"
-                  onClick={() => window.print()}
-                >
-                  🖨 Imprimir Certificado
-                </button>
-                <button
-                  className="cv-outline-button"
-                  onClick={() => setViewingCertificate(null)}
-                >
-                  Fechar
-                </button>
-              </div>
-            </div>
-          </section>
-        </div>
-      )}
+        <div className="space-y-3">{questions.map((q,index)=><div key={index} className="space-y-2 rounded-xl border border-slate-200 p-3">
+          <div className="flex items-center justify-between gap-2"><strong className="text-sm text-slate-800">Pergunta {index+1}</strong><select value={q.type} onChange={e=>updateQuestion(index,{type:e.target.value as any,correct:e.target.value==='true_false'?'Verdadeiro':'',options:'Opção A, Opção B, Opção C'})} className="rounded-lg border border-slate-300 px-2 py-1 text-xs"><option value="multiple_choice">Escolha múltipla</option><option value="true_false">Verdadeiro/Falso</option><option value="short_answer">Resposta escrita</option></select></div>
+          <input required value={q.text} onChange={e=>updateQuestion(index,{text:e.target.value})} placeholder="Enunciado da pergunta" className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"/>
+          {q.type==='multiple_choice' && <><input value={q.options} onChange={e=>updateQuestion(index,{options:e.target.value})} placeholder="Opções separadas por vírgula" className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"/><input value={q.correct} onChange={e=>updateQuestion(index,{correct:e.target.value})} placeholder="Resposta correta exata" className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"/></>}
+          {q.type==='true_false' && <select value={q.correct} onChange={e=>updateQuestion(index,{correct:e.target.value})} className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"><option>Verdadeiro</option><option>Falso</option></select>}
+          {q.type==='short_answer' && <p className="rounded-lg bg-blue-50 p-3 text-xs text-blue-800">A resposta escrita será avaliada manualmente antes da publicação da nota final.</p>}
+          <label className="block text-xs font-bold text-slate-700">Pontuação<input type="number" min="1" value={q.points} onChange={e=>updateQuestion(index,{points:e.target.value})} className="mt-1 w-28 rounded-lg border border-slate-300 px-3 py-2 text-sm"/></label>
+          {questions.length>1 && <button type="button" onClick={()=>setQuestions(prev=>prev.filter((_,i)=>i!==index))} className="text-xs font-bold text-red-600">Remover pergunta</button>}
+        </div>)}</div>
+        <div className="flex flex-wrap gap-2"><button type="button" onClick={()=>setQuestions(prev=>[...prev,{text:'',type:'multiple_choice',options:'Opção A, Opção B, Opção C',correct:'Opção A',points:'10'}])} className="rounded-xl border border-blue-200 px-4 py-2 text-xs font-bold text-[#1877F2]">Adicionar pergunta</button><button disabled={saving} className="rounded-xl bg-[#1877F2] px-5 py-2.5 text-xs font-black text-white disabled:opacity-50">{saving?'A publicar...':'Publicar exame'}</button></div>
+      </form>}
+      {loading ? <p className="py-10 text-center text-sm text-slate-500">A carregar exames publicados...</p> : exams.length===0 ? <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center"><FileText className="mx-auto mb-3 h-9 w-9 text-slate-300"/><p className="font-bold text-slate-800">Ainda não existem exames oficiais publicados.</p><p className="mt-1 text-sm text-slate-500">Quando a administração publicar um exame, ele aparecerá aqui.</p></div> : <div className="grid gap-4 sm:grid-cols-2">{exams.map(exam=><article key={exam.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><div className="flex items-start justify-between gap-3"><div><span className="text-[10px] font-black uppercase tracking-widest text-[#1877F2]">Exame oficial</span><h2 className="mt-1 text-lg font-black text-slate-900">{exam.title}</h2></div><span className="rounded-full bg-blue-50 px-2.5 py-1 text-[10px] font-bold text-blue-700">{exam.questions.length} questões</span></div><p className="mt-2 line-clamp-2 text-sm text-slate-500">{exam.description || 'Avaliação oficial de competências.'}</p><div className="mt-4 flex flex-wrap gap-3 text-xs font-semibold text-slate-600"><span>{exam.time_limit_minutes} min</span><span>Nota mínima {exam.passing_score}%</span><span>{exam.max_attempts} tentativa(s)</span></div><button disabled={!session?.user?.id || !onOpenExam} onClick={()=>onOpenExam?.(exam)} className="mt-5 w-full rounded-xl bg-[#1877F2] px-4 py-3 text-sm font-black text-white disabled:opacity-50">Iniciar exame</button></article>)}</div>}
     </section>
   );
 }
 
-// ========================================================
-// 4. NOTIFICAÇÕES (NOTIFICATIONS CENTER)
-// ========================================================
 export function NotificationsCenter({ session }: { session: any }) {
   const [notifications, setNotifications] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
