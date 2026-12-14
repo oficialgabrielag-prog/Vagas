@@ -2034,7 +2034,7 @@ export const StoreService = {
         answers: row.answers || {},
         is_simulated: false,
         created_at: row.submitted_at || row.started_at
-      })););
+      }));
       const local = this.getExamAttempts();
       const byId = new Map<string, ExamAttempt>();
       [...local, ...remote].forEach(attempt => byId.set(attempt.id, attempt));
