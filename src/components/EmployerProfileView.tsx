@@ -83,12 +83,15 @@ export const EmployerProfileView: React.FC<EmployerProfileViewProps> = ({
 
   React.useEffect(() => {
     if (selectedCandidateApp) {
-      const attempts = StoreService.getExamAttempts();
-      const found = attempts.find(a => 
-        a.candidate_id === selectedCandidateApp.candidate_id && 
-        (a.job_id === selectedCandidateApp.job_id || a.application_id === selectedCandidateApp.id)
-      );
-      setCandidateExamAttempt(found || null);
+      StoreService.fetchRecruitmentExamAttempts()
+        .then(attempts => {
+          const found = attempts.find(a =>
+            a.candidate_id === selectedCandidateApp.candidate_id &&
+            (a.job_id === selectedCandidateApp.job_id || a.application_id === selectedCandidateApp.id)
+          );
+          setCandidateExamAttempt(found || null);
+        })
+        .catch(() => setCandidateExamAttempt(null));
     } else {
       setCandidateExamAttempt(null);
     }
