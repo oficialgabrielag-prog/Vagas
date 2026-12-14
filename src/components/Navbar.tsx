@@ -343,16 +343,31 @@ export function Navbar({
             </div>
             <button type="button" onClick={() => setPlansDockVisible(false)} className="shrink-0 rounded-lg px-2.5 py-1.5 text-[11px] font-bold text-slate-500 hover:bg-slate-100" aria-label="Ocultar planos">Ocultar</button>
           </div>
-          <div className="flex gap-2 overflow-x-auto p-2.5">
+          <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto p-3">
             {[
               { name: "Destaque 24h", price: "500 Kz", image: "https://images.pexels.com/photos/36551042/pexels-photo-36551042.jpeg?cs=srgb&dl=pexels-ramyphotographer-36551042.jpg&fm=jpg" },
               { name: "Destaque 7 dias", price: "2.000 Kz", image: "https://images.pexels.com/photos/6132652/pexels-photo-6132652.jpeg?cs=srgb&dl=pexels-aderawilson-6132652.jpg&fm=jpg" },
               { name: "Loja Pro 30 dias", price: "5.000 Kz", image: "https://images.pexels.com/photos/20209020/pexels-photo-20209020.jpeg?cs=srgb&dl=pexels-kangangaphoto243-20209020.jpg&fm=jpg" },
               { name: "Campanha 7 dias", price: "10.000 Kz", image: "https://images.pexels.com/photos/7793635/pexels-photo-7793635.jpeg?cs=srgb&dl=pexels-yankrukov-7793635.jpg&fm=jpg" },
             ].map((plan) => (
-              <button key={plan.name} type="button" onClick={() => { navigateTo("marketplace"); setPlansDockVisible(false); }} className="flex min-w-[190px] flex-1 items-center gap-2.5 rounded-xl border border-slate-200 bg-white p-2 text-left transition hover:border-[#0866FF] hover:bg-blue-50/50 focus:outline-none focus:ring-2 focus:ring-blue-200">
-                <img src={plan.image} alt="" loading="lazy" className="h-12 w-12 shrink-0 rounded-lg object-cover" />
-                <span className="min-w-0"><span className="block truncate text-[11px] font-extrabold text-slate-800">{plan.name}</span><span className="mt-0.5 block text-xs font-black text-[#0866FF]">{plan.price}</span><span className="mt-0.5 block text-[9px] font-semibold text-slate-400">Ver detalhes</span></span>
+              <button
+                key={plan.name}
+                type="button"
+                onClick={() => { navigateTo("marketplace"); setPlansDockVisible(false); }}
+                className="group flex w-[228px] shrink-0 snap-start items-center gap-3 rounded-2xl border border-blue-100 bg-white p-2.5 text-left shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-[#0866FF] hover:shadow-md focus:outline-none focus:ring-2 focus:ring-blue-300"
+              >
+                <img
+                  src={plan.image}
+                  alt="Fotografia ilustrativa do plano"
+                  loading="lazy"
+                  className="h-[76px] w-[82px] shrink-0 rounded-xl border border-slate-100 object-cover"
+                />
+                <span className="min-w-0 flex-1">
+                  <span className="mb-1 block text-[9px] font-black uppercase tracking-wider text-[#0866FF]">Plano de divulgação</span>
+                  <span className="block whitespace-normal text-xs font-extrabold leading-snug text-slate-800">{plan.name}</span>
+                  <span className="mt-1 block text-sm font-black text-[#0866FF]">{plan.price}</span>
+                  <span className="mt-1 inline-flex items-center gap-1 text-[10px] font-bold text-slate-500 group-hover:text-[#0866FF]">Ver detalhes <ExternalLink size={11} /></span>
+                </span>
               </button>
             ))}
           </div>
