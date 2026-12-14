@@ -14,8 +14,8 @@
     --sar: env(safe-area-inset-right, 0px);
     --bg-main: #080808;
     --bg-secondary: #121212;
-    --gold: #D4AF37;
-    --gold-light: #F5D77A;
+    --gold: #1877F2;
+    --gold-light: #1877F2;
     --text-main: #FFFFFF;
     --text-muted: #A0A0A0;
     --line: #222222;
@@ -150,15 +150,15 @@
 
 @layer components {
   .btn-primary {
-    @apply px-5 py-3 bg-[#D4AF37] text-slate-950 font-extrabold rounded-2xl transition-all active:scale-[0.97] shadow-md hover:bg-[#F5D77A] disabled:opacity-50 select-none flex items-center justify-center gap-2;
+    @apply px-5 py-3 bg-[#1877F2] text-slate-950 font-extrabold rounded-2xl transition-all active:scale-[0.97] shadow-md hover:bg-[#1877F2] disabled:opacity-50 select-none flex items-center justify-center gap-2;
   }
 
   .btn-secondary {
-    @apply px-5 py-3 bg-[#121212] border border-[#D4AF37]/30 text-[#F5D77A] font-semibold rounded-2xl transition-all active:scale-[0.97] hover:bg-[#1C1811] disabled:opacity-50 select-none flex items-center justify-center gap-2;
+    @apply px-5 py-3 bg-[#121212] border border-[#1877F2]/30 text-[#1877F2] font-semibold rounded-2xl transition-all active:scale-[0.97] hover:bg-[#1C1811] disabled:opacity-50 select-none flex items-center justify-center gap-2;
   }
 
   .card-premium {
-    @apply bg-[#121212] border border-[#D4AF37]/25 rounded-2xl shadow-xl transition-all hover:border-[#D4AF37] overflow-hidden;
+    @apply bg-[#121212] border border-[#1877F2]/25 rounded-2xl shadow-xl transition-all hover:border-[#1877F2] overflow-hidden;
   }
 
   .container-responsive {
@@ -427,7 +427,7 @@ a[role="button"]:active,
 [class*="bg-blue"],
 [class*="bg-sky"] {
   background-color: #121212 !important;
-  color: #F5D77A !important;
+  color: #1877F2 !important;
   border-color: rgba(212, 175, 55, 0.25) !important;
 }
 
@@ -454,18 +454,18 @@ input::placeholder, textarea::placeholder {
 /* Forçar letras douradas em títulos, nomes, botões de abas e cabeçalhos */
 h1, h2, h3, h4, h5, h6,
 .font-bold, .font-extrabold, .font-black {
-  color: #F5D77A !important;
+  color: #1877F2 !important;
 }
 
 /* Abas e botões de acção (curtir, partilhar, etc.) com fundo preto premium e letras douradas */
-button:not(.gold-cta):not([class*="bg-[#D4AF37]"]):not(.btn-gold-action):not(.cv-brand):not(.cv-icon-button):not(.cv-login-button):not(.cv-register-button):not(.cv-avatar-button):not(.cv-drawer-btn):not(.cv-editorial-btn),
+button:not(.gold-cta):not([class*="bg-[#1877F2]"]):not(.btn-gold-action):not(.cv-brand):not(.cv-icon-button):not(.cv-login-button):not(.cv-register-button):not(.cv-avatar-button):not(.cv-drawer-btn):not(.cv-editorial-btn),
 .btn-secondary {
   background-color: #16140F !important;
-  color: #F5D77A !important;
+  color: #1877F2 !important;
   border-color: rgba(212, 175, 55, 0.3) !important;
 }
 
-button:not(.gold-cta):not([class*="bg-[#D4AF37]"]):not(.btn-gold-action):not(.cv-brand):not(.cv-icon-button):not(.cv-login-button):not(.cv-register-button):not(.cv-avatar-button):not(.cv-drawer-btn):not(.cv-editorial-btn):hover {
+button:not(.gold-cta):not([class*="bg-[#1877F2]"]):not(.btn-gold-action):not(.cv-brand):not(.cv-icon-button):not(.cv-login-button):not(.cv-register-button):not(.cv-avatar-button):not(.cv-drawer-btn):not(.cv-editorial-btn):hover {
   background-color: #201A12 !important;
   border-color: rgba(212, 175, 55, 0.6) !important;
   color: #FFFFFF !important;
@@ -474,15 +474,15 @@ button:not(.gold-cta):not([class*="bg-[#D4AF37]"]):not(.btn-gold-action):not(.cv
 /* Primary Gold CTA Buttons */
 .gold-cta,
 .btn-gold-action {
-  background-color: #D4AF37 !important;
+  background-color: #1877F2 !important;
   color: #080808 !important;
-  border-color: #F5D77A !important;
+  border-color: #1877F2 !important;
   font-weight: 800 !important;
 }
 
 .gold-cta:hover,
 .btn-gold-action:hover {
-  background-color: #F5D77A !important;
+  background-color: #1877F2 !important;
   color: #000000 !important;
 }
 
@@ -493,8 +493,8 @@ button:not(.gold-cta):not([class*="bg-[#D4AF37]"]):not(.btn-gold-action):not(.cv
 :root {
   --cv-black: #080808;
   --cv-surface: #14130f;
-  --cv-gold: #e6c34f;
-  --cv-gold-light: #f5dc85;
+  --cv-gold: #1877F2;
+  --cv-gold-light: #5AA5FF;
   --cv-border: rgba(230, 195, 79, 0.20);
   --cv-text: #f8f5eb;
   --cv-muted: #aaa69a;
@@ -820,7 +820,7 @@ button:not(.gold-cta):not([class*="bg-[#D4AF37]"]):not(.btn-gold-action):not(.cv
 }
 
 .cv-product-price {
-  color: #e6c34f;
+  color: #1877F2;
   font-size: 19px;
   font-weight: 750;
 }
@@ -842,7 +842,7 @@ button:not(.gold-cta):not([class*="bg-[#D4AF37]"]):not(.btn-gold-action):not(.cv
 
 .cv-post-actions button:hover,
 .cv-editorial-btn:hover {
-  color: #e6c34f !important;
+  color: #1877F2 !important;
   background: transparent !important;
 }
 
@@ -866,3 +866,23 @@ button:not(.gold-cta):not([class*="bg-[#D4AF37]"]):not(.btn-gold-action):not(.cv
   content-visibility: visible !important;
 }
 
+
+
+/* FINAL BRAND OVERRIDE — CUNENEVAGAS BLUE + WHITE ONLY */
+:root {
+  color-scheme: light !important;
+  --gold: #1877F2 !important;
+  --gold-light: #5AA5FF !important;
+  --yellow: #1877F2 !important;
+  --cv-gold: #1877F2 !important;
+  --cv-gold-light: #5AA5FF !important;
+  --primary: #1877F2 !important;
+  --accent: #1877F2 !important;
+}
+html, body, #root { background:#FFFFFF !important; color:#101828 !important; }
+button.gold-cta, button.btn-gold-action, .gold-cta, .btn-gold-action,
+button[class*="bg-[#1877F2]"], .canva-btn-yellow {
+ background:#1877F2 !important; color:#FFFFFF !important; border-color:#1877F2 !important;
+}
+.gold-cta:hover,.btn-gold-action:hover,.canva-btn-yellow:hover { background:#166FE5 !important; color:#FFFFFF !important; }
+.cv-gold-pulse,.cv-gold-orbit,.cv-gold-orbit::before { border-color:#1877F2 !important; color:#1877F2 !important; }
