@@ -346,9 +346,10 @@ export function App() {
     const previous = await StoreService.fetchRecruitmentExamAttempts(currentUser.id, exam.id)
       .catch(() => StoreService.getExamAttempts().filter(a => a.candidate_id === currentUser.id && a.exam_id === exam.id));
 
-    if (previous.length >= Math.max(1, exam.max_attempts || 1)) {
-      // Já realizou: não repetir! Abrir diretamente o gabarito ou certificado
-      const best = [...previous].sort((a, b) => b.percentage - a.percentage)[0];
+    const completedAttempts = previous.filter(attempt => attempt.status === 'completed');
+    if (completedAttempts.length >= Math.max(1, exam.max_attempts || 1)) {
+      // Limite atingido: mostrar o resultado real já guardado no servidor.
+      const best = [...completedAttempts].sort((a, b) => b.percentage - a.percentage)[0];
       if (best.passed) {
         setActiveCertificateAttempt(best);
       } else {
