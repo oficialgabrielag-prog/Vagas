@@ -2812,7 +2812,10 @@ export const StoreService = {
     // Gerar UUID válido para compatibilidade com a coluna id (uuid) no Postgres
     const validUuid = (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function')
       ? crypto.randomUUID()
-      : 'post-' + Date.now();
+      : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+          const r = Math.random() * 16 | 0;
+          return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+        });
 
     const newPost: CommunityPost = {
       ...postData,
@@ -2865,32 +2868,23 @@ export const StoreService = {
       created_at: newPost.created_at
     };
 
-    const safeInsertPost = async (tableName: string, payload: any) => {
-      let { error } = await supabase.from(tableName).insert([payload]);
-      if (error) {
-        console.warn(`Tentativa 1 em ${tableName} falhou:`, error.message);
-        // Fallback 1: sem company_id e sem author_id não-uuid
-        const fallback1 = { ...payload, company_id: null, author_id: null };
-        let { error: err2 } = await supabase.from(tableName).insert([fallback1]);
-        if (err2) {
-          // Fallback 2: payload mínimo estritamente seguro
-          const minimal = {
-            id: payload.id,
-            content: payload.content,
-            author_name: payload.author_name,
-            category: payload.category || 'Emprego',
-            image_url: payload.image_url || null,
-            created_at: payload.created_at
-          };
-          await supabase.from(tableName).insert([minimal]);
-        }
-      }
-    };
+    if (!isUuidAuthor) {
+      recentlyCreatedPosts.delete(newPost.id);
+      this.commitPostsCache(this.getPosts().filter(post => post.id !== newPost.id));
+      throw new Error('A sessão do utilizador não possui um identificador válido. Inicia sessão novamente.');
+    }
 
     try {
-      await safeInsertPost('community_posts', dbPost);
+      const { error } = await supabase.from('community_posts').insert([dbPost]);
+      if (error) throw error;
+      return newPost;
     } catch (err) {
-      console.warn('Supabase community_posts insert error:', err);
+      // Reverter o estado otimista quando o servidor rejeita a publicação.
+      recentlyCreatedPosts.delete(newPost.id);
+      this.commitPostsCache(this.getPosts().filter(post => post.id !== newPost.id));
+      try { window.dispatchEvent(new CustomEvent('cunene_post_deleted', { detail: { postId: newPost.id } })); } catch {}
+      console.error('Publicação não persistida no Supabase:', err);
+      throw err;
     }
 
     return newPost;
