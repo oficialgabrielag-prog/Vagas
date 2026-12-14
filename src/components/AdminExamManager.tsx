@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Plus, Trash2, ShieldCheck, CheckCircle2, AlertCircle } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import { ExamReviewQueue } from './ExamReviewQueue';
 
 type QuestionDraft = {
   question_text: string;
@@ -160,6 +161,7 @@ export const AdminExamManager: React.FC = () => {
         ))}
         <button disabled={saving} type="submit" className="w-full rounded-xl bg-[#1877F2] px-5 py-3.5 text-sm font-black text-white hover:bg-blue-700 disabled:opacity-60">{saving?'A publicar...':'Publicar exame geral'}</button>
       </form>
+      <ExamReviewQueue />
     </section>
   );
 };
