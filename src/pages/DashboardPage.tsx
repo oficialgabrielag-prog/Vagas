@@ -1874,19 +1874,19 @@ Data de Emissão: ${timestamp}
             </div>
             <div className="bg-[#121212] p-5 rounded-2xl border border-[#D4AF37]/25 shadow-2xs">
               <span className="text-xs text-[#BDB29F] font-bold block uppercase">Aprovados</span>
-              <span className="text-2xl font-black text-emerald-400 mt-1 block">{attempts.filter(a => a.candidate_id === currentUser.id && a.passed).length}</span>
+              <span className="text-2xl font-black text-emerald-400 mt-1 block">{attempts.filter(a => a.candidate_id === currentUser.id && a.review_status === 'released' && a.final_passed === true).length}</span>
             </div>
             <div className="bg-[#121212] p-5 rounded-2xl border border-[#D4AF37]/25 shadow-2xs">
               <span className="text-xs text-[#BDB29F] font-bold block uppercase">Média Geral</span>
               <span className="text-2xl font-black text-[#D4AF37] mt-1 block">
-                {attempts.filter(a => a.candidate_id === currentUser.id).length > 0 
-                  ? Math.round(attempts.filter(a => a.candidate_id === currentUser.id).reduce((acc, curr) => acc + curr.percentage, 0) / attempts.filter(a => a.candidate_id === currentUser.id).length)
+                {attempts.filter(a => a.candidate_id === currentUser.id && a.review_status === 'released').length > 0 
+                  ? Math.round(attempts.filter(a => a.candidate_id === currentUser.id && a.review_status === 'released').reduce((acc, curr) => acc + Number(curr.final_percentage || 0), 0) / Math.max(1, attempts.filter(a => a.candidate_id === currentUser.id && a.review_status === 'released').length))
                   : 0}%
               </span>
             </div>
             <div className="bg-[#121212] p-5 rounded-2xl border border-[#D4AF37]/25 shadow-2xs">
               <span className="text-xs text-[#BDB29F] font-bold block uppercase">Certificados</span>
-              <span className="text-2xl font-black text-[#D4AF37] mt-1 block">{attempts.filter(a => a.candidate_id === currentUser.id && a.passed).length}</span>
+              <span className="text-2xl font-black text-[#D4AF37] mt-1 block">{attempts.filter(a => a.candidate_id === currentUser.id && a.review_status === 'released' && a.final_passed === true).length}</span>
             </div>
           </div>
 
