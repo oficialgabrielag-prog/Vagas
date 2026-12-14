@@ -59,7 +59,7 @@ export const GiantCinematicCarousel: React.FC<GiantCinematicCarouselProps> = ({
         id: `job-${j.id}`,
         type: 'job',
         badge: 'VAGA DE EMPREGO',
-        badgeColor: 'bg-[#FFB900] text-[#0B2854]',
+        badgeColor: 'bg-[#1877F2] text-[#0B2854]',
         title: j.title,
         subtitle: j.company_name ? `Contratação por ${j.company_name}` : 'Oportunidade profissional registada no Cunene',
         location: j.municipality || 'Ondjiva - Cunene',
@@ -203,7 +203,7 @@ export const GiantCinematicCarousel: React.FC<GiantCinematicCarouselProps> = ({
               </div>
 
               {/* Título Principal do Conteúdo */}
-              <h2 className="text-xl sm:text-3xl md:text-4xl font-black text-white tracking-tight leading-tight line-clamp-2 drop-shadow-md group-hover:text-[#F5D77A] transition">
+              <h2 className="text-xl sm:text-3xl md:text-4xl font-black text-white tracking-tight leading-tight line-clamp-2 drop-shadow-md group-hover:text-white transition">
                 {slide.title}
               </h2>
 
@@ -215,13 +215,13 @@ export const GiantCinematicCarousel: React.FC<GiantCinematicCarouselProps> = ({
               {/* Localização e Valor (Preço ou Salário) */}
               <div className="flex flex-wrap items-center gap-3 text-xs sm:text-sm pt-1">
                 {slide.location && (
-                  <div className="flex items-center gap-1.5 text-slate-200 font-bold bg-black/60 backdrop-blur-xs px-3 py-1.5 rounded-xl border border-[#D4AF37]/30">
-                    <MapPin className="w-4 h-4 text-[#D4AF37] shrink-0" />
+                  <div className="flex items-center gap-1.5 text-slate-200 font-bold bg-slate-900/70 backdrop-blur-xs px-3 py-1.5 rounded-xl border border-[#1877F2]/30">
+                    <MapPin className="w-4 h-4 text-[#1877F2] shrink-0" />
                     <span>{slide.location}</span>
                   </div>
                 )}
                 {slide.price && (
-                  <div className="flex items-center gap-1.5 text-[#F5D77A] font-black bg-black/60 backdrop-blur-xs px-3.5 py-1.5 rounded-xl border border-[#D4AF37]/40 shadow-xs">
+                  <div className="flex items-center gap-1.5 text-[#1877F2] font-black bg-slate-900/70 backdrop-blur-xs px-3.5 py-1.5 rounded-xl border border-[#1877F2]/40 shadow-xs">
                     <span>{slide.price}</span>
                   </div>
                 )}
@@ -234,7 +234,7 @@ export const GiantCinematicCarousel: React.FC<GiantCinematicCarouselProps> = ({
                     e.stopPropagation();
                     slide.onClick();
                   }}
-                  className="bg-[#D4AF37] hover:bg-[#F5D77A] text-slate-950 font-black px-6 py-3 sm:px-8 sm:py-3.5 rounded-2xl text-xs sm:text-sm transition shadow-lg shadow-[#D4AF37]/25 flex items-center gap-2.5 cursor-pointer group-hover:translate-x-1"
+                  className="bg-[#1877F2] hover:bg-[#1877F2] text-white font-black px-6 py-3 sm:px-8 sm:py-3.5 rounded-2xl text-xs sm:text-sm transition shadow-lg shadow-[#1877F2]/20 flex items-center gap-2.5 cursor-pointer group-hover:translate-x-1"
                 >
                   <span>{slide.actionText}</span>
                   <ArrowRight className="w-4 h-4" />
@@ -248,7 +248,7 @@ export const GiantCinematicCarousel: React.FC<GiantCinematicCarouselProps> = ({
 
       {/* Controlos Superiores: Contador de Slides e Botão Play/Pause */}
       <div className="absolute top-4 right-4 z-20 flex items-center gap-2.5">
-        <div className="bg-black/60 backdrop-blur-md px-3 py-1.5 rounded-full text-xs font-bold text-white border border-white/25">
+        <div className="bg-slate-900/70 backdrop-blur-md px-3 py-1.5 rounded-full text-xs font-bold text-white border border-white/25">
           <span>{currentIndex + 1}</span>
           <span className="text-white/60 mx-1">/</span>
           <span>{slides.length}</span>
@@ -256,7 +256,7 @@ export const GiantCinematicCarousel: React.FC<GiantCinematicCarouselProps> = ({
 
         <button 
           onClick={() => setIsPlaying(!isPlaying)}
-          className="w-9 h-9 bg-black/60 hover:bg-black/80 backdrop-blur-md rounded-full flex items-center justify-center text-white border border-white/25 transition cursor-pointer"
+          className="w-9 h-9 bg-slate-900/70 hover:bg-black/80 backdrop-blur-md rounded-full flex items-center justify-center text-white border border-white/25 transition cursor-pointer"
           title={isPlaying ? 'Pausar carrossel' : 'Iniciar carrossel'}
         >
           {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
@@ -288,7 +288,7 @@ export const GiantCinematicCarousel: React.FC<GiantCinematicCarouselProps> = ({
             onClick={() => setCurrentIndex(i)}
             className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
               currentIndex === i 
-                ? 'w-8 bg-[#FFB900]' 
+                ? 'w-8 bg-[#1877F2]' 
                 : 'w-2.5 bg-white/50 hover:bg-white/80'
             }`}
             title={`Slide ${i + 1}`}
