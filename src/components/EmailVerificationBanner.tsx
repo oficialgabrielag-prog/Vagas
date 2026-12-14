@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Mail, CheckCircle2, X, RefreshCw, ExternalLink } from 'lucide-react';
 import { UserProfile } from '../lib/types';
 import { StoreService } from '../lib/store';
+import { supabase } from '../lib/supabase';
 
 interface EmailVerificationBannerProps {
   currentUser: UserProfile;
@@ -16,8 +17,8 @@ export const EmailVerificationBanner: React.FC<EmailVerificationBannerProps> = (
   const [isResending, setIsResending] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
 
-  // Se já tiver confirmado ou marcado como verificado, não exibir
-  if (currentUser.is_email_verified || currentUser.email_confirmed_at || isDismissed) {
+  // Só esconder quando o Supabase Auth confirmar efetivamente o endereço.
+  if (currentUser.is_email_verified === true && currentUser.email_confirmed_at || isDismissed) {
     return null;
   }
 
@@ -29,21 +30,33 @@ export const EmailVerificationBanner: React.FC<EmailVerificationBannerProps> = (
       setFeedback('Link de verificação reenviado! Verifique a sua caixa de entrada e pasta de spam.');
       setTimeout(() => setFeedback(null), 6000);
     } catch {
-      setFeedback('Tentativa enviada! Por favor verifique o seu email.');
+      setFeedback('Não foi possível reenviar agora. Tenta novamente mais tarde.');
       setTimeout(() => setFeedback(null), 5000);
     } finally {
       setIsResending(false);
     }
   };
 
-  const handleSimulateConfirmed = () => {
-    const updated = {
-      ...currentUser,
-      is_email_verified: true,
-      email_confirmed_at: new Date().toISOString()
-    };
-    StoreService.setCurrentUser(updated);
-    onUserUpdated(updated);
+  const handleSimulateConfirmed = async () => {
+    setFeedback(null);
+    try {
+      const { data, error } = await supabase.auth.getUser();
+      if (error) throw error;
+      const confirmedAt = data.user?.email_confirmed_at || null;
+      if (!confirmedAt) {
+        setFeedback('O Supabase ainda não confirmou este email. Abre o link enviado para a tua caixa de entrada e tenta novamente.');
+        return;
+      }
+      const updated = {
+        ...currentUser,
+        is_email_verified: true,
+        email_confirmed_at: confirmedAt
+      };
+      StoreService.setCurrentUser(updated);
+      onUserUpdated(updated);
+    } catch {
+      setFeedback('Não foi possível verificar o estado do email. Tenta novamente.');
+    }
   };
 
   return (
@@ -91,10 +104,10 @@ export const EmailVerificationBanner: React.FC<EmailVerificationBannerProps> = (
           <button
             type="button"
             onClick={handleSimulateConfirmed}
-            className="bg-[#FFC20E] hover:bg-[#e5ae0a] active:scale-95 text-slate-900 font-extrabold px-3 py-1.5 rounded-xl text-xs transition shadow-2xs cursor-pointer"
-            title="Marcar como verificado se já clicou no link recebido"
+            className="bg-[#1877F2] hover:bg-[#166fe5] active:scale-95 text-white font-extrabold px-3 py-1.5 rounded-xl text-xs transition shadow-2xs cursor-pointer"
+            title="Consultar no Supabase se o link de confirmação já foi utilizado"
           >
-            <span>Já Confirmei</span>
+            <span>Verificar estado</span>
           </button>
 
           <button
