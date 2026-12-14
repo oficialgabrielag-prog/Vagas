@@ -84,16 +84,19 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({
     { label: 'Serviços', name: 'Serviços', icon: Wrench },
   ];
 
-  const handleDeleteProduct = (e: React.MouseEvent, prod: MarketplaceProduct) => {
+  const handleDeleteProduct = async (e: React.MouseEvent, prod: MarketplaceProduct) => {
     e.stopPropagation();
     if (!isAdmin && currentUser?.id !== prod.seller_id) return;
 
     const confirmDelete = window.confirm(`Tem a certeza que deseja eliminar o produto "${prod.title}"? Esta acção não pode ser desfeita.`);
     if (!confirmDelete) return;
 
-    StoreService.deleteProduct(prod.id);
-    if (onProductDeleted) {
-      onProductDeleted(prod.id);
+    try {
+      await StoreService.deleteProduct(prod.id);
+      if (onProductDeleted) onProductDeleted(prod.id);
+    } catch (error) {
+      console.error('Erro ao excluir produto:', error);
+      window.alert('Não foi possível excluir o produto. Verifica as permissões e tenta novamente.');
     }
     if (localSelectedProduct?.id === prod.id) {
       setLocalSelectedProduct(null);
