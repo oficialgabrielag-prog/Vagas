@@ -168,7 +168,7 @@ export const ExamModal: React.FC<ExamModalProps> = ({
       // Resultados com resposta escrita aguardam avaliação; não publicar nota final na candidatura.
       if (!isSimulatedExam && attempt.review_status === 'released') {
         if (applicationId) {
-          StoreService.updateApplicationExamResult(applicationId, attempt.score, attempt.percentage, attempt.passed);
+          StoreService.updateApplicationExamResult(applicationId, attempt.score, attempt.percentage, attempt.passed === true);
         } else {
           // Fallback: find application by job_id & candidate_id
           const apps = StoreService.getApplications();
@@ -469,9 +469,9 @@ export const ExamModal: React.FC<ExamModalProps> = ({
         {currentStep === 'result' && attemptResult && (
           <div className="text-center space-y-6 max-w-lg mx-auto py-12">
             <div className={`w-20 h-20 rounded-full flex items-center justify-center mx-auto ${
-              attemptResult.passed ? 'bg-emerald-100 text-emerald-600' : 'bg-red-100 text-red-600'
+              attemptResult.review_status === 'pending_manual_review' || attemptResult.review_status === 'pending_validation' ? 'bg-blue-100 text-blue-600' : attemptResult.passed ? 'bg-emerald-100 text-emerald-600' : 'bg-red-100 text-red-600'
             }`}>
-              {attemptResult.passed ? <CheckCircle2 className="w-10 h-10" /> : <AlertCircle className="w-10 h-10" />}
+              {attemptResult.review_status === 'pending_manual_review' || attemptResult.review_status === 'pending_validation' ? <Clock className="w-10 h-10" /> : attemptResult.passed ? <CheckCircle2 className="w-10 h-10" /> : <AlertCircle className="w-10 h-10" />}
             </div>
 
             <div className="space-y-1">
@@ -486,11 +486,11 @@ export const ExamModal: React.FC<ExamModalProps> = ({
             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-1">
               <p>Tempo utilizado: {Math.round(attemptResult.time_spent_seconds / 60)} minutos</p>
               <p>Nota mínima exigida: {exam.passing_score}%</p>
-              {attemptResult.review_status === 'pending' && <p className="font-bold text-[#1877F2]">Estado: Em avaliação manual</p>}
+              {attemptResult.review_status === 'pending_manual_review' || attemptResult.review_status === 'pending_validation' && <p className="font-bold text-[#1877F2]">Estado: Em avaliação manual</p>}
             </div>
 
             <div className="space-y-2.5 pt-4">
-              {attemptResult && attemptResult.review_status !== 'pending' && onOpenReview && (
+              {attemptResult && attemptResult.review_status !== 'pending_manual_review' && attemptResult.review_status !== 'pending_validation' && onOpenReview && (
                 <button
                   onClick={() => { onClose(); onOpenReview(attemptResult); }}
                   className="w-full bg-[#D4AF37] hover:bg-[#F5D77A] text-white font-bold py-3.5 rounded-xl text-xs transition flex items-center justify-center gap-2 shadow-sm"
