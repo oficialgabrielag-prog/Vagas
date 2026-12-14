@@ -601,13 +601,13 @@ Data de Emissão: ${timestamp}
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
       {/* Dashboard Header */}
-      <div className="bg-[#D4AF37] text-white p-8 rounded-[2.5rem] shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-6 border border-white/10">
+      <div className="bg-[#1877F2] text-white p-8 rounded-[2.5rem] shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-6 border border-white/10">
         <div className="flex items-center gap-6">
           <div className="w-16 h-16 rounded-2xl bg-white p-0.5 border-2 border-white shadow-md overflow-hidden shrink-0 flex items-center justify-center">
             {displayAvatar ? (
               <img src={displayAvatar} alt={currentUser.full_name} className="w-full h-full object-cover rounded-xl" />
             ) : (
-              <div className="w-full h-full bg-[#FFC20E] text-slate-900 rounded-xl flex items-center justify-center font-black text-2xl">
+              <div className="w-full h-full bg-[#EFF6FF] text-[#1877F2] rounded-xl flex items-center justify-center font-black text-2xl">
                 {currentUser.full_name.charAt(0)}
               </div>
             )}
@@ -616,7 +616,7 @@ Data de Emissão: ${timestamp}
             <div className="meta-text text-[#FFC20E] mb-1">
               <span>{currentUser.role === 'employer' ? 'Empresa' : 'Candidato'}</span>
               <span className="meta-separator bg-[#FFC20E]"></span>
-              <span>Conta Verificada</span>
+              <span>{currentUser.is_email_verified ? 'Email confirmado' : 'Email por confirmar'}</span>
             </div>
             <h1 className="text-2xl sm:text-4xl font-black">{currentUser.full_name}</h1>
             <p className="text-blue-100 text-sm mt-1 font-medium opacity-80">{currentUser.email} • {currentUser.municipality || 'Cunene'}</p>
