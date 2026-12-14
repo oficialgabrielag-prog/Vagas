@@ -82,7 +82,7 @@ export const Footer: React.FC<FooterProps> = ({
   }
 
   return (
-    <footer className="mt-auto relative w-full bg-[#080808]">
+    <footer className="mt-auto relative w-full bg-[#FFFFFF]">
       {/* Silhueta superior em raio com detalhe dourado */}
       <div className="relative w-full overflow-hidden leading-none select-none pointer-events-none -mb-px">
         <svg
@@ -92,11 +92,11 @@ export const Footer: React.FC<FooterProps> = ({
         >
           <path
             d="M0,48 L0,22 L380,22 L430,44 L465,8 L525,36 L580,0 L1200,0 L1200,48 Z"
-            fill="#121212"
+            fill="#FFFFFF"
           />
           <path
             d="M0,22 L380,22 L430,44 L465,8 L525,36 L580,0 L1200,0"
-            stroke="#D4AF37"
+            stroke="#1877F2"
             strokeWidth="3.5"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -106,22 +106,22 @@ export const Footer: React.FC<FooterProps> = ({
       </div>
 
       {/* Corpo do rodapé preto premium */}
-      <div className="bg-[#121212] text-[#F5F1E7] pt-8 pb-10 border-t border-[#D4AF37]/20">
+      <div className="bg-[#FFFFFF] text-[#17233B] pt-8 pb-10 border-t border-[#1877F2]/20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
           {/* SECÇÃO 1: CANDIDATOS EM DESTAQUE ROTATIVOS */}
-          <div className="bg-[#181510] border border-[#D4AF37]/30 rounded-3xl p-5 sm:p-6 mb-10 shadow-xl flex flex-col lg:flex-row items-center justify-between gap-6">
+          <div className="bg-[#FFFFFF] border border-[#1877F2]/30 rounded-3xl p-5 sm:p-6 mb-10 shadow-xl flex flex-col lg:flex-row items-center justify-between gap-6">
             <div className="space-y-1.5 text-center lg:text-left">
               <div className="flex items-center justify-center lg:justify-start gap-2">
-                <span className="w-2 h-2 rounded-full bg-[#D4AF37] animate-pulse" />
-                <span className="text-xs font-black tracking-widest text-[#F5D77A] uppercase">
+                <span className="w-2 h-2 rounded-full bg-[#1877F2] animate-pulse" />
+                <span className="text-xs font-black tracking-widest text-[#1877F2] uppercase">
                   Talentos Verificados
                 </span>
               </div>
               <h3 className="text-lg sm:text-xl font-black text-white">
                 Candidatos em Destaque no Cunene
               </h3>
-              <p className="text-xs text-[#BDB29F]">
+              <p className="text-xs text-[#667085]">
                 Profissionais qualificados prontos para novas oportunidades na província.
               </p>
             </div>
@@ -132,7 +132,7 @@ export const Footer: React.FC<FooterProps> = ({
                   <button
                     type="button"
                     onClick={handlePrevCandidate}
-                    className="p-2 rounded-xl bg-[#121212] text-[#F5D77A] border border-[#D4AF37]/30 hover:bg-[#201A12] transition cursor-pointer shrink-0 active:scale-[0.96]"
+                    className="p-2 rounded-xl bg-[#FFFFFF] text-[#1877F2] border border-[#1877F2]/30 hover:bg-[#EAF3FF] transition cursor-pointer shrink-0 active:scale-[0.96]"
                     title="Candidato anterior"
                     aria-label="Candidato anterior"
                   >
@@ -155,10 +155,10 @@ export const Footer: React.FC<FooterProps> = ({
                           onClick={() =>
                             onSelectCandidate ? onSelectCandidate(cand) : handleNavClick('candidates')
                           }
-                          className="cv-card-pressable bg-[#121212] text-[#F5F1E7] border border-[#D4AF37]/30 hover:border-[#D4AF37] rounded-2xl px-3.5 py-2.5 h-14 flex items-center gap-3 transition-all duration-150 cursor-pointer shrink-0 max-w-[220px] text-left active:scale-[0.96] shadow-md"
+                          className="cv-card-pressable bg-[#FFFFFF] text-[#17233B] border border-[#1877F2]/30 hover:border-[#1877F2] rounded-2xl px-3.5 py-2.5 h-14 flex items-center gap-3 transition-all duration-150 cursor-pointer shrink-0 max-w-[220px] text-left active:scale-[0.96] shadow-md"
                           title={`${name} · ${roleLabel}`}
                         >
-                          <div className="w-9 h-9 rounded-full bg-[#1C1811] border border-[#D4AF37]/50 flex items-center justify-center overflow-hidden shrink-0">
+                          <div className="w-9 h-9 rounded-full bg-[#EAF3FF] border border-[#1877F2]/50 flex items-center justify-center overflow-hidden shrink-0">
                             {avatar ? (
                               <img
                                 src={avatar}
@@ -170,16 +170,16 @@ export const Footer: React.FC<FooterProps> = ({
                                 }
                               />
                             ) : (
-                              <span className="text-xs font-black text-[#D4AF37]">
+                              <span className="text-xs font-black text-[#1877F2]">
                                 {name.charAt(0).toUpperCase()}
                               </span>
                             )}
                           </div>
                           <div className="min-w-0">
-                            <span className="text-xs font-bold text-[#F5D77A] truncate block">
+                            <span className="text-xs font-bold text-[#1877F2] truncate block">
                               {name}
                             </span>
-                            <span className="text-[10px] text-[#BDB29F] truncate block">
+                            <span className="text-[10px] text-[#667085] truncate block">
                               {roleLabel}
                             </span>
                           </div>
@@ -191,7 +191,7 @@ export const Footer: React.FC<FooterProps> = ({
                   <button
                     type="button"
                     onClick={handleNextCandidate}
-                    className="p-2 rounded-xl bg-[#121212] text-[#F5D77A] border border-[#D4AF37]/30 hover:bg-[#201A12] transition cursor-pointer shrink-0 active:scale-[0.96]"
+                    className="p-2 rounded-xl bg-[#FFFFFF] text-[#1877F2] border border-[#1877F2]/30 hover:bg-[#EAF3FF] transition cursor-pointer shrink-0 active:scale-[0.96]"
                     title="Próximo candidato"
                     aria-label="Próximo candidato"
                   >
@@ -202,9 +202,9 @@ export const Footer: React.FC<FooterProps> = ({
                 <button
                   type="button"
                   onClick={() => handleNavClick('candidates')}
-                  className="cv-card-pressable text-xs text-[#F5D77A] bg-[#121212] border border-[#D4AF37]/30 hover:border-[#D4AF37] rounded-xl px-4 py-3 inline-flex items-center gap-2 cursor-pointer active:scale-[0.96]"
+                  className="cv-card-pressable text-xs text-[#1877F2] bg-[#FFFFFF] border border-[#1877F2]/30 hover:border-[#1877F2] rounded-xl px-4 py-3 inline-flex items-center gap-2 cursor-pointer active:scale-[0.96]"
                 >
-                  <UserRound className="w-4 h-4 text-[#D4AF37]" />
+                  <UserRound className="w-4 h-4 text-[#1877F2]" />
                   <span>Explorar talentos e candidatos</span>
                 </button>
               )}
@@ -221,16 +221,16 @@ export const Footer: React.FC<FooterProps> = ({
                 className="cv-editorial-btn flex items-center space-x-2.5 cursor-pointer inline-flex active:scale-[0.96] transition-transform"
                 onClick={() => handleNavClick('home')}
               >
-                <div className="w-10 h-10 bg-[#1C1811] border border-[#D4AF37]/40 rounded-xl flex items-center justify-center shrink-0">
-                  <Briefcase className="w-5 h-5 text-[#D4AF37]" />
+                <div className="w-10 h-10 bg-[#EAF3FF] border border-[#1877F2]/40 rounded-xl flex items-center justify-center shrink-0">
+                  <Briefcase className="w-5 h-5 text-[#1877F2]" />
                 </div>
                 <div className="text-2xl font-black tracking-tight">
-                  <span className="text-[#F5F1E7]">Cunene</span>
-                  <span className="text-[#D4AF37]">Vagas</span>
+                  <span className="text-[#17233B]">Cunene</span>
+                  <span className="text-[#1877F2]">Vagas</span>
                 </div>
               </button>
 
-              <p className="text-xs sm:text-sm text-[#BDB29F] leading-relaxed">
+              <p className="text-xs sm:text-sm text-[#667085] leading-relaxed">
                 A maior rede de oportunidades profissionais, vagas de emprego, comércio local e exames de mérito na Província do Cunene, Angola.
               </p>
 
@@ -240,32 +240,32 @@ export const Footer: React.FC<FooterProps> = ({
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Aceder à plataforma mãe Konecta Angola (abre num novo separador)"
-                  className="cv-card-pressable inline-flex items-center gap-2 text-xs font-bold text-[#F5D77A] bg-[#18140E] hover:bg-[#231D13] border border-[#D4AF37]/40 hover:border-[#D4AF37] px-4 py-2.5 rounded-xl transition active:scale-[0.96] shadow-xs"
+                  className="cv-card-pressable inline-flex items-center gap-2 text-xs font-bold text-[#1877F2] bg-[#18140E] hover:bg-[#EAF3FF] border border-[#1877F2]/40 hover:border-[#1877F2] px-4 py-2.5 rounded-xl transition active:scale-[0.96] shadow-xs"
                 >
-                  <span className="text-[10px] uppercase tracking-wider font-extrabold text-[#D4AF37]">
+                  <span className="text-[10px] uppercase tracking-wider font-extrabold text-[#1877F2]">
                     Plataforma mãe
                   </span>
                   <span className="text-[#574322]">•</span>
-                  <span className="tracking-tight text-[#F5F1E7]">Konecta Angola</span>
-                  <ExternalLink className="w-3.5 h-3.5 text-[#D4AF37] shrink-0" />
+                  <span className="tracking-tight text-[#17233B]">Konecta Angola</span>
+                  <ExternalLink className="w-3.5 h-3.5 text-[#1877F2] shrink-0" />
                 </a>
               </div>
             </div>
 
             {/* Coluna 2: Municípios & Cobertura */}
             <div className="lg:col-span-3 space-y-3 text-xs">
-              <h4 className="font-extrabold text-[#F5D77A] tracking-wider uppercase text-[11px]">
+              <h4 className="font-extrabold text-[#1877F2] tracking-wider uppercase text-[11px]">
                 Municípios do Cunene
               </h4>
-              <ul className="grid grid-cols-2 gap-2 text-[#BDB29F]">
+              <ul className="grid grid-cols-2 gap-2 text-[#667085]">
                 {CUNENE_MUNICIPALITIES.map((mun) => (
                   <li key={mun}>
                     <button
                       type="button"
                       onClick={() => handleNavClick('jobs')}
-                      className="cv-editorial-btn hover:text-[#F5D77A] transition flex items-center gap-1.5 cursor-pointer text-left"
+                      className="cv-editorial-btn hover:text-[#1877F2] transition flex items-center gap-1.5 cursor-pointer text-left"
                     >
-                      <MapPin className="w-3 h-3 text-[#D4AF37] shrink-0" />
+                      <MapPin className="w-3 h-3 text-[#1877F2] shrink-0" />
                       <span>{mun}</span>
                     </button>
                   </li>
@@ -275,15 +275,15 @@ export const Footer: React.FC<FooterProps> = ({
 
             {/* Coluna 3: Navegação Principal */}
             <div className="lg:col-span-2 space-y-3 text-xs">
-              <h4 className="font-extrabold text-[#F5D77A] tracking-wider uppercase text-[11px]">
+              <h4 className="font-extrabold text-[#1877F2] tracking-wider uppercase text-[11px]">
                 Navegação
               </h4>
-              <ul className="space-y-2 text-[#BDB29F]">
+              <ul className="space-y-2 text-[#667085]">
                 <li>
                   <button
                     type="button"
                     onClick={() => handleNavClick('jobs')}
-                    className="cv-editorial-btn hover:text-[#F5D77A] transition cursor-pointer active:scale-[0.96]"
+                    className="cv-editorial-btn hover:text-[#1877F2] transition cursor-pointer active:scale-[0.96]"
                   >
                     Vagas de Emprego
                   </button>
@@ -292,7 +292,7 @@ export const Footer: React.FC<FooterProps> = ({
                   <button
                     type="button"
                     onClick={() => handleNavClick('marketplace')}
-                    className="cv-editorial-btn hover:text-[#F5D77A] transition cursor-pointer active:scale-[0.96]"
+                    className="cv-editorial-btn hover:text-[#1877F2] transition cursor-pointer active:scale-[0.96]"
                   >
                     Marketplace & Negócios
                   </button>
@@ -301,7 +301,7 @@ export const Footer: React.FC<FooterProps> = ({
                   <button
                     type="button"
                     onClick={() => handleNavClick('companies')}
-                    className="cv-editorial-btn hover:text-[#F5D77A] transition cursor-pointer active:scale-[0.96]"
+                    className="cv-editorial-btn hover:text-[#1877F2] transition cursor-pointer active:scale-[0.96]"
                   >
                     Empresas Parceiras
                   </button>
@@ -310,7 +310,7 @@ export const Footer: React.FC<FooterProps> = ({
                   <button
                     type="button"
                     onClick={() => handleNavClick('candidates')}
-                    className="cv-editorial-btn hover:text-[#F5D77A] transition cursor-pointer active:scale-[0.96]"
+                    className="cv-editorial-btn hover:text-[#1877F2] transition cursor-pointer active:scale-[0.96]"
                   >
                     Candidatos & Talentos
                   </button>
@@ -319,7 +319,7 @@ export const Footer: React.FC<FooterProps> = ({
                   <button
                     type="button"
                     onClick={() => handleNavClick('community')}
-                    className="cv-editorial-btn hover:text-[#F5D77A] transition cursor-pointer active:scale-[0.96]"
+                    className="cv-editorial-btn hover:text-[#1877F2] transition cursor-pointer active:scale-[0.96]"
                   >
                     Feed da Comunidade
                   </button>
@@ -328,7 +328,7 @@ export const Footer: React.FC<FooterProps> = ({
                   <button
                     type="button"
                     onClick={() => handleNavClick('exams')}
-                    className="cv-editorial-btn hover:text-[#F5D77A] transition cursor-pointer active:scale-[0.96]"
+                    className="cv-editorial-btn hover:text-[#1877F2] transition cursor-pointer active:scale-[0.96]"
                   >
                     Centro de Exames
                   </button>
@@ -338,31 +338,31 @@ export const Footer: React.FC<FooterProps> = ({
 
             {/* Coluna 4: Contacto & Suporte */}
             <div className="lg:col-span-3 space-y-3 text-xs">
-              <h4 className="font-extrabold text-[#F5D77A] tracking-wider uppercase text-[11px]">
+              <h4 className="font-extrabold text-[#1877F2] tracking-wider uppercase text-[11px]">
                 Contacto & Suporte
               </h4>
-              <ul className="space-y-2.5 text-[#BDB29F]">
+              <ul className="space-y-2.5 text-[#667085]">
                 <li>
                   <a
                     href="tel:+244976848444"
-                    className="hover:text-[#F5D77A] transition flex items-center gap-2"
+                    className="hover:text-[#1877F2] transition flex items-center gap-2"
                   >
-                    <Phone className="w-3.5 h-3.5 text-[#D4AF37] shrink-0" />
+                    <Phone className="w-3.5 h-3.5 text-[#1877F2] shrink-0" />
                     <span>+244 976 848 444</span>
                   </a>
                 </li>
                 <li>
                   <a
                     href="mailto:oficialgabrielag@gmail.com"
-                    className="hover:text-[#F5D77A] transition flex items-center gap-2"
+                    className="hover:text-[#1877F2] transition flex items-center gap-2"
                   >
-                    <Mail className="w-3.5 h-3.5 text-[#D4AF37] shrink-0" />
+                    <Mail className="w-3.5 h-3.5 text-[#1877F2] shrink-0" />
                     <span>oficialgabrielag@gmail.com</span>
                   </a>
                 </li>
                 <li>
                   <span className="flex items-center gap-2 text-[#9E9585]">
-                    <ShieldCheck className="w-3.5 h-3.5 text-[#D4AF37] shrink-0" />
+                    <ShieldCheck className="w-3.5 h-3.5 text-[#1877F2] shrink-0" />
                     <span>Provinha do Cunene, Ondjiva, Angola</span>
                   </span>
                 </li>
@@ -371,7 +371,7 @@ export const Footer: React.FC<FooterProps> = ({
                     href="https://konectaangola.netlify.app"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="hover:text-[#F5D77A] transition inline-flex items-center gap-1 font-bold text-[#D4AF37]"
+                    className="hover:text-[#1877F2] transition inline-flex items-center gap-1 font-bold text-[#1877F2]"
                   >
                     <span>Konecta Angola (Plataforma mãe)</span>
                     <ExternalLink className="w-3 h-3 shrink-0" />
@@ -383,7 +383,7 @@ export const Footer: React.FC<FooterProps> = ({
           </div>
 
           {/* SECÇÃO 3: COPYRIGHT, TERMOS E MODO PC */}
-          <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#BDB29F]">
+          <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#667085]">
             <div className="flex flex-wrap items-center gap-3">
               <p>&copy; {new Date().getFullYear()} CuneneVagas. Todos os direitos reservados.</p>
 
@@ -393,7 +393,7 @@ export const Footer: React.FC<FooterProps> = ({
                   e.preventDefault();
                   handleNavClick('terms');
                 }}
-                className="hover:text-[#F5D77A] underline cursor-pointer"
+                className="hover:text-[#1877F2] underline cursor-pointer"
               >
                 Termos de Uso
               </a>
@@ -404,7 +404,7 @@ export const Footer: React.FC<FooterProps> = ({
                   e.preventDefault();
                   handleNavClick('privacy');
                 }}
-                className="hover:text-[#F5D77A] underline cursor-pointer"
+                className="hover:text-[#1877F2] underline cursor-pointer"
               >
                 Privacidade
               </a>
@@ -417,12 +417,12 @@ export const Footer: React.FC<FooterProps> = ({
                   onClick={onTogglePCMode}
                   className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold transition cursor-pointer border active:scale-[0.96] ${
                     isPCMode
-                      ? 'bg-[#201A12] border-[#D4AF37]/60 text-[#F5D77A]'
-                      : 'bg-[#181611] border-[#D4AF37]/25 text-[#BDB29F] hover:border-[#D4AF37]/50'
+                      ? 'bg-[#EAF3FF] border-[#1877F2]/60 text-[#1877F2]'
+                      : 'bg-[#F5F8FC] border-[#1877F2]/25 text-[#667085] hover:border-[#1877F2]/50'
                   }`}
                   title={isPCMode ? 'Desativar Modo PC' : 'Ativar Modo PC'}
                 >
-                  <Monitor className="w-3.5 h-3.5 text-[#D4AF37]" />
+                  <Monitor className="w-3.5 h-3.5 text-[#1877F2]" />
                   <span>Modo PC: {isPCMode ? 'Ativado' : 'Desativado'}</span>
                 </button>
               )}
@@ -432,7 +432,7 @@ export const Footer: React.FC<FooterProps> = ({
           {/* SECÇÃO 4: ECOSSISTEMA & PARCEIROS */}
           <div className="mt-6 pt-4 border-t border-[#26241E] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
             <div className="flex items-center gap-2.5 text-[#EAE4D7] flex-wrap justify-center sm:justify-start">
-              <span className="bg-[#D4AF37] text-[#080808] font-black px-2.5 py-0.5 rounded-full text-[10px] uppercase tracking-wider">
+              <span className="bg-[#1877F2] text-[#FFFFFF] font-black px-2.5 py-0.5 rounded-full text-[10px] uppercase tracking-wider">
                 Plataforma mãe
               </span>
               <a
@@ -440,20 +440,20 @@ export const Footer: React.FC<FooterProps> = ({
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Konecta Angola — Plataforma mãe (abre num novo separador)"
-                className="cv-card-pressable font-bold text-[#F5D77A] hover:text-[#FFF4CC] hover:underline flex items-center gap-1.5 bg-[#1C1811] px-3 py-1 rounded-lg border border-[#D4AF37]/45 transition hover:border-[#D4AF37] active:scale-[0.96]"
+                className="cv-card-pressable font-bold text-[#1877F2] hover:text-[#FFF4CC] hover:underline flex items-center gap-1.5 bg-[#EAF3FF] px-3 py-1 rounded-lg border border-[#1877F2]/45 transition hover:border-[#1877F2] active:scale-[0.96]"
               >
                 <span>Konecta Angola</span>
-                <ExternalLink className="w-3 h-3 text-[#D4AF37]" />
+                <ExternalLink className="w-3 h-3 text-[#1877F2]" />
               </a>
 
               <span className="text-[#8E887B] hidden sm:inline">•</span>
 
-              <span className="text-[#BDB29F]">Desenvolvido por:</span>
+              <span className="text-[#667085]">Desenvolvido por:</span>
               <a
                 href="https://freevdn.netlify.app"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="cv-card-pressable font-bold text-[#F5D77A] hover:underline flex items-center gap-1.5 bg-[#1C1811] px-3 py-1 rounded-lg border border-[#D4AF37]/30 transition hover:border-[#D4AF37] active:scale-[0.96]"
+                className="cv-card-pressable font-bold text-[#1877F2] hover:underline flex items-center gap-1.5 bg-[#EAF3FF] px-3 py-1 rounded-lg border border-[#1877F2]/30 transition hover:border-[#1877F2] active:scale-[0.96]"
               >
                 <span>VDN — Vai Dar Namoro</span>
               </a>
