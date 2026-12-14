@@ -29,7 +29,6 @@ import { MarketplaceProduct, CUNENE_MUNICIPALITIES, UserProfile } from '../lib/t
 import { StoreService } from '../lib/store';
 import { ProductDetailPage } from './ProductDetailPage';
 import { GiantCinematicCarousel } from '../components/GiantCinematicCarousel';
-import { MarketplaceMonetizationPanel } from '../components/MarketplaceMonetizationPanel';
 import { supabase } from '../lib/supabase';
 
 interface MarketplacePageProps {
@@ -257,8 +256,6 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({
             </button>
           </div>
         </div>
-
-        <MarketplaceMonetizationPanel currentUser={currentUser} products={products} />
 
         {/* 1.5 NEGÓCIOS EM DESTAQUE (Editorial) */}
         {(() => {
