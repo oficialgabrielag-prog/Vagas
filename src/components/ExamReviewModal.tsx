@@ -223,13 +223,11 @@ export const ExamReviewModal: React.FC<ExamReviewModalProps> = ({
         {/* Footer actions */}
         <div className="pt-6 border-t border-slate-200 flex flex-col sm:flex-row justify-between items-center gap-4">
           <span className="text-xs text-slate-500 font-semibold">
-            {attempt.passed 
-              ? 'Classificação satisfatória atingida com aprovação oficial.' 
-              : 'Não atingiu a nota mínima nesta tentativa.'}
+            {attempt.review_status !== 'released' ? 'A classificação está pendente de validação pela empresa ou administração.' : attempt.final_passed ? 'Classificação final satisfatória: candidato aprovado.' : 'Resultado final publicado: não atingiu a nota mínima.'}
           </span>
 
           <div className="flex items-center gap-3 w-full sm:w-auto">
-            {attempt.passed && onOpenCertificate && (
+            {attempt.review_status === 'released' && attempt.final_passed && onOpenCertificate && (
               <button
                 onClick={() => {
                   onClose();
