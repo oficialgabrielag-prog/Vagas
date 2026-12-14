@@ -39,6 +39,8 @@ import { ProductDetailModal } from './components/ProductDetailModal';
 import { CompanyPublicModal } from './components/CompanyPublicModal';
 import { CandidatePublicModal } from './components/CandidatePublicModal';
 import { ExamModal } from './components/ExamModal';
+import { AdminExamManager } from './components/AdminExamManager';
+import { PlatformExamsCatalog } from './components/PlatformExamsCatalog';
 import { ExamReviewModal } from './components/ExamReviewModal';
 import { ExamCertificateModal } from './components/ExamCertificateModal';
 import { AuthModal } from './components/AuthModal';
@@ -340,9 +342,10 @@ export function App() {
 
     const completedAttempts = previous.filter(attempt => attempt.status === 'completed');
     if (completedAttempts.length >= Math.max(1, exam.max_attempts || 1)) {
-      // Limite atingido: mostrar o resultado real já guardado no servidor.
-      const best = [...completedAttempts].sort((a, b) => b.percentage - a.percentage)[0];
-      if (best.passed) {
+      const best = [...completedAttempts].sort((a, b) => (b.final_percentage ?? b.percentage) - (a.final_percentage ?? a.percentage))[0];
+      if (best.review_status === 'pending') {
+        window.alert('A tua prova foi recebida e está a aguardar avaliação. O resultado final será divulgado após validação.');
+      } else if (best.passed === true) {
         setActiveCertificateAttempt(best);
       } else {
         setActiveReviewAttempt(best);
@@ -647,8 +650,15 @@ export function App() {
         )}
 
         {currentTab === 'exams' && (
-          <div className="max-w-6xl mx-auto px-4 py-8">
-            <ExamsCenter session={currentUser ? { user: { id: currentUser.id, email: currentUser.email } } : undefined} />
+          <div className="max-w-6xl mx-auto px-4 py-8 space-y-8">
+            {currentUser && StoreService.isAdmin(currentUser) ? (
+              <AdminExamManager />
+            ) : (
+              <>
+                {currentUser && <PlatformExamsCatalog onOpenExam={handleOpenExam} />}
+                <ExamsCenter session={currentUser ? { user: { id: currentUser.id, email: currentUser.email } } : undefined} />
+              </>
+            )}
           </div>
         )}
 
