@@ -1492,6 +1492,15 @@ export const StoreService = {
         supabase.from('vagas').select('id,empresa_id,titulo,descricao,salario,municipio,ativa,criado_em').order('criado_em', { ascending: false })
       ]);
 
+      // Nunca substituir a cache por uma lista vazia quando ambas as consultas falham.
+      if (jobsResult.error && legacyResult.error) {
+        console.warn('As duas fontes de vagas falharam; a cache existente será preservada.', {
+          jobs: jobsResult.error.message,
+          vagas: legacyResult.error.message
+        });
+        return localJobs.filter(job => !deletedJobIds.has(job.id));
+      }
+
       if (jobsResult.error) {
         console.warn('Erro ao carregar jobs:', jobsResult.error.message);
       }
@@ -1779,24 +1788,27 @@ export const StoreService = {
   // Sync with Supabase on startup and on refresh
   async syncWithSupabase(currentUser?: UserProfile): Promise<{ jobs: Job[]; products: MarketplaceProduct[]; posts: CommunityPost[]; applications: JobApplication[] }> {
     this.purgeFakeData(currentUser);
-    try {
-      const [jobs, products, posts, applications] = await Promise.all([
-        this.fetchJobs(),
-        this.fetchProducts(),
-        this.fetchPosts(),
-        this.fetchApplications(currentUser)
-      ]);
 
-      return { jobs, products, posts, applications };
-    } catch (err) {
-      console.warn('Erro ao sincronizar com Supabase:', err);
-      return {
-        jobs: this.getJobs(),
-        products: this.getProducts(),
-        posts: this.getPosts(),
-        applications: this.getApplications()
-      };
-    }
+    // Cada recurso sincroniza de forma independente: uma falha no feed ou nas candidaturas
+    // nunca deve impedir que vagas, empresas ou produtos sejam apresentados.
+    const [jobsResult, productsResult, postsResult, applicationsResult] = await Promise.allSettled([
+      this.fetchJobs(),
+      this.fetchProducts(),
+      this.fetchPosts(),
+      this.fetchApplications(currentUser)
+    ]);
+
+    if (jobsResult.status === 'rejected') console.warn('Falha ao sincronizar vagas:', jobsResult.reason);
+    if (productsResult.status === 'rejected') console.warn('Falha ao sincronizar marketplace:', productsResult.reason);
+    if (postsResult.status === 'rejected') console.warn('Falha ao sincronizar publicações:', postsResult.reason);
+    if (applicationsResult.status === 'rejected') console.warn('Falha ao sincronizar candidaturas:', applicationsResult.reason);
+
+    return {
+      jobs: jobsResult.status === 'fulfilled' ? jobsResult.value : this.getJobs(),
+      products: productsResult.status === 'fulfilled' ? productsResult.value : this.getProducts(),
+      posts: postsResult.status === 'fulfilled' ? postsResult.value : this.getPosts(),
+      applications: applicationsResult.status === 'fulfilled' ? applicationsResult.value : this.getApplications()
+    };
   },
 
   // Jobs
