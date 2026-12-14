@@ -64,7 +64,7 @@ export const JobsPage: React.FC<JobsPageProps> = ({ jobs, companies = [], curren
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 font-sans bg-[#080808] text-[#F5F1E7] min-h-screen">
+    <div className="cv-light-page max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 font-sans bg-white text-[#111827] min-h-screen">
       <SeoHelmet
         title={`Vagas de Emprego no Cunene (${filteredJobs.length}) | CuneneVagas`}
         description={`Explora ${filteredJobs.length} oportunidades de emprego abertas em Ondjiva e em toda a província do Cunene, Angola. Candidata-te diretamente com currículo.`}
@@ -82,41 +82,41 @@ export const JobsPage: React.FC<JobsPageProps> = ({ jobs, companies = [], curren
       />
 
       {/* 1. Cabeçalho Corporativo e Limpo */}
-      <div className="pb-6 border-b border-[#D4AF37]/20 flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div className="pb-6 border-b border-[#D8E7FA]/20 flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <span className="text-xs uppercase tracking-widest font-bold text-[#D4AF37] block mb-1">
+          <span className="text-xs uppercase tracking-widest font-bold text-[#1877F2] block mb-1">
             Oportunidades em Angola • Cunene
           </span>
-          <h1 className="text-3xl sm:text-4xl font-black text-[#F5D77A] tracking-tight">
+          <h1 className="text-3xl sm:text-4xl font-black text-[#111827] tracking-tight">
             Vagas de Emprego
           </h1>
-          <p className="text-sm text-[#BDB29F] mt-1.5 max-w-xl">
+          <p className="text-sm text-[#667085] mt-1.5 max-w-xl">
             Explora vagas abertas, candidata-te diretamente e encontra a posição ideal para a tua carreira.
           </p>
         </div>
 
-        <div className="text-xs text-[#BDB29F] font-semibold bg-[#121212] border border-[#D4AF37]/30 px-3.5 py-2 rounded-xl">
-          Total de vagas disponíveis: <strong className="text-[#F5D77A] font-bold">{filteredJobs.length}</strong>
+        <div className="text-xs text-[#667085] font-semibold bg-white border border-[#D8E7FA]/30 px-3.5 py-2 rounded-xl">
+          Total de vagas disponíveis: <strong className="text-[#111827] font-bold">{filteredJobs.length}</strong>
         </div>
       </div>
 
       {/* 2. Barra de Filtros Direta */}
-      <div className="bg-[#121212] border border-[#D4AF37]/25 p-4 sm:p-5 rounded-2xl space-y-4 shadow-xl">
+      <div className="bg-white border border-[#D8E7FA]/25 p-4 sm:p-5 rounded-2xl space-y-4 shadow-xl">
         
         {/* Barra de Busca rápida */}
-        <div className="flex items-center gap-2.5 bg-[#1C1811] border border-[#D4AF37]/30 px-3.5 py-2.5 rounded-xl">
-          <Search className="w-4 h-4 text-[#D4AF37] shrink-0" />
+        <div className="flex items-center gap-2.5 bg-[#F5F8FC] border border-[#D8E7FA]/30 px-3.5 py-2.5 rounded-xl">
+          <Search className="w-4 h-4 text-[#1877F2] shrink-0" />
           <input
             type="text"
             value={searchTerm}
             onChange={e => setSearchTerm(e.target.value)}
             placeholder="Pesquisar por cargo, empresa ou palavra-chave..."
-            className="w-full text-xs sm:text-sm text-white placeholder:text-[#BDB29F]/70 outline-none bg-transparent font-medium"
+            className="w-full text-xs sm:text-sm text-[#111827] placeholder:text-[#667085]/70 outline-none bg-transparent font-medium"
           />
           {searchTerm && (
             <button
               onClick={() => setSearchTerm('')}
-              className="text-xs text-[#D4AF37] hover:text-[#F5D77A] font-bold px-1"
+              className="text-xs text-[#1877F2] hover:text-[#111827] font-bold px-1"
             >
               Limpar
             </button>
@@ -127,13 +127,13 @@ export const JobsPage: React.FC<JobsPageProps> = ({ jobs, companies = [], curren
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
           
           <div>
-            <label className="block text-[11px] font-bold text-[#D4AF37] uppercase tracking-wider mb-1">
+            <label className="block text-[11px] font-bold text-[#1877F2] uppercase tracking-wider mb-1">
               Município
             </label>
             <select
               value={selectedMunicipality}
               onChange={e => setSelectedMunicipality(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-[#D4AF37]/30 text-xs bg-[#1C1811] text-white font-medium outline-none cursor-pointer"
+              className="w-full px-3 py-2 rounded-xl border border-[#D8E7FA]/30 text-xs bg-[#F5F8FC] text-[#111827] font-medium outline-none cursor-pointer"
             >
               <option value="Todos">Todos os Municípios</option>
               <option value="Luanda">Luanda</option>
@@ -147,13 +147,13 @@ export const JobsPage: React.FC<JobsPageProps> = ({ jobs, companies = [], curren
           </div>
 
           <div>
-            <label className="block text-[11px] font-bold text-[#D4AF37] uppercase tracking-wider mb-1">
+            <label className="block text-[11px] font-bold text-[#1877F2] uppercase tracking-wider mb-1">
               Categoria
             </label>
             <select
               value={selectedCategory}
               onChange={e => setSelectedCategory(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-[#D4AF37]/30 text-xs bg-[#1C1811] text-white font-medium outline-none cursor-pointer"
+              className="w-full px-3 py-2 rounded-xl border border-[#D8E7FA]/30 text-xs bg-[#F5F8FC] text-[#111827] font-medium outline-none cursor-pointer"
             >
               <option value="Todas">Todas as Categorias</option>
               {JOB_CATEGORIES.map(cat => (
@@ -163,13 +163,13 @@ export const JobsPage: React.FC<JobsPageProps> = ({ jobs, companies = [], curren
           </div>
 
           <div>
-            <label className="block text-[11px] font-bold text-[#D4AF37] uppercase tracking-wider mb-1">
+            <label className="block text-[11px] font-bold text-[#1877F2] uppercase tracking-wider mb-1">
               Tipo de Contrato
             </label>
             <select
               value={selectedContract}
               onChange={e => setSelectedContract(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-[#D4AF37]/30 text-xs bg-[#1C1811] text-white font-medium outline-none cursor-pointer"
+              className="w-full px-3 py-2 rounded-xl border border-[#D8E7FA]/30 text-xs bg-[#F5F8FC] text-[#111827] font-medium outline-none cursor-pointer"
             >
               <option value="Todos">Todos os Contratos</option>
               <option value="Tempo Inteiro">Tempo Inteiro</option>
@@ -180,13 +180,13 @@ export const JobsPage: React.FC<JobsPageProps> = ({ jobs, companies = [], curren
           </div>
 
           <div>
-            <label className="block text-[11px] font-bold text-[#D4AF37] uppercase tracking-wider mb-1">
+            <label className="block text-[11px] font-bold text-[#1877F2] uppercase tracking-wider mb-1">
               Experiência
             </label>
             <select
               value={selectedExperience}
               onChange={e => setSelectedExperience(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-[#D4AF37]/30 text-xs bg-[#1C1811] text-white font-medium outline-none cursor-pointer"
+              className="w-full px-3 py-2 rounded-xl border border-[#D8E7FA]/30 text-xs bg-[#F5F8FC] text-[#111827] font-medium outline-none cursor-pointer"
             >
               <option value="Todos">Todos os Níveis</option>
               <option value="Júnior">Júnior</option>
@@ -201,27 +201,27 @@ export const JobsPage: React.FC<JobsPageProps> = ({ jobs, companies = [], curren
 
       {/* 3. Lista Aberta de Vagas */}
       {filteredJobs.length === 0 ? (
-        <div className="py-16 text-center space-y-3 bg-[#121212] rounded-3xl border border-[#D4AF37]/20 p-8">
-          <Briefcase className="w-10 h-10 text-[#D4AF37] mx-auto" />
-          <h3 className="text-lg font-bold text-[#F5D77A]">Nenhuma vaga encontrada</h3>
-          <p className="text-xs sm:text-sm text-[#BDB29F] max-w-md mx-auto">
+        <div className="py-16 text-center space-y-3 bg-white rounded-3xl border border-[#D8E7FA]/20 p-8">
+          <Briefcase className="w-10 h-10 text-[#1877F2] mx-auto" />
+          <h3 className="text-lg font-bold text-[#111827]">Nenhuma vaga encontrada</h3>
+          <p className="text-xs sm:text-sm text-[#667085] max-w-md mx-auto">
             Não encontramos vagas com os filtros selecionados. Tente ajustar os termos de pesquisa ou municípios.
           </p>
         </div>
       ) : (
         <div className="space-y-4">
-          <div className="divide-y divide-[#26241E] border-t border-b border-[#26241E] bg-[#121212] rounded-3xl p-4 shadow-xl border border-[#D4AF37]/20">
+          <div className="divide-y divide-[#E5EAF1] border-t border-b border-[#E5EAF1] bg-white rounded-3xl p-4 shadow-xl border border-[#D8E7FA]/20">
             {visibleJobs.map(job => {
               const isSaved = savedJobIds.includes(job.id);
               return (
                 <div
                   key={job.id}
                   onClick={() => onSelectJob(job)}
-                  className="cv-lazy-job-item cv-card-pressable py-4 sm:py-5 px-3 sm:px-4 hover:bg-[#1C1811] rounded-2xl transition cursor-pointer group flex flex-col md:flex-row md:items-center justify-between gap-4 active:scale-[0.96]"
+                  className="cv-lazy-job-item cv-card-pressable py-4 sm:py-5 px-3 sm:px-4 hover:bg-[#F5F8FC] rounded-2xl transition cursor-pointer group flex flex-col md:flex-row md:items-center justify-between gap-4 active:scale-[0.96]"
                 >
                 {/* Esquerda: Identificação da Empresa + Cargo */}
                 <div className="flex items-center gap-4 min-w-0">
-                  <div className="w-12 h-12 rounded-xl bg-[#181818] border border-[#D4AF37]/30 flex items-center justify-center font-bold text-sm text-[#D4AF37] shrink-0 overflow-hidden shadow-xs">
+                  <div className="w-12 h-12 rounded-xl bg-[#EFF6FF] border border-[#D8E7FA]/30 flex items-center justify-center font-bold text-sm text-[#1877F2] shrink-0 overflow-hidden shadow-xs">
                     {job.company_logo ? (
                       <img src={job.company_logo} alt={job.company_name} className="w-full h-full object-cover" />
                     ) : (
@@ -231,16 +231,16 @@ export const JobsPage: React.FC<JobsPageProps> = ({ jobs, companies = [], curren
 
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 mb-0.5">
-                      <span className="text-[11px] font-bold text-[#D4AF37] uppercase tracking-wide">
+                      <span className="text-[11px] font-bold text-[#1877F2] uppercase tracking-wide">
                         {job.category || 'Geral'}
                       </span>
-                      <span className="text-[#BDB29F]">·</span>
-                      <span className="text-[11px] text-[#BDB29F] font-medium">
+                      <span className="text-[#667085]">·</span>
+                      <span className="text-[11px] text-[#667085] font-medium">
                         {job.contract_type || 'Tempo inteiro'}
                       </span>
                     </div>
 
-                    <h3 className="text-sm sm:text-base font-bold text-white group-hover:text-[#F5D77A] transition truncate">
+                    <h3 className="text-sm sm:text-base font-bold text-[#111827] group-hover:text-[#111827] transition truncate">
                       {job.title}
                     </h3>
 
@@ -261,7 +261,7 @@ export const JobsPage: React.FC<JobsPageProps> = ({ jobs, companies = [], curren
                           }
                         }
                       }}
-                      className="text-xs text-[#BDB29F] hover:underline hover:text-[#F5D77A] transition cursor-pointer font-medium mt-0.5"
+                      className="text-xs text-[#667085] hover:underline hover:text-[#111827] transition cursor-pointer font-medium mt-0.5"
                     >
                       {job.company_name}
                     </p>
@@ -269,19 +269,19 @@ export const JobsPage: React.FC<JobsPageProps> = ({ jobs, companies = [], curren
                 </div>
 
                 {/* Direita: Metadados em linha aberta + Ação */}
-                <div className="flex flex-wrap items-center gap-4 sm:gap-6 text-xs text-[#BDB29F] pl-16 md:pl-0">
+                <div className="flex flex-wrap items-center gap-4 sm:gap-6 text-xs text-[#667085] pl-16 md:pl-0">
                   <div className="flex items-center gap-1.5 min-w-[90px]">
-                    <MapPin className="w-3.5 h-3.5 text-[#D4AF37]" />
+                    <MapPin className="w-3.5 h-3.5 text-[#1877F2]" />
                     <span>{job.municipality || 'Cunene'}</span>
                   </div>
 
                   <div className="flex items-center gap-1.5 min-w-[90px]">
-                    <Calendar className="w-3.5 h-3.5 text-[#D4AF37]" />
+                    <Calendar className="w-3.5 h-3.5 text-[#1877F2]" />
                     <span>{new Date(job.created_at).toLocaleDateString('pt-AO')}</span>
                   </div>
 
-                  <div className="flex items-center gap-1.5 min-w-[100px] font-bold text-[#F5D77A]">
-                    <DollarSign className="w-3.5 h-3.5 text-[#D4AF37]" />
+                  <div className="flex items-center gap-1.5 min-w-[100px] font-bold text-[#111827]">
+                    <DollarSign className="w-3.5 h-3.5 text-[#1877F2]" />
                     <span>
                       {job.salary_min && job.salary_max 
                         ? `${job.salary_min.toLocaleString()} - ${job.salary_max.toLocaleString()} ${job.salary_currency}`
@@ -293,14 +293,14 @@ export const JobsPage: React.FC<JobsPageProps> = ({ jobs, companies = [], curren
                   <button
                     onClick={e => handleToggleSave(e, job.id)}
                     className={`p-2 rounded-xl transition cursor-pointer ${
-                      isSaved ? 'text-[#D4AF37] bg-[#1C1811]' : 'text-[#BDB29F] hover:text-[#D4AF37] hover:bg-[#1C1811]'
+                      isSaved ? 'text-[#1877F2] bg-[#F5F8FC]' : 'text-[#667085] hover:text-[#1877F2] hover:bg-[#F5F8FC]'
                     }`}
                     title={isSaved ? 'Vaga guardada' : 'Guardar vaga'}
                   >
                     <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-[#D4AF37]' : ''}`} />
                   </button>
 
-                  <ChevronRight className="w-5 h-5 text-[#BDB29F] group-hover:text-[#F5D77A] group-hover:translate-x-1 transition hidden md:block shrink-0" />
+                  <ChevronRight className="w-5 h-5 text-[#667085] group-hover:text-[#111827] group-hover:translate-x-1 transition hidden md:block shrink-0" />
                 </div>
                 </div>
               );
@@ -312,7 +312,7 @@ export const JobsPage: React.FC<JobsPageProps> = ({ jobs, companies = [], curren
               <button
                 type="button"
                 onClick={loadMoreJobs}
-                className="cv-card-pressable px-5 py-2.5 rounded-xl bg-[#1C1811] hover:bg-[#241E13] text-[#F5D77A] border border-[#D4AF37]/35 hover:border-[#D4AF37] text-xs font-bold transition cursor-pointer active:scale-[0.96]"
+                className="cv-card-pressable px-5 py-2.5 rounded-xl bg-[#F5F8FC] hover:bg-[#EAF3FF] text-[#111827] border border-[#D8E7FA]/35 hover:border-[#D8E7FA] text-xs font-bold transition cursor-pointer active:scale-[0.96]"
               >
                 Carregar mais vagas ({remainingJobsCount} restantes)
               </button>
