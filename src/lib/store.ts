@@ -1957,6 +1957,8 @@ export const StoreService = {
           correct_text: null,
           accepted_answers: [],
           requires_manual_review: isWritten,
+          accepted_text_answers: [],
+          manual_review: isWritten,
           explanation: draft.explanation || null
         }
       };
@@ -1967,6 +1969,8 @@ export const StoreService = {
       company_id: companyId,
       created_by: job.employer_id,
       owner_type: 'company',
+      exam_scope: 'job',
+      result_mode: 'mixed',
       job_id: job.id,
       exam_scope: 'job',
       result_mode: 'mixed',
