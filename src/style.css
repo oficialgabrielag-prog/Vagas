@@ -1218,8 +1218,6 @@ body,#root{background:#fff;color:#172033}
 }
 .cv-plans-page .cv-plans-hero h1 { color:#172033 !important; }
 .cv-plans-page .cv-plans-hero p { color:#536178 !important; }
-.cv-plans-page .cv-plans-hero .text-\\[\\#0866FF\\] { color:#0866ff !important; }
-.cv-plans-page .cv-plans-hero .bg-\\[\\#0866FF\\] { background:#0866ff !important; color:#fff !important; }
 .cv-plans-page section { background:#fff !important; color:#172033 !important; }
 .cv-plans-page .cv-plan-card {
   display:block;
@@ -1260,7 +1258,6 @@ body,#root{background:#fff;color:#172033}
   line-height:1.55 !important;
 }
 .cv-plans-page .cv-plan-card svg { color:#0866ff !important; }
-.cv-plans-page .cv-plan-card .text-\\[\\#0866FF\\] { color:#0866ff !important; }
 .cv-plans-page .cv-plan-card .border-t { border-color:#e5eaf1 !important; }
 .cv-pwa-install { color:#0866ff !important; background:#eff6ff !important; border-color:#cfe0ff !important; }
 .cv-pwa-install:hover { color:#fff !important; background:#0866ff !important; border-color:#0866ff !important; }
