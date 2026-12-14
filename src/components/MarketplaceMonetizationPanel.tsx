@@ -240,9 +240,9 @@ export const MarketplaceMonetizationPanel: React.FC<Props> = ({ currentUser, pro
       <div className="bg-white text-slate-900 p-5 sm:p-6 border-b border-blue-100">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[.16em] text-[#0866FF]">CuneneVagas Marketplace</p>
-            <h2 className="text-xl sm:text-2xl font-black mt-1">Dá mais visibilidade ao teu negócio.</h2>
-            <p className="text-sm text-slate-600 mt-1">Planos e publicidade com activação após confirmação manual.</p>
+            <p className="text-xs font-bold uppercase tracking-[.16em] text-[#0866FF]">Planos CuneneVagas</p>
+            <h2 className="text-xl sm:text-2xl font-black mt-1">Escolhe como queres dar visibilidade ao teu negócio.</h2>
+            <p className="text-sm text-slate-600 mt-1">Escolhe um benefício e acompanha o pedido até à activação manual.</p>
           </div>
           <div className="flex gap-2">
             <button type="button" onClick={() => setTab('plans')} className={`px-4 py-2 rounded-xl text-sm font-bold ${tab === 'plans' ? 'bg-[#0866FF] text-white' : 'bg-blue-50 text-[#0866FF]'}`}>Planos</button>
