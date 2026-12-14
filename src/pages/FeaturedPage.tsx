@@ -47,7 +47,7 @@ export const FeaturedPage: React.FC<Props> = ({ products, onSelectProduct, onSel
 
       const productIds = [...new Set(productRows.map(row => row.product_id))];
       const postIds = [...new Set(postRows.map(row => row.post_id))];
-      const productMap = new Map(products.map(item => [item.id, item]));
+      const productMap = new Map<string, MarketplaceProduct>(products.map(item => [item.id, item] as const));
       if (productIds.length) {
         const missingIds = productIds.filter(id => !productMap.has(id));
         if (missingIds.length) {
@@ -71,7 +71,7 @@ export const FeaturedPage: React.FC<Props> = ({ products, onSelectProduct, onSel
           .select('id,author_id,author_type,author_name,author_avatar,company_id,content,image_url,category,likes_count,comments_count,comments,created_at,poll,video_url,link_url')
           .in('id', postIds);
         if (postsError) throw postsError;
-        const postMap = new Map((data || []).map((row: any) => [row.id, row as CommunityPost]));
+        const postMap = new Map<string, CommunityPost>((data || []).map((row: any) => [row.id, row as CommunityPost] as const));
         setPromotedPosts(postIds.map(id => postMap.get(id)).filter(Boolean) as CommunityPost[]);
       } else setPromotedPosts([]);
       setPromotedProducts(productIds.map(id => productMap.get(id)).filter(Boolean) as MarketplaceProduct[]);
