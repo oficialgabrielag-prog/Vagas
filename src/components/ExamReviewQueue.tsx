@@ -3,7 +3,7 @@ import { CheckCircle2, ClipboardCheck, Clock, RefreshCw, AlertCircle } from 'luc
 import { supabase } from '../lib/supabase';
 
 type PendingAttempt = { id:string; exam_id:string; candidate_id:string; answers:Record<string,string>; provisional_percentage:number; created_at:string; title:string; passing_score:number };
-type WrittenQuestion = { id:string; question_text:string; points:number; position:number };
+type WrittenQuestion = { id:string; question_text:string; points:number; position:number; criteria?:string };
 
 export const ExamReviewQueue: React.FC = () => {
   const [items,setItems]=useState<PendingAttempt[]>([]);
@@ -35,7 +35,10 @@ export const ExamReviewQueue: React.FC = () => {
     setSelected(item);setScores({});setNote('');setFeedback('');setError('');
     const {data,error:qError}=await supabase.from('recruitment_exam_questions').select('id,question_text,points,position').eq('exam_id',item.exam_id).eq('question_type','short_answer').order('position',{ascending:true});
     if(qError){setError(qError.message);return;}
-    setQuestions((data||[]) as WrittenQuestion[]);
+    const questionRows=(data||[]) as WrittenQuestion[];
+    const {data:keyRows,error:keyError}=await supabase.from('recruitment_exam_answer_keys').select('question_id,correct_text').in('question_id',questionRows.map(q=>q.id));
+    if(keyError){setError(keyError.message);return;}
+    setQuestions(questionRows.map(q=>({...q,criteria:keyRows?.find(k=>k.question_id===q.id)?.correct_text||''})));
   };
 
   const publish=async()=>{
@@ -63,7 +66,7 @@ export const ExamReviewQueue: React.FC = () => {
     {loading?<p className="py-4 text-center text-xs text-slate-500">A carregar avaliações...</p>:items.length===0?<p className="rounded-xl bg-slate-50 p-4 text-xs text-slate-500">Não existem respostas escritas pendentes de correção.</p>:<div className="space-y-2">{items.map(item=><button key={item.id} onClick={()=>void open(item)} className="flex w-full items-center justify-between gap-3 rounded-xl border border-slate-200 p-3 text-left hover:border-[#1877F2]"><span className="min-w-0"><strong className="block truncate text-sm text-slate-800">{item.title}</strong><span className="text-[11px] text-slate-500">Candidato {item.candidate_id.slice(-8)} · Nota provisória {item.provisional_percentage}%</span></span><span className="shrink-0 rounded-lg bg-blue-50 px-2 py-1 text-[11px] font-bold text-[#1877F2]">Avaliar</span></button>)}</div>}
     {selected&&<div className="space-y-4 border-t border-slate-100 pt-4">
       <div><h4 className="font-black text-slate-900">{selected.title}</h4><p className="text-xs text-slate-500">Resposta do candidato · Nota provisória {selected.provisional_percentage}%</p></div>
-      {questions.map((q,index)=><div key={q.id} className="space-y-2 rounded-xl bg-slate-50 p-3"><p className="text-xs font-bold text-slate-800">{index+1}. {q.question_text} <span className="text-slate-400">({q.points} pts)</span></p><div className="rounded-lg border border-slate-200 bg-white p-3 text-sm text-slate-700 whitespace-pre-wrap">{selected.answers[q.id]||'Sem resposta'}</div><label className="block text-xs font-bold text-slate-600">Pontuação atribuída
+      {questions.map((q,index)=><div key={q.id} className="space-y-2 rounded-xl bg-slate-50 p-3"><p className="text-xs font-bold text-slate-800">{index+1}. {q.question_text} <span className="text-slate-400">({q.points} pts)</span></p><div className="rounded-lg border border-slate-200 bg-white p-3 text-sm text-slate-700 whitespace-pre-wrap">{selected.answers[q.id]||'Sem resposta'}</div>{q.criteria&&<p className="text-[11px] text-blue-800"><strong>Critérios:</strong> {q.criteria}</p>}<label className="block text-xs font-bold text-slate-600">Pontuação atribuída
         <input type="number" min="0" max={q.points} step="0.5" value={scores[q.id]??''} onChange={e=>setScores(prev=>({...prev,[q.id]:e.target.value}))} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"/>
       </label></div>)}
       <textarea value={note} onChange={e=>setNote(e.target.value)} rows={2} className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs" placeholder="Observação para o candidato (opcional)"/>
