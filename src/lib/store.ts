@@ -1280,7 +1280,7 @@ export const StoreService = {
             allCompaniesMap.set(p.id, {
               ...existing,
               id: p.id,
-              full_name: name,
+              full_name: name || 'Novo membro',
               role: 'employer',
               company_name: name,
               avatar_url: logo,
@@ -1413,8 +1413,8 @@ export const StoreService = {
         if (!p || !p.id) return;
         const r = String(p.role || '').toLowerCase().trim();
         const isEmployer = r === 'empresa' || r === 'employer' || r === 'admin';
-        const name = String(p.full_name || p.nome || '').trim();
-        if (isEmployer || name.length <= 1) return;
+        const name = String(p.full_name || p.nome || p.display_name || 'Novo membro').trim();
+        if (isEmployer) return;
 
         const existing = candidatesMap.get(p.id);
         const rawSkills = Array.isArray(p.skills)
@@ -1503,7 +1503,9 @@ export const StoreService = {
   },
 
   getDefaultCompanies(): UserProfile[] {
-    return [
+    // Empresas de demonstração removidas: a lista vem exclusivamente do Supabase.
+    return [];
+    /* return [
       {
         id: 'comp-cunene-agro',
         email: 'contacto@agropecuariacunene.ao',
@@ -1642,7 +1644,7 @@ export const StoreService = {
         educations: [],
         created_at: new Date().toISOString()
       }
-    ];
+    ]; */
   },
 
   // Purge any mock or fake sample data from local cache
@@ -1818,7 +1820,7 @@ export const StoreService = {
           const rawDesc = rp.descricao || rp.description || '';
           let cat = rp.categoria || rp.category || 'Outros';
           let mun = rp.municipio || rp.municipality || 'Ondjiva';
-          let tel = rp.telefone || rp.contact_phone || '+244 923 000 000';
+          let tel = rp.telefone || rp.contact_phone || '';
           let cleanDesc = rawDesc;
 
           // Extract metadata JSON if encoded in description
@@ -2897,11 +2899,12 @@ export const StoreService = {
       } catch {}
     }
 
-    if (rawList.length === 0) {
-      rawList = DEFAULT_COMMUNITY_POSTS;
-    }
-
-    return this.commitPostsCache(rawList as CommunityPost[]);
+    // Nunca preencher o feed com publicações demonstrativas; só cache real previamente recebido.
+    const realPosts = rawList.filter((p: any) =>
+      p && p.id && !String(p.id).startsWith('post-official-') &&
+      !String(p.author_id || '').includes('-official-id')
+    );
+    return this.commitPostsCache(realPosts as CommunityPost[]);
   },
 
   async addPost(postData: Omit<CommunityPost, 'id' | 'created_at' | 'likes_count' | 'comments_count'>): Promise<CommunityPost> {
