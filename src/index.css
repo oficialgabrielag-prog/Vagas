@@ -12,8 +12,8 @@
     --sab: env(safe-area-inset-bottom, 0px);
     --sal: env(safe-area-inset-left, 0px);
     --sar: env(safe-area-inset-right, 0px);
-    --bg-main: #080808;
-    --bg-secondary: #121212;
+    --bg-main: #FFFFFF;
+    --bg-secondary: #FFFFFF;
     --gold: #1877F2;
     --gold-light: #1877F2;
     --text-main: #FFFFFF;
@@ -150,15 +150,15 @@
 
 @layer components {
   .btn-primary {
-    @apply px-5 py-3 bg-[#1877F2] text-slate-950 font-extrabold rounded-2xl transition-all active:scale-[0.97] shadow-md hover:bg-[#1877F2] disabled:opacity-50 select-none flex items-center justify-center gap-2;
+    @apply px-5 py-3 bg-[#1877F2] text-white font-extrabold rounded-2xl transition-all active:scale-[0.97] shadow-md hover:bg-[#1877F2] disabled:opacity-50 select-none flex items-center justify-center gap-2;
   }
 
   .btn-secondary {
-    @apply px-5 py-3 bg-[#121212] border border-[#1877F2]/30 text-[#1877F2] font-semibold rounded-2xl transition-all active:scale-[0.97] hover:bg-[#1C1811] disabled:opacity-50 select-none flex items-center justify-center gap-2;
+    @apply px-5 py-3 bg-[#FFFFFF] border border-[#1877F2]/30 text-[#1877F2] font-semibold rounded-2xl transition-all active:scale-[0.97] hover:bg-[#EAF3FF] disabled:opacity-50 select-none flex items-center justify-center gap-2;
   }
 
   .card-premium {
-    @apply bg-[#121212] border border-[#1877F2]/25 rounded-2xl shadow-xl transition-all hover:border-[#1877F2] overflow-hidden;
+    @apply bg-[#FFFFFF] border border-[#1877F2]/25 rounded-2xl shadow-xl transition-all hover:border-[#1877F2] overflow-hidden;
   }
 
   .container-responsive {
@@ -426,7 +426,7 @@ a[role="button"]:active,
 [class*="bg-slate-100"],
 [class*="bg-blue"],
 [class*="bg-sky"] {
-  background-color: #121212 !important;
+  background-color: #FFFFFF !important;
   color: #1877F2 !important;
   border-color: rgba(212, 175, 55, 0.25) !important;
 }
@@ -442,13 +442,13 @@ a[role="button"]:active,
 }
 
 input, select, textarea {
-  background-color: #1C1811 !important;
+  background-color: #EAF3FF !important;
   color: #FFFFFF !important;
   border-color: rgba(212, 175, 55, 0.35) !important;
 }
 
 input::placeholder, textarea::placeholder {
-  color: #BDB29F !important;
+  color: #667085 !important;
 }
 
 /* Forçar letras douradas em títulos, nomes, botões de abas e cabeçalhos */
@@ -466,7 +466,7 @@ button:not(.gold-cta):not([class*="bg-[#1877F2]"]):not(.btn-gold-action):not(.cv
 }
 
 button:not(.gold-cta):not([class*="bg-[#1877F2]"]):not(.btn-gold-action):not(.cv-brand):not(.cv-icon-button):not(.cv-login-button):not(.cv-register-button):not(.cv-avatar-button):not(.cv-drawer-btn):not(.cv-editorial-btn):hover {
-  background-color: #201A12 !important;
+  background-color: #EAF3FF !important;
   border-color: rgba(212, 175, 55, 0.6) !important;
   color: #FFFFFF !important;
 }
@@ -475,7 +475,7 @@ button:not(.gold-cta):not([class*="bg-[#1877F2]"]):not(.btn-gold-action):not(.cv
 .gold-cta,
 .btn-gold-action {
   background-color: #1877F2 !important;
-  color: #080808 !important;
+  color: #FFFFFF !important;
   border-color: #1877F2 !important;
   font-weight: 800 !important;
 }
@@ -491,12 +491,12 @@ button:not(.gold-cta):not([class*="bg-[#1877F2]"]):not(.btn-gold-action):not(.cv
 ================================== */
 
 :root {
-  --cv-black: #080808;
-  --cv-surface: #14130f;
+  --cv-black: #FFFFFF;
+  --cv-surface: #F5F8FC;
   --cv-gold: #1877F2;
   --cv-gold-light: #5AA5FF;
   --cv-border: rgba(230, 195, 79, 0.20);
-  --cv-text: #f8f5eb;
+  --cv-text: #17233B;
   --cv-muted: #aaa69a;
 }
 
@@ -679,7 +679,7 @@ button:not(.gold-cta):not([class*="bg-[#1877F2]"]):not(.btn-gold-action):not(.cv
   align-items: center;
   justify-content: center;
   border-radius: 20px;
-  color: #080808;
+  color: #FFFFFF;
   background: var(--cv-gold);
   font-size: 10px;
   font-weight: 800;
@@ -807,7 +807,7 @@ button:not(.gold-cta):not([class*="bg-[#1877F2]"]):not(.btn-gold-action):not(.cv
 
 .cv-post-title,
 .cv-product-title {
-  color: #f5f1e7;
+  color: #17233B;
   font-size: 16px;
   font-weight: 650;
   line-height: 1.4;
@@ -886,3 +886,27 @@ button[class*="bg-[#1877F2]"], .canva-btn-yellow {
 }
 .gold-cta:hover,.btn-gold-action:hover,.canva-btn-yellow:hover { background:#166FE5 !important; color:#FFFFFF !important; }
 .cv-gold-pulse,.cv-gold-orbit,.cv-gold-orbit::before { border-color:#1877F2 !important; color:#1877F2 !important; }
+
+
+/* CUNENEVAGAS GLOBAL LIGHT THEME — WHITE + BLUE ONLY */
+:root {
+ color-scheme: light !important;
+ --bg-main:#FFFFFF !important; --bg-secondary:#F5F8FC !important;
+ --panel:#FFFFFF !important; --panel-2:#F5F8FC !important;
+ --cv-black:#FFFFFF !important; --cv-gold:#1877F2 !important;
+ --cv-gold-light:#5AA5FF !important; --gold:#1877F2 !important;
+ --gold-light:#5AA5FF !important; --gold-dark:#166FE5 !important;
+ --yellow:#1877F2 !important; --accent:#1877F2 !important;
+}
+html,body,#root { background:#FFFFFF !important; color:#17233B !important; }
+body,main,section,article,aside,header,footer,nav,
+.app-shell,.main-area,.dashboard,.page-content,.min-h-screen {
+ background-color:#FFFFFF !important; color:#17233B !important;
+}
+[class*="bg-[#080"],[class*="bg-[#0d"],[class*="bg-[#10"],[class*="bg-[#11"],[class*="bg-[#12"],[class*="bg-[#14"],[class*="bg-[#17"],[class*="bg-[#18"],[class*="bg-[#1a"],[class*="bg-[#1b"],[class*="bg-[#1c"],[class*="bg-[#20"],[class*="bg-[#21"],[class*="bg-[#23"] {
+ background-color:#FFFFFF !important; color:#17233B !important;
+}
+[class*="text-[#D4"],[class*="text-[#F5D"],[class*="text-[#e6c"],[class*="text-[#f5d"],[class*="text-[#f8f"],[class*="text-[#F5F"] { color:#1877F2 !important; }
+[class*="border-[#D4"],[class*="border-[#e6c"],[class*="border-[#f5d"] { border-color:#D6E6FC !important; }
+button,[role="button"] { --tw-ring-color:#1877F2; }
+.cv-card-pressable,.panel,.card,.stat-card,.profile-card { background:#FFFFFF !important; color:#17233B !important; border-color:#E5EAF1 !important; }
