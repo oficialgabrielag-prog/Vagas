@@ -5,8 +5,8 @@
   height: 42px;
   border-radius: 50%;
   object-fit: cover;
-  border: 1px solid var(--gold, #dcae43);
-  background: #17140f;
+  border: 1px solid var(--gold, #1877F2);
+  background: #FFFFFF;
   flex-shrink: 0;
 }
 
@@ -14,8 +14,8 @@
   display: grid;
   place-items: center;
   font-weight: 800;
-  color: var(--gold-light, #f6d477);
-  background: radial-gradient(circle, #38240a, #11100d);
+  color: var(--gold-light, #5AA5FF);
+  background: radial-gradient(circle, #38240a, #FFFFFF);
   font-size: 16px;
 }
 
@@ -24,7 +24,7 @@
   font-size: 10px;
   letter-spacing: 2px;
   text-transform: uppercase;
-  color: var(--gold, #dcae43);
+  color: var(--gold, #1877F2);
   font-weight: 800;
   margin-bottom: 4px;
 }
@@ -47,7 +47,7 @@
   margin: 4px 0 2px;
   font-family: 'Playfair Display', serif;
   font-size: 32px;
-  color: var(--gold-light, #f6d477);
+  color: var(--gold-light, #5AA5FF);
 }
 
 .cv-module-heading p {
@@ -68,7 +68,7 @@
 }
 
 .cv-search:focus {
-  border-color: var(--gold, #dcae43);
+  border-color: var(--gold, #1877F2);
 }
 
 .cv-category-row {
@@ -94,7 +94,7 @@
 .cv-category-row button:hover {
   background: linear-gradient(110deg, #f6d77f, #bd852b);
   color: #1a1205;
-  border-color: var(--gold, #dcae43);
+  border-color: var(--gold, #1877F2);
   font-weight: 800;
 }
 
@@ -108,7 +108,7 @@
 .cv-post-card {
   border: 1px solid #3d2f16;
   border-radius: 12px;
-  background: #11100d;
+  background: #FFFFFF;
   overflow: hidden;
   content-visibility: auto;
   contain-intrinsic-size: auto 280px;
@@ -117,7 +117,7 @@
 
 .cv-post-card:hover {
   transform: translateY(-2px);
-  border-color: var(--gold, #dcae43);
+  border-color: var(--gold, #1877F2);
 }
 
 .cv-post-card:active {
@@ -152,7 +152,7 @@
 .cv-post-card-author small {
   display: block;
   font-size: 11px;
-  color: var(--gold, #dcae43);
+  color: var(--gold, #1877F2);
 }
 
 .cv-post-open p {
@@ -176,7 +176,7 @@
 
 .cv-video-label {
   font-size: 12px;
-  color: var(--gold-light, #f6d477);
+  color: var(--gold-light, #5AA5FF);
   font-weight: 700;
 }
 
@@ -192,7 +192,7 @@
 }
 
 .cv-post-card-footer span:last-child {
-  color: var(--gold, #dcae43);
+  color: var(--gold, #1877F2);
   font-weight: 700;
 }
 
@@ -212,7 +212,7 @@
   position: relative;
   width: min(100%, 960px);
   max-height: 90vh;
-  background: #11100d;
+  background: #FFFFFF;
   border: 1px solid var(--border, rgba(220,174,67,.25));
   border-radius: 16px;
   overflow: hidden;
@@ -230,7 +230,7 @@
   height: 32px;
   border-radius: 50%;
   background: rgba(0,0,0,0.6);
-  border: 1px solid var(--gold, #dcae43);
+  border: 1px solid var(--gold, #1877F2);
   color: #fff;
   font-size: 20px;
   display: grid;
@@ -247,7 +247,7 @@
 }
 
 .cv-post-visual {
-  background: #080807;
+  background: #FFFFFF;
   display: grid;
   place-items: center;
   overflow: hidden;
@@ -264,7 +264,7 @@
 .cv-post-no-media {
   font-family: 'Playfair Display', serif;
   font-size: 40px;
-  color: var(--gold, #dcae43);
+  color: var(--gold, #1877F2);
   opacity: 0.4;
 }
 
@@ -284,7 +284,7 @@
 }
 
 .cv-post-author strong { color: #fff; display: block; font-size: 15px; }
-.cv-post-author small { color: var(--gold, #dcae43); font-size: 11px; }
+.cv-post-author small { color: var(--gold, #1877F2); font-size: 11px; }
 
 .cv-post-caption {
   padding: 14px 0;
@@ -297,7 +297,7 @@
 .cv-comments-heading {
   font-size: 13px;
   font-weight: 700;
-  color: var(--gold-light, #f6d477);
+  color: var(--gold-light, #5AA5FF);
   margin: 14px 0 8px;
 }
 
@@ -321,7 +321,7 @@
   font-size: 12px;
 }
 
-.cv-comment strong { color: var(--gold-light, #f6d477); display: block; }
+.cv-comment strong { color: var(--gold-light, #5AA5FF); display: block; }
 .cv-comment p { margin: 2px 0 3px; color: #ddd; line-height: 1.4; }
 .cv-comment small { color: #777; font-size: 10px; }
 
@@ -347,7 +347,7 @@
 .cv-comment-form button {
   height: 38px;
   padding: 0 16px;
-  border: 1px solid var(--gold, #dcae43);
+  border: 1px solid var(--gold, #1877F2);
   background: linear-gradient(110deg, #f6d77f, #bd852b);
   color: #1a1205;
   font-weight: 800;
@@ -361,7 +361,7 @@
   width: min(100%, 580px);
   max-height: 88vh;
   overflow-y: auto;
-  background: #11100d;
+  background: #FFFFFF;
   border: 1px solid var(--border, rgba(220,174,67,.25));
   border-radius: 16px;
   padding: 28px;
@@ -372,13 +372,13 @@
   margin: 6px 0 4px;
   font-family: 'Playfair Display', serif;
   font-size: 24px;
-  color: var(--gold-light, #f6d477);
+  color: var(--gold-light, #5AA5FF);
 }
 
 .cv-detail-modal h3 {
   margin: 18px 0 6px;
   font-size: 14px;
-  color: var(--gold-light, #f6d477);
+  color: var(--gold-light, #5AA5FF);
   text-transform: uppercase;
   letter-spacing: 1px;
 }
@@ -390,7 +390,7 @@
   margin: 14px 0;
   padding: 12px;
   border-radius: 8px;
-  background: #17140f;
+  background: #FFFFFF;
   border: 1px solid #332712;
 }
 
@@ -422,7 +422,7 @@
   border: 1px solid #574322;
   border-radius: 8px;
   background: transparent;
-  color: var(--gold, #dcae43);
+  color: var(--gold, #1877F2);
   font-weight: 700;
   font-size: 12px;
   cursor: pointer;
@@ -431,7 +431,7 @@
 
 .cv-outline-button:hover {
   background: #241c0e;
-  border-color: var(--gold, #dcae43);
+  border-color: var(--gold, #1877F2);
 }
 
 /* Jobs Browser */
@@ -444,7 +444,7 @@
 .cv-job-card {
   border: 1px solid #3d2f16;
   border-radius: 12px;
-  background: #11100d;
+  background: #FFFFFF;
   padding: 20px;
   display: flex;
   flex-direction: column;
@@ -456,7 +456,7 @@
 
 .cv-job-card:hover {
   transform: translateY(-2px);
-  border-color: var(--gold, #dcae43);
+  border-color: var(--gold, #1877F2);
 }
 
 .cv-job-card:active {
@@ -486,7 +486,7 @@
 .cv-product-card {
   border: 1px solid #3d2f16;
   border-radius: 12px;
-  background: #11100d;
+  background: #FFFFFF;
   overflow: hidden;
   text-align: left;
   display: flex;
@@ -499,7 +499,7 @@
 
 .cv-product-card:hover {
   transform: translateY(-2px);
-  border-color: var(--gold, #dcae43);
+  border-color: var(--gold, #1877F2);
 }
 
 .cv-product-card:active {
@@ -517,7 +517,7 @@
 .cv-product-placeholder {
   display: grid;
   place-items: center;
-  color: var(--gold, #dcae43);
+  color: var(--gold, #1877F2);
   font-family: 'Playfair Display', serif;
   font-size: 32px;
 }
@@ -531,7 +531,7 @@
 }
 
 .cv-product-card small {
-  color: var(--gold, #dcae43);
+  color: var(--gold, #1877F2);
   font-size: 10px;
   text-transform: uppercase;
   font-weight: 700;
@@ -545,7 +545,7 @@
 
 .cv-product-card strong {
   font-size: 15px;
-  color: var(--gold-light, #f6d477);
+  color: var(--gold-light, #5AA5FF);
   margin-top: auto;
 }
 
@@ -566,7 +566,7 @@
 .cv-product-price {
   display: block;
   font-size: 22px;
-  color: var(--gold-light, #f6d477);
+  color: var(--gold-light, #5AA5FF);
   margin: 8px 0 14px;
 }
 
@@ -594,7 +594,7 @@
 }
 
 .cv-global-search input:focus {
-  border-color: var(--gold, #dcae43);
+  border-color: var(--gold, #1877F2);
 }
 
 .cv-search-results {
@@ -603,7 +603,7 @@
   left: 0;
   right: 0;
   margin-top: 8px;
-  background: #11100d;
+  background: #FFFFFF;
   border: 1px solid var(--border, rgba(220,174,67,.25));
   border-radius: 12px;
   padding: 14px;
@@ -617,7 +617,7 @@
   margin: 10px 0 6px;
   font-size: 11px;
   text-transform: uppercase;
-  color: var(--gold, #dcae43);
+  color: var(--gold, #1877F2);
 }
 
 .cv-search-result {
@@ -646,7 +646,7 @@
 .cv-muted { color: var(--muted, #aaa397); font-size: 12px; }
 .cv-empty { padding: 30px; text-align: center; color: var(--muted, #aaa397); font-size: 13px; border: 1px dashed #3d2f16; border-radius: 10px; }
 .cv-error { color: #f28b82; font-size: 12px; }
-.cv-gold { color: var(--gold-light, #f6d477); font-weight: 700; }
+.cv-gold { color: var(--gold-light, #5AA5FF); font-weight: 700; }
 
 @media (max-width: 760px) {
   .cv-post-modal-content {
@@ -670,7 +670,7 @@
 }
 
 .cv-company-card, .cv-candidate-card {
-  background: #11100d;
+  background: #FFFFFF;
   border: 1px solid #362914;
   border-radius: 14px;
   padding: 18px;
@@ -683,7 +683,7 @@
 }
 
 .cv-company-card:hover, .cv-candidate-card:hover {
-  border-color: var(--gold, #dcae43);
+  border-color: var(--gold, #1877F2);
   transform: translateY(-2px);
   box-shadow: 0 10px 30px rgba(0,0,0,0.6), 0 0 15px rgba(220,174,67,0.15);
 }
@@ -703,7 +703,7 @@
   height: 52px;
   border-radius: 12px;
   object-fit: cover;
-  border: 1px solid var(--gold, #dcae43);
+  border: 1px solid var(--gold, #1877F2);
   background: #1e1910;
 }
 
@@ -717,7 +717,7 @@
 .cv-card-header-info p {
   margin: 3px 0 0;
   font-size: 12px;
-  color: var(--gold-light, #f6d477);
+  color: var(--gold-light, #5AA5FF);
 }
 
 .cv-badge-gold {
@@ -731,8 +731,8 @@
   padding: 3px 8px;
   border-radius: 6px;
   background: #2b1f0c;
-  color: var(--gold-light, #f6d477);
-  border: 1px solid var(--gold, #dcae43);
+  color: var(--gold-light, #5AA5FF);
+  border: 1px solid var(--gold, #1877F2);
 }
 
 .cv-skills-row {
@@ -758,7 +758,7 @@
 }
 
 .cv-exam-card {
-  background: #11100d;
+  background: #FFFFFF;
   border: 1px solid #362914;
   border-radius: 16px;
   padding: 22px;
@@ -771,7 +771,7 @@
 }
 
 .cv-exam-card:hover {
-  border-color: var(--gold, #dcae43);
+  border-color: var(--gold, #1877F2);
   box-shadow: 0 12px 35px rgba(0,0,0,0.7), 0 0 20px rgba(220,174,67,0.2);
 }
 
@@ -784,11 +784,11 @@
   height: 48px;
   border-radius: 12px;
   background: #281d0a;
-  border: 1px solid var(--gold, #dcae43);
+  border: 1px solid var(--gold, #1877F2);
   display: grid;
   place-items: center;
   font-size: 22px;
-  color: var(--gold-light, #f6d477);
+  color: var(--gold-light, #5AA5FF);
 }
 
 .cv-exam-meta {
@@ -801,7 +801,7 @@
 /* Certificate Styles */
 .cv-certificate-card {
   background: linear-gradient(135deg, #18140d, #0d0b07);
-  border: 2px solid var(--gold, #dcae43);
+  border: 2px solid var(--gold, #1877F2);
   border-radius: 18px;
   padding: 32px 24px;
   text-align: center;
@@ -816,7 +816,7 @@
   border-radius: 50%;
   margin: 0 auto 16px;
   background: radial-gradient(circle, #533910, #1f1406);
-  border: 2px solid var(--gold, #dcae43);
+  border: 2px solid var(--gold, #1877F2);
   display: grid;
   place-items: center;
   font-size: 32px;
@@ -826,7 +826,7 @@
 .cv-cert-title {
   font-family: 'Playfair Display', serif;
   font-size: 24px;
-  color: var(--gold-light, #f6d477);
+  color: var(--gold-light, #5AA5FF);
   margin: 4px 0 8px;
 }
 
@@ -834,7 +834,7 @@
   font-size: 20px;
   font-weight: 800;
   color: #fff;
-  border-bottom: 1px solid var(--gold, #dcae43);
+  border-bottom: 1px solid var(--gold, #1877F2);
   display: inline-block;
   padding: 4px 20px;
   margin: 12px 0;
@@ -844,7 +844,7 @@
   font-family: monospace;
   font-size: 12px;
   letter-spacing: 2px;
-  color: var(--gold, #dcae43);
+  color: var(--gold, #1877F2);
   background: #141009;
   padding: 4px 12px;
   border-radius: 6px;
@@ -888,3 +888,7 @@
     bottom: 30px;
   }
 }
+
+/* Modules use the same light-blue platform surfaces */
+.cv-post,.cv-comment,.cv-module,.cv-card,.cv-feed-card,.cv-panel {background:#FFFFFF !important;color:#17233B !important;border-color:#E5EAF1 !important;}
+.cv-gold-button {background:#1877F2 !important;color:#FFFFFF !important;border-color:#1877F2 !important;}
