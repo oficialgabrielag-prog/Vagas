@@ -916,6 +916,8 @@ Data de Emissão: ${timestamp}
             </button>
           </div>
 
+          <ExamReviewQueue />
+
           {/* Delete feedback banner */}
           {deleteFeedback && (
             <div className="bg-emerald-500 text-white p-4 rounded-2xl shadow-sm text-xs font-bold flex items-center gap-2 animate-fadeIn">
