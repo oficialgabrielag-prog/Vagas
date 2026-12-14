@@ -90,6 +90,22 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
 
   // Admin platform state
   const [platformStats, setPlatformStats] = useState<PlatformStats | null>(null);
+  const [emailVerificationStats, setEmailVerificationStats] = useState({ confirmed: 0, pending: 0, total: 0 });
+  useEffect(() => {
+    if (!isAdmin) return;
+    let active = true;
+    supabase.from('public_user_directory').select('email_verified')
+      .then(({ data, error }) => {
+        if (error || !active) return;
+        const rows = data || [];
+        setEmailVerificationStats({
+          total: rows.length,
+          confirmed: rows.filter(row => row.email_verified === true).length,
+          pending: rows.filter(row => row.email_verified !== true).length
+        });
+      });
+    return () => { active = false; };
+  }, [isAdmin]);
   const [adminPosts, setAdminPosts] = useState<CommunityPost[]>(() => (posts.length > 0 ? posts : StoreService.getPosts()));
   const [loadingStats, setLoadingStats] = useState(false);
   const [postSearch, setPostSearch] = useState('');
@@ -906,6 +922,22 @@ Data de Emissão: ${timestamp}
               <span>{deleteFeedback}</span>
             </div>
           )}
+
+          {/* Estado real de confirmação de email */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="rounded-2xl border border-blue-100 bg-white p-4">
+              <p className="text-xs font-semibold text-slate-500">Contas públicas</p>
+              <p className="mt-1 text-2xl font-black text-slate-900">{emailVerificationStats.total}</p>
+            </div>
+            <div className="rounded-2xl border border-blue-100 bg-white p-4">
+              <p className="text-xs font-semibold text-slate-500">Emails confirmados</p>
+              <p className="mt-1 text-2xl font-black text-[#1877F2]">{emailVerificationStats.confirmed}</p>
+            </div>
+            <div className="rounded-2xl border border-blue-100 bg-white p-4">
+              <p className="text-xs font-semibold text-slate-500">Aguardam confirmação</p>
+              <p className="mt-1 text-2xl font-black text-amber-600">{emailVerificationStats.pending}</p>
+            </div>
+          </div>
 
           {/* Platform Metrics */}
           <div>
