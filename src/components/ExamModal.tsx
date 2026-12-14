@@ -116,11 +116,13 @@ export const ExamModal: React.FC<ExamModalProps> = ({
     try {
       // Find job through prop, by id, by embedded exam id, or fallback
       let targetJob = job || StoreService.getJobs().find(j => 
-        (exam.job_id && exam.job_id !== 'pending' && j.id === exam.job_id) || 
+        (exam.job_id && exam.job_id !== 'pending' && exam.job_id !== 'platform' && j.id === exam.job_id) || 
         (j.exam && j.exam.id === exam.id) ||
         (exam.title && j.exam && j.exam.title === exam.title)
       );
-
+      if (!targetJob && (!exam.job_id || exam.job_id === 'platform')) {
+        targetJob = { id: '', title: exam.title, exam, employer_id: '', company_name: 'CuneneVagas' } as Job;
+      }
       if (!targetJob) throw new Error('A vaga associada a este exame já não está disponível.');
 
       const effectiveJobId = targetJob.id;
@@ -142,8 +144,8 @@ export const ExamModal: React.FC<ExamModalProps> = ({
         is_simulated: isSimulatedExam
       }, answers, targetJob);
 
-      // Update application ONLY if not a simulated test and applicationId exists
-      if (!isSimulatedExam) {
+      // Resultados com resposta escrita aguardam avaliação; não publicar nota final na candidatura.
+      if (!isSimulatedExam && attempt.review_status !== 'pending') {
         if (applicationId) {
           StoreService.updateApplicationExamResult(applicationId, attempt.score, attempt.percentage, attempt.passed);
         } else {
@@ -176,9 +178,9 @@ export const ExamModal: React.FC<ExamModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 bg-white flex flex-col overflow-y-auto">
       {/* Top Bar / Header */}
-      <div className="bg-slate-900 px-6 py-4 text-white flex items-center justify-between shadow-sm shrink-0">
+      <div className="bg-[#1877F2] px-6 py-4 text-white flex items-center justify-between shadow-sm shrink-0">
         <div>
-          <span className="text-[10px] uppercase tracking-widest font-black text-[#FFC20E]">
+          <span className="text-[10px] uppercase tracking-widest font-black text-white">
             Avaliação Profissional Oficial
           </span>
           <h2 className="text-lg sm:text-xl font-black">{exam.title}</h2>
@@ -212,7 +214,7 @@ export const ExamModal: React.FC<ExamModalProps> = ({
                 </div>
                 <div>
                   <span className="text-slate-400 block font-bold uppercase tracking-wider">Tempo Limite</span>
-                  <span className="text-base font-black text-[#D4AF37]">{exam.time_limit_minutes} Minutos</span>
+                  <span className="text-base font-black text-[#1877F2]">{exam.time_limit_minutes} Minutos</span>
                 </div>
                 <div>
                   <span className="text-slate-400 block font-bold uppercase tracking-wider">Nota Mínima</span>
@@ -305,7 +307,7 @@ export const ExamModal: React.FC<ExamModalProps> = ({
 
                         <button
                           onClick={handleStartExam}
-                          className="w-full bg-[#D4AF37] hover:bg-[#F5D77A] text-white font-bold py-3.5 px-6 rounded-2xl text-sm transition shadow-sm flex items-center justify-center gap-2 active:scale-98 cursor-pointer"
+                          className="w-full bg-[#1877F2] hover:bg-[#1669d8] text-white font-bold py-3.5 px-6 rounded-2xl text-sm transition shadow-sm flex items-center justify-center gap-2 active:scale-98 cursor-pointer"
                         >
                           <FileText className="w-4 h-4 text-[#FFC20E]" />
                           <span>Fazer Exame Online no Portal</span>
@@ -358,7 +360,7 @@ export const ExamModal: React.FC<ExamModalProps> = ({
                         onClick={() => handleSelectAnswer(currentQ.id, opt)}
                         className={`w-full text-left p-5 rounded-2xl border-2 transition-all flex items-center justify-between ${
                           isSelected
-                            ? 'border-[#D4AF37] bg-blue-50/50 text-[#D4AF37] font-black'
+                            ? 'border-[#1877F2] bg-blue-50/50 text-[#D4AF37] font-black'
                             : 'border-slate-200 hover:border-slate-300 text-slate-700 font-bold bg-slate-50/50'
                         }`}
                       >
@@ -453,20 +455,21 @@ export const ExamModal: React.FC<ExamModalProps> = ({
 
             <div className="space-y-1">
               <h3 className="text-2xl font-black text-slate-900">
-                {attemptResult.passed ? 'Parabéns, Exame Aprovado!' : 'Exame Não Aprovado'}
+                {attemptResult.review_status === 'pending' ? 'Respostas enviadas para avaliação' : attemptResult.passed ? 'Parabéns, Exame Aprovado!' : 'Exame Não Aprovado'}
               </h3>
               <p className="text-sm text-slate-600">
-                Pontuação: <strong>{attemptResult.percentage}%</strong> ({attemptResult.score} de {attemptResult.total_points} pontos).
+                {attemptResult.review_status === 'pending' ? 'A tua nota provisória foi calculada. As respostas escritas serão avaliadas pela empresa antes da divulgação do resultado final.' : <>Pontuação: <strong>{attemptResult.percentage}%</strong> ({attemptResult.score} de {attemptResult.total_points} pontos).</>}
               </p>
             </div>
 
             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-1">
               <p>Tempo utilizado: {Math.round(attemptResult.time_spent_seconds / 60)} minutos</p>
               <p>Nota mínima exigida: {exam.passing_score}%</p>
+              {attemptResult.review_status === 'pending' && <p className="font-bold text-[#1877F2]">Estado: Em avaliação manual</p>}
             </div>
 
             <div className="space-y-2.5 pt-4">
-              {attemptResult && onOpenReview && (
+              {attemptResult && attemptResult.review_status !== 'pending' && onOpenReview && (
                 <button
                   onClick={() => { onClose(); onOpenReview(attemptResult); }}
                   className="w-full bg-[#D4AF37] hover:bg-[#F5D77A] text-white font-bold py-3.5 rounded-xl text-xs transition flex items-center justify-center gap-2 shadow-sm"
@@ -475,10 +478,10 @@ export const ExamModal: React.FC<ExamModalProps> = ({
                 </button>
               )}
 
-              {attemptResult.passed && onOpenCertificate && (
+              {attemptResult.passed === true && attemptResult.review_status !== 'pending' && onOpenCertificate && (
                 <button
                   onClick={() => { onClose(); onOpenCertificate(attemptResult); }}
-                  className="w-full bg-[#FFC20E] hover:bg-amber-400 text-slate-950 font-bold py-3.5 rounded-xl text-xs transition flex items-center justify-center gap-2 shadow-sm"
+                  className="w-full bg-[#1877F2] hover:bg-[#1669d8] text-white font-bold py-3.5 rounded-xl text-xs transition flex items-center justify-center gap-2 shadow-sm"
                 >
                   <Award className="w-4 h-4" /> Ver Certificado Oficial de Aprovação
                 </button>
