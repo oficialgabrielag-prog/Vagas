@@ -31,8 +31,9 @@ export function CompaniesBrowser({ onSelectCompany }: { onSelectCompany?: (compa
         ]);
         if (companiesResult.error) console.warn("Empresas registadas:", companiesResult.error.message);
         if (directoryResult.error) console.warn("Diretório de empresas:", directoryResult.error.message);
+        const publicEmployerIds = new Set((directoryResult.data || []).map((profile: any) => profile.id));
         const merged = new Map<string, any>();
-        (companiesResult.data || []).forEach((company: any) => {
+        (companiesResult.data || []).filter((company: any) => publicEmployerIds.has(company.user_id || company.id)).forEach((company: any) => {
           const key = company.user_id || company.id;
           if (key) merged.set(key, {
             ...company,
