@@ -50,6 +50,14 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   const [attempts, setAttempts] = useState<ExamAttempt[]>(StoreService.getExamAttempts());
   const [notifications, setNotifications] = useState(StoreService.getNotifications(currentUser.id));
 
+  useEffect(() => {
+    let active = true;
+    StoreService.fetchRecruitmentExamAttempts(currentUser.role === 'candidate' ? currentUser.id : undefined)
+      .then(remoteAttempts => { if (active) setAttempts(remoteAttempts); })
+      .catch(() => {});
+    return () => { active = false; };
+  }, [currentUser.id, currentUser.role]);
+
   // Realtime subscription for applications
   useEffect(() => {
     if (currentUser.role !== 'employer') return;
