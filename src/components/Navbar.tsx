@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import {
   BriefcaseBusiness,
   Search,
@@ -22,7 +22,6 @@ import {
   Smartphone,
   Home,
   Award,
-  ExternalLink,
   Sparkles,
 } from "lucide-react";
 import { UserProfile } from "../lib/types";
@@ -84,8 +83,6 @@ export function Navbar({
 }: NavbarProps) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [avatarError, setAvatarError] = useState(false);
-  const [plansDockVisible, setPlansDockVisible] = useState(false);
-  const touchStartY = useRef<number | null>(null);
 
   const resolvedUser = user ?? currentUser ?? null;
   const resolvedProfile = profile ?? resolvedUser;
@@ -110,32 +107,6 @@ export function Navbar({
   useEffect(() => {
     setAvatarError(false);
   }, [avatarUrl, resolvedMode]);
-  useEffect(() => {
-    const onTouchStart = (event: TouchEvent) => {
-      touchStartY.current = event.touches[0]?.clientY ?? null;
-    };
-    const onTouchEnd = (event: TouchEvent) => {
-      if (touchStartY.current === null) return;
-      const delta = (event.changedTouches[0]?.clientY ?? touchStartY.current) - touchStartY.current;
-      if (delta > 28) setPlansDockVisible(true);
-      else if (delta < -28) setPlansDockVisible(false);
-      touchStartY.current = null;
-    };
-    const onWheel = (event: WheelEvent) => {
-      if (event.deltaY < -8) setPlansDockVisible(true);
-      else if (event.deltaY > 8) setPlansDockVisible(false);
-    };
-    window.addEventListener("touchstart", onTouchStart, { passive: true });
-    window.addEventListener("touchend", onTouchEnd, { passive: true });
-    window.addEventListener("wheel", onWheel, { passive: true });
-    return () => {
-      window.removeEventListener("touchstart", onTouchStart);
-      window.removeEventListener("touchend", onTouchEnd);
-      window.removeEventListener("wheel", onWheel);
-    };
-  }, []);
-
-
   const handleBrandClick = () => {
     if (setCurrentTab) {
       setCurrentTab("home");
@@ -325,54 +296,14 @@ export function Navbar({
           <button type="button" onClick={() => navigateTo("featured")} className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-blue-50 px-3.5 py-2 text-xs font-extrabold text-[#0866FF] hover:bg-blue-100">
             <Sparkles size={14} /> Destaques
           </button>
+          <button type="button" onClick={() => navigateTo("plans")} className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-blue-100 bg-white px-3.5 py-2 text-xs font-extrabold text-slate-700 hover:border-blue-300 hover:text-[#0866FF]">
+            <Award size={14} /> Planos
+          </button>
           <button type="button" onClick={() => navigateTo("members")} className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-blue-100 bg-white px-3.5 py-2 text-xs font-extrabold text-slate-700 hover:border-blue-300 hover:text-[#0866FF]">
             <Users size={14} /> Todos os membros
           </button>
         </div>
       </header>
-
-      <div
-        aria-hidden={!plansDockVisible}
-        className={`fixed inset-x-0 bottom-0 z-[900] px-2 pb-[max(10px,env(safe-area-inset-bottom))] transition-all duration-300 ease-out ${plansDockVisible ? "translate-y-0 opacity-100" : "translate-y-[115%] opacity-0 pointer-events-none"}`}
-      >
-        <div className="mx-auto max-w-5xl overflow-hidden rounded-2xl border border-blue-100 bg-white/95 shadow-[0_12px_40px_rgba(15,23,42,.18)] backdrop-blur-xl">
-          <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-3 py-2">
-            <div className="min-w-0">
-              <p className="text-[10px] font-black uppercase tracking-[.14em] text-[#0866FF]">Planos CuneneVagas</p>
-              <p className="truncate text-xs font-bold text-slate-800">Mais visibilidade para o teu negócio</p>
-            </div>
-            <button type="button" onClick={() => setPlansDockVisible(false)} className="shrink-0 rounded-lg px-2.5 py-1.5 text-[11px] font-bold text-slate-500 hover:bg-slate-100" aria-label="Ocultar planos">Ocultar</button>
-          </div>
-          <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto p-3">
-            {[
-              { name: "Destaque 24h", price: "500 Kz", image: "https://images.pexels.com/photos/36551042/pexels-photo-36551042.jpeg?cs=srgb&dl=pexels-ramyphotographer-36551042.jpg&fm=jpg" },
-              { name: "Destaque 7 dias", price: "2.000 Kz", image: "https://images.pexels.com/photos/6132652/pexels-photo-6132652.jpeg?cs=srgb&dl=pexels-aderawilson-6132652.jpg&fm=jpg" },
-              { name: "Loja Pro 30 dias", price: "5.000 Kz", image: "https://images.pexels.com/photos/20209020/pexels-photo-20209020.jpeg?cs=srgb&dl=pexels-kangangaphoto243-20209020.jpg&fm=jpg" },
-              { name: "Campanha 7 dias", price: "10.000 Kz", image: "https://images.pexels.com/photos/7793635/pexels-photo-7793635.jpeg?cs=srgb&dl=pexels-yankrukov-7793635.jpg&fm=jpg" },
-            ].map((plan) => (
-              <button
-                key={plan.name}
-                type="button"
-                onClick={() => { navigateTo("marketplace"); setPlansDockVisible(false); }}
-                className="group flex w-[228px] shrink-0 snap-start items-center gap-3 rounded-2xl border border-blue-100 bg-white p-2.5 text-left shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-[#0866FF] hover:shadow-md focus:outline-none focus:ring-2 focus:ring-blue-300"
-              >
-                <img
-                  src={plan.image}
-                  alt="Fotografia ilustrativa do plano"
-                  loading="lazy"
-                  className="h-[76px] w-[82px] shrink-0 rounded-xl border border-slate-100 object-cover"
-                />
-                <span className="min-w-0 flex-1">
-                  <span className="mb-1 block text-[9px] font-black uppercase tracking-wider text-[#0866FF]">Plano de divulgação</span>
-                  <span className="block whitespace-normal text-xs font-extrabold leading-snug text-slate-800">{plan.name}</span>
-                  <span className="mt-1 block text-sm font-black text-[#0866FF]">{plan.price}</span>
-                  <span className="mt-1 inline-flex items-center gap-1 text-[10px] font-bold text-slate-500 group-hover:text-[#0866FF]">Ver detalhes <ExternalLink size={11} /></span>
-                </span>
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
 
       {/* Menu Secundário Elegante (Black & Gold Drawer) */}
       {drawerOpen && authenticated && (
@@ -430,6 +361,7 @@ export function Navbar({
                   { id: "jobs", label: "Vagas de Emprego", icon: Briefcase },
                   { id: "companies", label: "Empresas", icon: Building2 },
                   { id: "marketplace", label: "Marketplace", icon: ShoppingBag },
+                  { id: "plans", label: "Planos e Divulgação", icon: Award },
                   { id: "community", label: "Comunidade / Feed", icon: Users },
                   { id: "featured", label: "Destaques", icon: Sparkles },
                   { id: "members", label: "Todos os membros", icon: Users },
