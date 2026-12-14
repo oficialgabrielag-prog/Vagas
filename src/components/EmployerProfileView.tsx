@@ -283,7 +283,7 @@ export const EmployerProfileView: React.FC<EmployerProfileViewProps> = ({
       setCompanyRatings(ratings);
       const sum = ratings.reduce((acc, r) => acc + r.rating, 0);
       setRatingStats({
-        average: ratings.length > 0 ? Number((sum / ratings.length).toFixed(1)) : 5.0,
+        average: ratings.length > 0 ? Number((sum / ratings.length).toFixed(1)) : 0,
         count: ratings.length
       });
     });
