@@ -1560,7 +1560,6 @@ export const StoreService = {
 
       const allRemote = [...remoteJobs, ...legacyJobs];
       const uniqueRemote = Array.from(new Map(allRemote.map(job => [job.id, job])).values());
-      const remoteIds = new Set(uniqueRemote.map(job => job.id));
       const merged = uniqueRemote.sort((a, b) =>
         new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime()
       );
@@ -1635,7 +1634,6 @@ export const StoreService = {
           } as MarketplaceProduct;
         });
 
-      const remoteIds = new Set(remoteProds.map(p => p.id));
       const merged = remoteProds;
 
       safeSetItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(merged));
