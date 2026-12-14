@@ -656,7 +656,11 @@ export function App() {
             ) : (
               <>
                 {currentUser && <PlatformExamsCatalog onOpenExam={handleOpenExam} />}
-                <ExamsCenter session={currentUser ? { user: { id: currentUser.id, email: currentUser.email } } : undefined} />
+                <ExamsCenter
+              session={currentUser ? { user: { id: currentUser.id, email: currentUser.email } } : undefined}
+              canManage={!!currentUser && StoreService.isAdmin(currentUser)}
+              onOpenExam={(exam) => handleOpenExam(exam)}
+            />
               </>
             )}
           </div>
