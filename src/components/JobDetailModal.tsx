@@ -447,7 +447,7 @@ export const JobDetailModal: React.FC<JobDetailModalProps> = ({
                       type="button"
                       onClick={() => {
                         onClose();
-                        onOpenExam(job.exam!, 'pending-app', job);
+                        onOpenExam(job.exam!, submittedApplicationId || 'pending-app', job);
                       }}
                       className="bg-[#0866FF] hover:bg-[#0554D8] text-white font-bold px-4 py-3 rounded-xl text-xs sm:text-sm transition shadow flex items-center justify-center gap-2 cursor-pointer"
                     >
