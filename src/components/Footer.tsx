@@ -139,7 +139,7 @@ export const Footer: React.FC<FooterProps> = ({
                     <ChevronLeft className="w-4 h-4" />
                   </button>
 
-                  <div className="flex items-center gap-2.5 overflow-hidden">
+                  <div className="cv-candidate-marquee-track flex items-center gap-2.5 overflow-hidden">
                     {visibleCandidates.map((cand) => {
                       const avatar = cand.avatar_url && !failedAvatars[cand.id] ? cand.avatar_url : '';
                       const name = cand.full_name || 'Candidato';
