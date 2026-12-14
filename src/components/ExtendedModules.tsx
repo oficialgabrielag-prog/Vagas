@@ -34,67 +34,28 @@ export function CompaniesBrowser({ onSelectCompany }: { onSelectCompany?: (compa
 
         const { data, error } = await query;
 
-        if (!error && data && data.length > 0) {
-          if (alive) setCompanies(data);
-        } else {
-          // Fallback gracioso com perfis de empresas registadas
-          const { data: profs } = await supabase
-            .from("profiles")
-            .select("*")
-            .eq("role", "empresa")
-            .limit(30);
-
-          if (profs && profs.length > 0 && alive) {
-            setCompanies(
-              profs.map((p) => ({
-                id: p.id,
-                name: p.full_name || "Empresa do Cunene",
-                slogan: p.bio || "Empresa registada na província do Cunene",
-                logo_url: p.avatar_url,
-                municipio: p.municipio || "Ondjiva",
-                setor: "Comércio & Serviços",
-                phone: p.phone || p.whatsapp || "+244 923 000 000",
-                whatsapp: p.whatsapp || p.phone,
-                verified: true,
-              }))
-            );
-          } else if (alive) {
-            setCompanies([
-              {
-                id: "emp-cunene-log",
-                name: "Logística & Distribuição Trans-Cunene",
-                slogan: "Transporte de cargas, entreposto aduaneiro e logística na fronteira de Santa Clara.",
-                logo_url: "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?w=150",
-                municipio: "Namacunde",
-                setor: "Logística & Transporte",
-                phone: "+244 923 111 222",
-                whatsapp: "+244 923 111 222",
-                verified: true,
-              },
-              {
-                id: "emp-ondjiva-tech",
-                name: "Ondjiva Soluções Tecnológicas",
-                slogan: "Instalação de redes, suporte informático e consultoria digital no Cunene.",
-                logo_url: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=150",
-                municipio: "Ondjiva",
-                setor: "Tecnologia & Informática",
-                phone: "+244 934 555 777",
-                whatsapp: "+244 934 555 777",
-                verified: true,
-              },
-              {
-                id: "emp-agro-cuanhama",
-                name: "Cooperativa Agro-Pecuária do Cuanhama",
-                slogan: "Produção pecuária, cereais e abastecimento alimentar para toda a província.",
-                logo_url: "https://images.unsplash.com/photo-1500937386664-56d1dfef3854?w=150",
-                municipio: "Cuanhama",
-                setor: "Agricultura & Pecuária",
-                phone: "+244 912 333 444",
-                whatsapp: "+244 912 333 444",
-                verified: true,
-              },
-            ]);
-          }
+        if (error) throw error;
+        if (alive) setCompanies(data || []);
+        // Complementar apenas com contas empresariais reais, sem inventar contactos ou selos.
+        const { data: directory, error: directoryError } = await supabase
+          .from("public_user_directory")
+          .select("id,role,display_name,municipality,created_at,avatar_url,bio,email_verified")
+          .eq("role", "empresa")
+          .order("created_at", { ascending: false });
+        if (directoryError) throw directoryError;
+        if (alive && directory?.length) {
+          setCompanies((current) => {
+            const merged = new Map(current.map((c: any) => [c.user_id || c.id, c]));
+            directory.forEach((p: any) => {
+              if (!merged.has(p.id)) merged.set(p.id, {
+                id: p.id, user_id: p.id, name: p.display_name,
+                slogan: p.bio || "", logo_url: p.avatar_url || "",
+                municipio: p.municipality || "", verified: false,
+                email_verified: p.email_verified === true
+              });
+            });
+            return Array.from(merged.values());
+          });
         }
       } catch (err) {
         console.warn("Erro ao buscar empresas:", err);
@@ -169,11 +130,11 @@ export function CompaniesBrowser({ onSelectCompany }: { onSelectCompany?: (compa
               </div>
 
               <p style={{ margin: "6px 0", fontSize: 13, color: "#d1c8b8", lineHeight: 1.45 }}>
-                {String(compDesc).slice(0, 140)}
+                {compDesc ? String(compDesc).slice(0, 140) : "Sem descrição"}
               </p>
 
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "auto", paddingTop: 8 }}>
-                <span className="cv-badge-gold">✓ Empresa Verificada</span>
+                <span className={comp.verified ? "cv-badge-blue" : "cv-badge-neutral"}>{comp.verified ? "✓ Empresa verificada" : "Conta empresarial"}</span>
                 <button
                   className="cv-outline-button"
                   style={{ padding: "6px 12px", fontSize: 11 }}
@@ -198,7 +159,7 @@ export function CompaniesBrowser({ onSelectCompany }: { onSelectCompany?: (compa
 
             {/* Capa e Logo */}
             <div style={{ height: 180, background: "#16130d", borderRadius: 14, overflow: "hidden", marginBottom: 16 }}>
-              <img src={selected.cover_url || "https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=800"} alt="Capa" style={{ width: "100%", height: "100%", objectFit: "cover", opacity: 0.7 }} />
+              {selected.cover_url ? <img src={selected.cover_url} alt="Capa" style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : null}
             </div>
             
             <div style={{ display: "flex", alignItems: "flex-end", gap: 16, marginTop: -60, paddingLeft: 20, marginBottom: 16 }}>
@@ -217,7 +178,7 @@ export function CompaniesBrowser({ onSelectCompany }: { onSelectCompany?: (compa
             </div>
 
             <p style={{ color: "#e5ded2", fontSize: 14, lineHeight: 1.6, padding: "0 20px" }}>
-              {selected.description || selected.slogan || "Empresa ativa e comprometida com o crescimento económico da província do Cunene."}
+              {selected.description || selected.slogan || "Sem descrição disponível."}
             </p>
 
             <div style={{ background: "#16130d", border: "1px solid #362914", borderRadius: 10, padding: 14, margin: "14px 20px" }}>
@@ -270,17 +231,15 @@ export function CandidatesBrowser({ onSelectCandidate }: { onSelectCandidate?: (
       setLoading(true);
       try {
         const { data, error } = await supabase
-          .from("profiles")
-          .select("*")
-          .or("role.eq.candidato,role.is.null")
-          .order("created_at", { ascending: false })
-          .limit(60);
-
-        if (!error && data && alive) {
-          setCandidates(data);
-        } else if (alive) {
-          setCandidates([]);
-        }
+          .from("public_user_directory")
+          .select("id,role,display_name,municipality,created_at,avatar_url,profession,skills,bio,email_verified")
+          .eq("role", "candidato")
+          .order("created_at", { ascending: false });
+        if (error) throw error;
+        if (alive) setCandidates((data || []).map((p: any) => ({
+          ...p, full_name: p.display_name, municipio: p.municipality,
+          verified: false, email_verified: p.email_verified === true
+        })));
       } catch (err) {
         console.warn("Erro ao buscar candidatos:", err);
       } finally {
@@ -336,9 +295,9 @@ export function CandidatesBrowser({ onSelectCandidate }: { onSelectCandidate?: (
       <div className="cv-candidates-grid">
         {filtered.map((cand) => {
           const name = cand.full_name || "Candidato";
-          const prof = cand.profession || "Profissional CuneneVagas";
-          const loc = cand.municipio || "Cunene";
-          const skills = Array.isArray(cand.skills) ? cand.skills : ["Qualificado", "Disponível"];
+          const prof = cand.profession || "Profissão não informada";
+          const loc = cand.municipio || "Localização não informada";
+          const skills = Array.isArray(cand.skills) ? cand.skills : [];
 
           return (
             <article className="cv-candidate-card" key={cand.id}>
@@ -361,7 +320,7 @@ export function CandidatesBrowser({ onSelectCandidate }: { onSelectCandidate?: (
               </div>
 
               <p style={{ margin: "4px 0 8px", fontSize: 12, color: "#d1c8b8", lineHeight: 1.45 }}>
-                {String(cand.bio || "Profissional com perfil ativo na plataforma oficial do Cunene.").slice(0, 110)}
+                {String(cand.bio || "Sem resumo profissional.").slice(0, 110)}
               </p>
 
               <div className="cv-skills-row">
@@ -373,7 +332,7 @@ export function CandidatesBrowser({ onSelectCandidate }: { onSelectCandidate?: (
               </div>
 
               <div style={{ marginTop: "auto", paddingTop: 10, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <span className="cv-badge-gold">✓ Perfil Ativo</span>
+                <span className="cv-badge-neutral">{cand.email_verified ? "Email confirmado" : "Conta registada"}</span>
                 <button
                   className="cv-outline-button"
                   style={{ padding: "6px 12px", fontSize: 11 }}
@@ -408,7 +367,7 @@ export function CandidatesBrowser({ onSelectCandidate }: { onSelectCandidate?: (
                 </div>
               )}
               <div>
-                <span className="cv-badge-gold">Candidato Verificado</span>
+                <span className="cv-badge-neutral">{selected.email_verified ? "Email confirmado" : "Conta registada"}</span>
                 <h2 style={{ margin: "4px 0 2px", color: "var(--gold-light)", fontSize: 20 }}>
                   {selected.full_name || "Candidato"}
                 </h2>
@@ -419,7 +378,7 @@ export function CandidatesBrowser({ onSelectCandidate }: { onSelectCandidate?: (
             </div>
 
             <p style={{ color: "#e5ded2", fontSize: 13, lineHeight: 1.6 }}>
-              {selected.bio || "Candidato cadastrado para oportunidades de trabalho e estágios profissionais."}
+              {selected.bio || "Sem resumo profissional disponível."}
             </p>
 
             {selected.exam_title && (
