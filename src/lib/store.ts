@@ -1718,7 +1718,7 @@ export const StoreService = {
       const remoteJobs: Job[] = rawData.map((row: any) => {
         let meta: any = {};
         let description = row.descricao || row.description || '';
-        const metaMatch = description.match(/<!--META:([\\s\\S]*?)-->/);
+        const metaMatch = description.match(/<!--META:([\s\S]*?)-->/);
         if (metaMatch) {
           try { meta = JSON.parse(metaMatch[1]); description = description.replace(metaMatch[0], '').trim(); } catch {}
         }
@@ -1734,7 +1734,7 @@ export const StoreService = {
           company_logo: row.company_logo || meta.company_logo || profile?.avatar_url || '',
           municipality: row.municipio || row.municipality || meta.municipality || 'Ondjiva',
           category: meta.category || row.categoria || row.category || 'Outros',
-          requirements: Array.isArray(meta.requirements) ? meta.requirements : (typeof row.requisitos === 'string' ? row.requisitos.split('\\n').filter(Boolean) : []),
+          requirements: Array.isArray(meta.requirements) ? meta.requirements : (typeof row.requisitos === 'string' ? row.requisitos.split('\n').filter(Boolean) : []),
           benefits: Array.isArray(meta.benefits) ? meta.benefits : [],
           vacancies_count: meta.vacancies_count || 1,
           contract_type: row.tipo_contrato || meta.contract_type || 'Tempo Inteiro',
