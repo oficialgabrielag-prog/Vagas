@@ -239,7 +239,7 @@ export const JobDetailModal: React.FC<JobDetailModalProps> = ({
       />
       <div className="bg-white rounded-3xl shadow-2xl w-full max-w-3xl overflow-hidden border border-slate-100 my-8">
         {/* Header Banner */}
-        <div className="bg-[#D4AF37] p-6 text-white relative">
+        <div className="bg-[#0866FF] p-6 text-white relative">
           <button
             onClick={onClose}
             className="absolute top-4 right-4 text-white/80 hover:text-white p-1 rounded-lg hover:bg-white/10 transition"
@@ -248,7 +248,7 @@ export const JobDetailModal: React.FC<JobDetailModalProps> = ({
           </button>
           
           <div className="flex items-start gap-4">
-            <div className="w-16 h-16 bg-white rounded-2xl flex items-center justify-center shadow-md shrink-0 text-[#D4AF37] font-bold text-2xl overflow-hidden">
+            <div className="w-16 h-16 bg-white rounded-2xl flex items-center justify-center shadow-md shrink-0 text-[#0866FF] font-bold text-2xl overflow-hidden">
               {job.company_logo ? (
                 <img src={job.company_logo} alt={job.company_name} className="w-full h-full object-cover" />
               ) : (
@@ -257,7 +257,7 @@ export const JobDetailModal: React.FC<JobDetailModalProps> = ({
             </div>
             <div>
               <div className="flex items-center gap-2 mb-2">
-                <span className="bg-[#FFC20E] text-slate-900 font-semibold text-xs px-2.5 py-1 rounded-full">
+                <span className="bg-[#DBEAFE] text-slate-900 font-semibold text-xs px-2.5 py-1 rounded-full">
                   {job.category}
                 </span>
                 {job.has_exam && (
@@ -289,7 +289,7 @@ export const JobDetailModal: React.FC<JobDetailModalProps> = ({
                 className={`text-slate-200 text-sm font-medium flex items-center gap-1 mt-1 transition ${onSelectCompany ? 'hover:text-white hover:underline cursor-pointer' : ''}`}
                 title="Ver perfil da empresa"
               >
-                <Building className="w-4 h-4 text-[#FFC20E]" /> {job.company_name}
+                <Building className="w-4 h-4 text-[#DBEAFE]" /> {job.company_name}
               </p>
             </div>
           </div>
@@ -298,19 +298,19 @@ export const JobDetailModal: React.FC<JobDetailModalProps> = ({
         {/* Quick Info bar */}
         <div className="bg-slate-50 px-6 py-4 border-b border-slate-200 grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs font-medium text-slate-600">
           <div className="flex items-center gap-1.5">
-            <MapPin className="w-4 h-4 text-[#D4AF37]" />
+            <MapPin className="w-4 h-4 text-[#0866FF]" />
             <span>{job.municipality}</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <Briefcase className="w-4 h-4 text-[#D4AF37]" />
+            <Briefcase className="w-4 h-4 text-[#0866FF]" />
             <span>{job.contract_type}</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <DollarSign className="w-4 h-4 text-[#D4AF37]" />
+            <DollarSign className="w-4 h-4 text-[#0866FF]" />
             <span>{job.salary_min && job.salary_max ? `${job.salary_min.toLocaleString()} - ${job.salary_max.toLocaleString()} ${job.salary_currency}` : 'A combinar'}</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <Calendar className="w-4 h-4 text-[#D4AF37]" />
+            <Calendar className="w-4 h-4 text-[#0866FF]" />
             <span>{new Date(job.created_at).toLocaleDateString('pt-AO')}</span>
           </div>
         </div>
@@ -325,14 +325,14 @@ export const JobDetailModal: React.FC<JobDetailModalProps> = ({
 
           {existingApp ? (
             <div className="bg-slate-50 p-6 rounded-3xl border border-slate-200 space-y-4 text-center">
-              <CheckCircle2 className="w-12 h-12 text-[#D4AF37] mx-auto" />
+              <CheckCircle2 className="w-12 h-12 text-[#0866FF] mx-auto" />
               <h3 className="text-lg font-bold text-slate-900">Candidatura Submetida</h3>
-              <p className="text-sm text-slate-600">Estado atual: <strong className="text-[#D4AF37]">{existingApp.status}</strong></p>
+              <p className="text-sm text-slate-600">Estado atual: <strong className="text-[#0866FF]">{existingApp.status}</strong></p>
               
               {existingApp.exam_score !== undefined && (
                 <div className="bg-white p-4 rounded-2xl border border-slate-200 inline-block text-left">
                   <span className="text-xs text-slate-400 block font-bold">Resultado do Exame Técnico</span>
-                  <span className="text-base font-black text-[#D4AF37]">{existingApp.exam_score}% ({existingApp.exam_passed ? 'Aprovado' : 'Não Aprovado'})</span>
+                  <span className="text-base font-black text-[#0866FF]">{existingApp.exam_score}% ({existingApp.exam_passed ? 'Aprovado' : 'Não Aprovado'})</span>
                 </div>
               )}
 
@@ -378,7 +378,7 @@ export const JobDetailModal: React.FC<JobDetailModalProps> = ({
                       }}
                       className="bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold px-4 py-3 rounded-xl text-xs sm:text-sm transition flex items-center justify-center gap-2 cursor-pointer"
                     >
-                      <FileText className="w-4 h-4 text-[#D4AF37]" />
+                      <FileText className="w-4 h-4 text-[#0866FF]" />
                       <span>{existingApp.exam_score !== undefined ? 'Rever no Portal' : 'Fazer no Portal'}</span>
                     </button>
                   </div>
@@ -430,9 +430,9 @@ export const JobDetailModal: React.FC<JobDetailModalProps> = ({
                         onClose();
                         onOpenExam(job.exam!, 'pending-app', job);
                       }}
-                      className="bg-[#D4AF37] hover:bg-[#F5D77A] text-white font-bold px-4 py-3 rounded-xl text-xs sm:text-sm transition shadow flex items-center justify-center gap-2 cursor-pointer"
+                      className="bg-[#0866FF] hover:bg-[#0554D8] text-white font-bold px-4 py-3 rounded-xl text-xs sm:text-sm transition shadow flex items-center justify-center gap-2 cursor-pointer"
                     >
-                      <Award className="w-4 h-4 text-[#FFC20E]" />
+                      <Award className="w-4 h-4 text-[#DBEAFE]" />
                       <span>Fazer no Portal</span>
                     </button>
                   </div>
@@ -452,7 +452,7 @@ export const JobDetailModal: React.FC<JobDetailModalProps> = ({
                   <ul className="space-y-2">
                     {job.requirements.map((req, idx) => (
                       <li key={idx} className="flex items-start gap-2 text-sm text-slate-600">
-                        <CheckCircle2 className="w-4 h-4 text-[#D4AF37] shrink-0 mt-0.5" />
+                        <CheckCircle2 className="w-4 h-4 text-[#0866FF] shrink-0 mt-0.5" />
                         <span>{req}</span>
                       </li>
                     ))}
@@ -507,14 +507,14 @@ export const JobDetailModal: React.FC<JobDetailModalProps> = ({
                 </div>
               ) : !currentUser ? (
                 <div className="border-t border-slate-200 pt-6 mt-6 bg-blue-50/70 p-8 rounded-3xl text-center space-y-3 border border-blue-100">
-                  <h4 className="font-extrabold text-[#D4AF37] text-base">Candidatura Profissional</h4>
+                  <h4 className="font-extrabold text-[#0866FF] text-base">Candidatura Profissional</h4>
                   <p className="text-xs text-slate-600 max-w-md mx-auto">
                     Para se candidatar a esta oportunidade e realizar o teste de competências, inicie sessão ou crie uma conta gratuita.
                   </p>
                   <button
                     type="button"
                     onClick={onOpenAuth}
-                    className="bg-[#D4AF37] hover:bg-[#F5D77A] text-white font-extrabold px-6 py-3 rounded-xl text-xs transition shadow-md cursor-pointer active:scale-95"
+                    className="bg-[#0866FF] hover:bg-[#0554D8] text-white font-extrabold px-6 py-3 rounded-xl text-xs transition shadow-md cursor-pointer active:scale-95"
                   >
                     Iniciar Sessão para Candidatar-se
                   </button>
@@ -591,13 +591,13 @@ export const JobDetailModal: React.FC<JobDetailModalProps> = ({
                     {/* Real CV Upload (PDF/DOC) */}
                     <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-2">
                       <label className="block text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                        <FileText className="w-4 h-4 text-[#D4AF37]" />
+                        <FileText className="w-4 h-4 text-[#0866FF]" />
                         <span>Currículo (PDF, DOC ou DOCX) *</span>
                       </label>
 
                       <div className="flex items-center gap-3">
                         <label className="cursor-pointer bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 shadow-2xs">
-                          <Upload className="w-4 h-4 text-[#D4AF37]" />
+                          <Upload className="w-4 h-4 text-[#0866FF]" />
                           <span>{uploadingCv ? 'A enviar...' : 'Selecionar Arquivo'}</span>
                           <input
                             type="file"
@@ -630,14 +630,14 @@ export const JobDetailModal: React.FC<JobDetailModalProps> = ({
                         value={coverLetter}
                         onChange={e => setCoverLetter(e.target.value)}
                         placeholder="Explique brevemente porque é o candidato ideal..."
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#D4AF37]"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0866FF]"
                       />
                     </div>
 
                     <button
                       type="submit"
                       disabled={uploadingCv}
-                      className="w-full bg-[#D4AF37] hover:bg-[#F5D77A] text-white font-semibold py-3 rounded-xl text-sm transition shadow-md flex items-center justify-center gap-2 disabled:opacity-50"
+                      className="w-full bg-[#0866FF] hover:bg-[#0554D8] text-white font-semibold py-3 rounded-xl text-sm transition shadow-md flex items-center justify-center gap-2 disabled:opacity-50"
                     >
                       <Send className="w-4 h-4" />
                       <span>Submeter Candidatura com Snapshot</span>
