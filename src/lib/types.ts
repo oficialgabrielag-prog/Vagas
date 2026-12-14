@@ -159,7 +159,14 @@ export interface ExamAttempt {
   score: number;
   total_points: number;
   percentage: number;
-  passed: boolean;
+  passed: boolean | null;
+  review_status?: 'not_required' | 'pending' | 'reviewed';
+  provisional_score?: number;
+  provisional_percentage?: number;
+  final_score?: number | null;
+  final_percentage?: number | null;
+  review_published?: boolean;
+  reviewer_note?: string;
   time_spent_seconds: number;
   status: 'completed' | 'in_progress';
   is_simulated?: boolean; // True para testes simulados (não contabilizados em relatórios reais)
