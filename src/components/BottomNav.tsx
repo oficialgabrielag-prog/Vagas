@@ -44,11 +44,11 @@ export const BottomNav: React.FC<BottomNavProps> = ({
               key={item.id}
               onClick={() => triggerHaptic(item.id)}
               className={`flex flex-col items-center justify-center flex-1 py-1 transition-all ${
-                isActive ? 'text-[#F5D77A] font-bold' : 'text-slate-400 hover:text-slate-200'
+                isActive ? 'text-[#1877F2] font-bold' : 'text-slate-400 hover:text-slate-200'
               }`}
             >
               {isProfile && currentUser ? (
-                <div className={`p-0.5 rounded-full ${isActive ? 'ring-2 ring-[#D4AF37]' : ''}`}>
+                <div className={`p-0.5 rounded-full ${isActive ? 'ring-2 ring-[#1877F2]' : ''}`}>
                   <ProfileAvatar user={currentUser} size="xs" />
                 </div>
               ) : (
