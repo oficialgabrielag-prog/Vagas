@@ -3220,6 +3220,20 @@ export const StoreService = {
     }
   },
 
+  async startRecruitmentExamAttempt(examId: string, applicationId?: string): Promise<{ id: string; started_at: string; resumed: boolean }> {
+    const { data, error } = await supabase.rpc('start_recruitment_exam_attempt', {
+      p_exam_id: examId,
+      p_application_id: applicationId || null
+    });
+    if (error) throw error;
+    const result = typeof data === 'string' ? JSON.parse(data) : data;
+    return {
+      id: result.id,
+      started_at: result.started_at,
+      resumed: Boolean(result.resumed)
+    };
+  },
+
   // Exams - PRODUCTION SECURE LOGIC
   async submitExamAttempt(attemptData: Omit<ExamAttempt, 'id' | 'created_at' | 'passed' | 'percentage' | 'score' | 'total_points'>, answers: Record<string, string>, job: Job): Promise<ExamAttempt> {
     if (!job.exam) throw new Error('Exame não encontrado para esta vaga.');
