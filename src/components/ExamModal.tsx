@@ -256,7 +256,7 @@ export const ExamModal: React.FC<ExamModalProps> = ({
                     <h4 className="font-bold text-sm">Exame Oficial Realizado — Tentativa Única</h4>
                     <p className="text-xs text-amber-800 mt-1">
                       Conforme as normas oficiais da plataforma CuneneVagas, uma vez realizado o exame, não é permitido repetir a avaliação após submissão.
-                      Resultado obtido: <strong>{bestAttempt?.percentage}%</strong> ({bestAttempt?.passed ? 'Aprovado' : 'Não Aprovado'}).
+                      {bestAttempt?.review_status === 'released' ? <>Resultado final: <strong>{bestAttempt.final_percentage}%</strong> ({bestAttempt.final_passed ? 'Aprovado' : 'Não aprovado'}).</> : <>Nota provisória: <strong>{bestAttempt?.provisional_percentage ?? bestAttempt?.percentage}%</strong>. Aguardando validação final.</>}
                     </p>
                   </div>
                 </div>
