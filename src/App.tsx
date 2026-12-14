@@ -23,6 +23,7 @@ import { Footer } from './components/Footer';
 import { Home } from './pages/Home';
 import { JobsPage } from './pages/JobsPage';
 import { MarketplacePage } from './pages/MarketplacePage';
+import { PlansPage } from './pages/PlansPage';
 import { CommunityPage } from './pages/CommunityPage';
 import { CompaniesPage } from './pages/CompaniesPage';
 import { DashboardPage } from './pages/DashboardPage';
@@ -367,6 +368,10 @@ export function App() {
       title: 'Marketplace do Cunene — Produtos e Serviços Locais',
       description: 'Compra e vende produtos, equipamentos e serviços de empresas e profissionais locais no Cunene.'
     },
+    plans: {
+      title: 'Planos e Divulgação — CuneneVagas',
+      description: 'Conhece os planos de divulgação, promoção de produtos e Loja Profissional do CuneneVagas.'
+    },
     community: {
       title: 'Feed da Comunidade — CuneneVagas',
       description: 'Publicações, debates profissionais, novidades de emprego e negócios na comunidade do Cunene.'
@@ -518,6 +523,10 @@ export function App() {
             onSelectJob={(j) => setSelectedJob(j)}
             onSelectCompany={(c) => setSelectedCompany(c)}
           />
+        )}
+
+        {currentTab === 'plans' && (
+          <PlansPage currentUser={currentUser} products={products} />
         )}
 
         {currentTab === 'marketplace' && (
