@@ -4,15 +4,15 @@ interface AnimatedBrandLogoProps {
   mode?: 'periodic' | 'active';
   size?: 'sm' | 'md' | 'lg' | 'xl';
   textColor?: string;
-  goldColor?: string;
+  accentColor?: string;
   className?: string;
 }
 
 export const AnimatedBrandLogo: React.FC<AnimatedBrandLogoProps> = ({
   mode = 'periodic',
   size = 'md',
-  textColor = '#D4AF37',
-  goldColor = '#FFC20E',
+  textColor = '#1877F2',
+  accentColor = '#1877F2',
   className = ''
 }) => {
   const letters = [
@@ -22,11 +22,11 @@ export const AnimatedBrandLogo: React.FC<AnimatedBrandLogoProps> = ({
     { char: 'e', color: textColor, delay: '0.36s' },
     { char: 'n', color: textColor, delay: '0.48s' },
     { char: 'e', color: textColor, delay: '0.60s' },
-    { char: 'V', color: goldColor, delay: '0.72s' },
-    { char: 'a', color: goldColor, delay: '0.84s' },
-    { char: 'g', color: goldColor, delay: '0.96s' },
-    { char: 'a', color: goldColor, delay: '1.08s' },
-    { char: 's', color: goldColor, delay: '1.20s' },
+    { char: 'V', color: accentColor, delay: '0.72s' },
+    { char: 'a', color: accentColor, delay: '0.84s' },
+    { char: 'g', color: accentColor, delay: '0.96s' },
+    { char: 'a', color: accentColor, delay: '1.08s' },
+    { char: 's', color: accentColor, delay: '1.20s' },
   ];
 
   const sizeClasses = {
