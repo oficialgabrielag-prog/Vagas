@@ -1199,3 +1199,11 @@ body,#root{background:#fff;color:#172033}
 [class*="from-slate-900"],[class*="to-slate-900"],[class*="via-[#D4AF37]"]{background-image:none!important}
 [class*="bg-gradient-to-r"][class*="D4AF37"]{background:#1877F2!important;color:#fff!important}
 [class*="bg-slate-900"]{background-color:#1877F2!important;color:#fff!important}
+
+
+/* CuneneVagas: aproveitar melhor a largura e a altura disponíveis */
+.app-shell,.main-area{min-height:100dvh}
+.main-area{width:auto;min-width:0}
+.page-content{width:100%;max-width:1800px;margin-left:auto;margin-right:auto}
+.cv-light-page{min-height:100dvh;width:100%}
+@media(max-width:760px){.page-content{max-width:none;width:100%}.main-area{padding-bottom:max(74px,calc(74px + env(safe-area-inset-bottom)))}}
