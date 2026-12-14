@@ -22,48 +22,55 @@ export function CompaniesBrowser({ onSelectCompany }: { onSelectCompany?: (compa
     async function loadCompanies() {
       setLoading(true);
       try {
-        let query = supabase
-          .from("companies")
-          .select("*")
-          .order("created_at", { ascending: false })
-          .limit(50);
-
-        if (search.trim()) {
-          query = query.ilike("slogan", `%${search.trim()}%`);
-        }
-
-        const { data, error } = await query;
-
-        if (error) throw error;
-        if (alive) setCompanies(data || []);
-        // Complementar apenas com contas empresariais reais, sem inventar contactos ou selos.
-        const { data: directory, error: directoryError } = await supabase
-          .from("public_user_directory")
-          .select("id,role,display_name,municipality,created_at,avatar_url,bio,email_verified")
-          .eq("role", "empresa")
-          .order("created_at", { ascending: false });
-        if (directoryError) throw directoryError;
-        if (alive && directory?.length) {
-          setCompanies((current) => {
-            const merged = new Map(current.map((c: any) => [c.user_id || c.id, c]));
-            directory.forEach((p: any) => {
-              if (!merged.has(p.id)) merged.set(p.id, {
-                id: p.id, user_id: p.id, name: p.display_name,
-                slogan: p.bio || "", logo_url: p.avatar_url || "",
-                municipio: p.municipality || "", verified: false,
-                email_verified: p.email_verified === true
-              });
-            });
-            return Array.from(merged.values());
+        const [companiesResult, directoryResult] = await Promise.all([
+          supabase.from("companies").select("*").order("created_at", { ascending: false }),
+          supabase.from("public_user_directory")
+            .select("id,role,display_name,municipality,created_at,avatar_url,bio,email_verified")
+            .eq("role", "empresa")
+            .order("created_at", { ascending: false })
+        ]);
+        if (companiesResult.error) console.warn("Empresas registadas:", companiesResult.error.message);
+        if (directoryResult.error) console.warn("Diretório de empresas:", directoryResult.error.message);
+        const merged = new Map<string, any>();
+        (companiesResult.data || []).forEach((company: any) => {
+          const key = company.user_id || company.id;
+          if (key) merged.set(key, {
+            ...company,
+            name: company.name || company.full_name,
+            municipio: company.municipality || company.municipio || "",
+            setor: company.industry || company.setor || "",
+            verified: false
           });
-        }
+        });
+        (directoryResult.data || []).forEach((profile: any) => {
+          const existing = merged.get(profile.id) || {};
+          const name = profile.display_name || existing.name || "Novo membro";
+          merged.set(profile.id, {
+            ...existing,
+            id: profile.id,
+            user_id: profile.id,
+            name,
+            slogan: existing.slogan || profile.bio || "",
+            logo_url: existing.logo_url || profile.avatar_url || "",
+            municipio: profile.municipality || existing.municipio || "",
+            setor: existing.setor || existing.industry || "",
+            email_verified: profile.email_verified === true,
+            verified: false
+          });
+        });
+        if (alive) setCompanies(Array.from(merged.values()).filter((company: any) => {
+          if (!search.trim()) return true;
+          const term = search.toLowerCase().trim();
+          return [company.name, company.slogan, company.industry, company.setor]
+            .some(value => String(value || "").toLowerCase().includes(term));
+        }));
       } catch (err) {
-        console.warn("Erro ao buscar empresas:", err);
+        console.warn("Erro ao buscar empresas reais:", err);
+        if (alive) setCompanies([]);
       } finally {
         if (alive) setLoading(false);
       }
     }
-
     loadCompanies();
     return () => {
       alive = false;
@@ -109,9 +116,9 @@ export function CompaniesBrowser({ onSelectCompany }: { onSelectCompany?: (compa
       <div className="cv-companies-grid">
         {filteredCompanies.map((comp) => {
           const compName = comp.name || comp.slogan || comp.full_name || "Empresa Local";
-          const compDesc = comp.description || comp.slogan || "Empresa parceira CuneneVagas.";
-          const compLoc = comp.municipio || comp.location || "Cunene";
-          const compSector = comp.setor || comp.industry || "Comércio & Indústria";
+          const compDesc = comp.description || comp.slogan || "Sem descrição.";
+          const compLoc = comp.municipio || comp.location || "Localização não informada";
+          const compSector = comp.setor || comp.industry || "Setor não informado";
 
           return (
             <article className="cv-company-card" key={comp.id}>
@@ -134,7 +141,7 @@ export function CompaniesBrowser({ onSelectCompany }: { onSelectCompany?: (compa
               </p>
 
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "auto", paddingTop: 8 }}>
-                <span className={comp.verified ? "cv-badge-blue" : "cv-badge-neutral"}>{comp.verified ? "✓ Empresa verificada" : "Conta empresarial"}</span>
+                <span className={comp.verified ? "cv-badge-blue" : "cv-badge-neutral"}>{comp.email_verified ? "Email confirmado" : "Email por confirmar"}</span>
                 <button
                   className="cv-outline-button"
                   style={{ padding: "6px 12px", fontSize: 11 }}
@@ -372,7 +379,7 @@ export function CandidatesBrowser({ onSelectCandidate }: { onSelectCandidate?: (
                   {selected.full_name || "Candidato"}
                 </h2>
                 <p className="cv-muted" style={{ margin: 0 }}>
-                  {selected.profession || "Profissional"} · {selected.municipio || "Cunene"}
+                  {selected.profession || "Profissão não informada"} · {selected.municipio || "Localização não informada"}
                 </p>
               </div>
             </div>
