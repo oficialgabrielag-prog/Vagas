@@ -5,9 +5,9 @@
   color: #f5f1e7;
   background: #080807;
   font-synthesis: none;
-  --gold: #dcae43;
-  --gold-light: #f6d477;
-  --gold-dark: #805817;
+  --gold: #1877F2;
+  --gold-light: #5AA5FF;
+  --gold-dark: #166FE5;
   --panel: #11100d;
   --panel-2: #17140f;
   --border: rgba(220,174,67,.25);
@@ -100,7 +100,7 @@ button { cursor: pointer; }
   color: #171006;
   font-weight: 800;
   background: linear-gradient(110deg,#f2ce72,#b47b20);
-  box-shadow: 0 5px 18px #dcae4320;
+  box-shadow: 0 5px 18px #1877F220;
 }
 
 .nav-icon {
@@ -206,7 +206,7 @@ button { cursor: pointer; }
   bottom: -205px;
   border: 2px solid #e5b94d;
   border-radius: 50%;
-  box-shadow: 0 0 0 20px #dcae4310,0 0 0 42px #dcae4308;
+  box-shadow: 0 0 0 20px #1877F210,0 0 0 42px #1877F208;
 }
 
 .hero-content { position: relative; z-index: 1; max-width: 610px; }
@@ -249,7 +249,7 @@ button { cursor: pointer; }
   color: #1b1306;
   font-weight: 800;
   background: linear-gradient(110deg,#f6d77f,#bd852b);
-  box-shadow: 0 5px 15px #dcae4320;
+  box-shadow: 0 5px 15px #1877F220;
   transition: .2s;
   display: inline-flex;
   align-items: center;
@@ -747,7 +747,7 @@ button { cursor: pointer; }
   gap: 14px;
   padding: 16px 18px;
   background: linear-gradient(135deg, #1f180d, #0c0b08);
-  border: 1px solid var(--gold, #dcae43);
+  border: 1px solid var(--gold, #1877F2);
   border-radius: 14px;
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.9), 0 0 25px rgba(220, 174, 67, 0.25);
   cursor: pointer;
@@ -765,7 +765,7 @@ button { cursor: pointer; }
   height: 38px;
   border-radius: 50%;
   background: #312108;
-  border: 1px solid var(--gold, #dcae43);
+  border: 1px solid var(--gold, #1877F2);
   display: grid;
   place-items: center;
   flex-shrink: 0;
@@ -812,7 +812,7 @@ button { cursor: pointer; }
 
 .cv-toast-header strong {
   font-size: 14px;
-  color: var(--gold-light, #f6d477);
+  color: var(--gold-light, #5AA5FF);
   font-family: 'DM Sans', sans-serif;
   line-height: 1.2;
 }
@@ -863,7 +863,7 @@ button { cursor: pointer; }
   border-radius: 10px;
   border: 1px solid #4a3818;
   background: #14120e;
-  color: var(--gold, #dcae43);
+  color: var(--gold, #1877F2);
   display: grid;
   place-items: center;
   padding: 0;
@@ -872,12 +872,12 @@ button { cursor: pointer; }
 }
 
 .cv-notification-bell-btn:hover {
-  border-color: var(--gold, #dcae43);
+  border-color: var(--gold, #1877F2);
   background: #241b0d;
 }
 
 .cv-notification-bell-btn.has-unread {
-  border-color: var(--gold, #dcae43);
+  border-color: var(--gold, #1877F2);
   box-shadow: 0 0 12px rgba(220, 174, 67, 0.2);
 }
 
@@ -944,7 +944,7 @@ button { cursor: pointer; }
 
 .cv-notif-dropdown-header strong {
   font-size: 14px;
-  color: var(--gold-light, #f6d477);
+  color: var(--gold-light, #5AA5FF);
   display: block;
 }
 
@@ -956,7 +956,7 @@ button { cursor: pointer; }
 .cv-mark-read-btn {
   background: transparent;
   border: none;
-  color: var(--gold, #dcae43);
+  color: var(--gold, #1877F2);
   font-size: 11px;
   font-weight: 700;
   cursor: pointer;
@@ -981,7 +981,7 @@ button { cursor: pointer; }
 
 .cv-notif-empty span {
   font-size: 26px;
-  color: var(--gold, #dcae43);
+  color: var(--gold, #1877F2);
   display: block;
   margin-bottom: 6px;
 }
@@ -1023,7 +1023,7 @@ button { cursor: pointer; }
   height: 28px;
   border-radius: 50%;
   background: #2a1f0c;
-  color: var(--gold, #dcae43);
+  color: var(--gold, #1877F2);
   display: grid;
   place-items: center;
   font-size: 12px;
@@ -1051,7 +1051,7 @@ button { cursor: pointer; }
 }
 
 .cv-notif-item.unread .cv-notif-item-top strong {
-  color: var(--gold-light, #f6d477);
+  color: var(--gold-light, #5AA5FF);
 }
 
 .cv-notif-item-top small {
@@ -1075,10 +1075,10 @@ button { cursor: pointer; }
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--gold, #dcae43);
+  background: var(--gold, #1877F2);
   flex-shrink: 0;
   margin-top: 6px;
-  box-shadow: 0 0 8px var(--gold, #dcae43);
+  box-shadow: 0 0 8px var(--gold, #1877F2);
 }
 
 .cv-notif-dropdown-footer {
@@ -1091,7 +1091,7 @@ button { cursor: pointer; }
 .cv-notif-dropdown-footer button {
   background: transparent;
   border: none;
-  color: var(--gold, #dcae43);
+  color: var(--gold, #1877F2);
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
