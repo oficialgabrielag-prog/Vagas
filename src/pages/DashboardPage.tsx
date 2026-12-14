@@ -2017,8 +2017,8 @@ Data de Emissão: ${timestamp}
                                 }`}>
                                   {isSim ? 'Simulado de Treino' : 'Exame Oficial'}
                                 </span>
-                                <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase ${attempt.passed ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : 'bg-red-100 text-red-800 border border-red-200'}`}>
-                                  {attempt.passed ? 'Aprovado' : 'Não Aprovado'}
+                                <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase ${attempt.review_status !== 'released' ? 'bg-blue-100 text-blue-800 border border-blue-200' : attempt.final_passed ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : 'bg-red-100 text-red-800 border border-red-200'}`}>
+                                  {attempt.review_status !== 'released' ? 'Aguardando validação' : attempt.final_passed ? 'Aprovado' : 'Não aprovado'}
                                 </span>
                               </div>
                               <p className="text-xs text-slate-500 mt-1">
