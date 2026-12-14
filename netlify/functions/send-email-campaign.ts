@@ -84,7 +84,7 @@ export const handler = async (event: any) => {
     }
 
     const validRecipients = recipients.filter((r: any) =>
-      r?.user_id && typeof r.email === 'string' && /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(r.email)
+      r?.user_id && typeof r.email === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(r.email)
     );
     if (!validRecipients.length) {
       await supabase.from('email_campaigns').update({ status: 'no_recipients' }).eq('id', campaignId);
