@@ -1898,7 +1898,7 @@ Data de Emissão: ${timestamp}
                 const job = allJobs.find(j => j.id === app.job_id);
                 const hasExam = job?.has_exam && job.exam;
                 const attempt = hasExam ? candidateAttempts.find(a => a.exam_id === job.exam?.id || a.job_id === job.id || (job.exam?.title && a.exam?.title === job.exam.title)) : null;
-                const isPending = hasExam && (!attempt || app.status === 'Selecionada para exame' || (!attempt.passed && (job.exam?.max_attempts || 3) > 1));
+                const isPending = hasExam && (!attempt || (attempt.review_status === 'released' && attempt.final_passed === false && (job.exam?.max_attempts || 1) > 1));
                 return { app, job, hasExam, attempt, isPending };
               }).filter(item => item.isPending && item.job?.exam);
 
@@ -2022,7 +2022,7 @@ Data de Emissão: ${timestamp}
                                 </span>
                               </div>
                               <p className="text-xs text-slate-500 mt-1">
-                                Realizado em: {new Date(attempt.created_at).toLocaleDateString('pt-AO')} • Pontuação: <strong>{attempt.score}/{attempt.total_points} ({attempt.percentage}%)</strong>
+                                Realizado em: {new Date(attempt.created_at).toLocaleDateString('pt-AO')} • Pontuação: <strong>{attempt.review_status === 'released' ? (attempt.final_score ?? attempt.score) : (attempt.provisional_score ?? attempt.score)}/{attempt.total_points} ({attempt.review_status === 'released' ? (attempt.final_percentage ?? attempt.percentage) : (attempt.provisional_percentage ?? attempt.percentage)}%)</strong>
                               </p>
                             </div>
                             <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
@@ -2030,7 +2030,7 @@ Data de Emissão: ${timestamp}
                                 <FileText className="w-3.5 h-3.5" />
                                 <span>Ver Gabarito</span>
                               </button>
-                              {attempt.passed && onOpenCertificate && (
+                              {attempt.review_status === 'released' && attempt.final_passed && onOpenCertificate && (
                                 <button onClick={() => onOpenCertificate?.(attempt)} className="bg-[#FFC20E] hover:bg-amber-400 text-slate-950 font-bold px-3 py-1.5 rounded-xl text-xs transition shadow-2xs flex items-center gap-1.5">
                                   <Award className="w-3.5 h-3.5" />
                                   <span>Certificado</span>
@@ -2412,9 +2412,9 @@ Data de Emissão: ${timestamp}
                         {attempt ? (
                           <div className="flex items-center gap-2 mt-1.5 flex-wrap">
                             <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase ${
-                              attempt.passed ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : 'bg-rose-100 text-rose-800 border border-rose-200'
+                              attempt.review_status !== 'released' ? 'bg-blue-100 text-blue-800 border border-blue-200' : attempt.final_passed ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : 'bg-rose-100 text-rose-800 border border-rose-200'
                             }`}>
-                              Exame: {attempt.passed ? 'Apto' : 'Não Apto'} ({attempt.percentage}%)
+                              Exame: {attempt.review_status !== 'released' ? 'A aguardar validação' : attempt.final_passed ? 'Apto' : 'Não apto'} ({attempt.review_status === 'released' ? attempt.final_percentage : attempt.provisional_percentage ?? attempt.percentage}%)
                             </span>
                             <span className="text-[10px] text-slate-400">
                               Realizado a {new Date(attempt.created_at).toLocaleDateString('pt-AO')}
@@ -2453,7 +2453,7 @@ Data de Emissão: ${timestamp}
                             }
                             const jobTitle = job?.title || 'Vaga';
                             const examStatusText = attempt 
-                              ? (attempt.passed ? `APTO (Aprovado com ${attempt.percentage}%)` : `NÃO APTO (${attempt.percentage}%)`)
+                              ? (attempt.review_status !== 'released' ? `AGUARDA VALIDAÇÃO (Nota provisória ${attempt.provisional_percentage ?? attempt.percentage}%)` : attempt.final_passed ? `APTO (Aprovado com ${attempt.final_percentage}%)` : `NÃO APTO (${attempt.final_percentage}%)`)
                               : (app.exam_score !== undefined ? (app.exam_passed ? `APTO (${app.exam_score}%)` : `NÃO APTO (${app.exam_score}%)`) : 'Pendente / Não realizado');
 
                             const message = `Olá ${candidateName}, informamos que o resultado da sua candidatura para a vaga de "${jobTitle}" no CuneneVagas foi processado.\n\n• Estado da Candidatura: ${app.status}\n• Resultado do Exame Técnico: ${examStatusText}\n\nPor favor confirme o recebimento desta mensagem no WhatsApp. Obrigado por utilizar a CuneneVagas.`;
