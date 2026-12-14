@@ -142,7 +142,7 @@ export const Home: React.FC<HomeProps> = ({
   }, [companies, activeCampaigns]);
 
   return (
-    <div className="min-h-screen bg-[#FFFFFF] font-sans antialiased text-[#17233B] pb-32 space-y-10 pt-0">
+    <div className="cv-light-page min-h-screen bg-[#FFFFFF] font-sans antialiased text-[#17233B] pb-32 space-y-10 pt-0">
 
       {/* Cabeçalho editorial da plataforma */}
       <div className="bg-[#FFFFFF] pt-6 pb-4 px-6 max-w-5xl mx-auto border-b border-[#1877F2]/20">
