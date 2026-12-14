@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { 
   Search, 
   MapPin, 
@@ -29,6 +29,8 @@ import { MarketplaceProduct, CUNENE_MUNICIPALITIES, UserProfile } from '../lib/t
 import { StoreService } from '../lib/store';
 import { ProductDetailPage } from './ProductDetailPage';
 import { GiantCinematicCarousel } from '../components/GiantCinematicCarousel';
+import { MarketplaceMonetizationPanel } from '../components/MarketplaceMonetizationPanel';
+import { supabase } from '../lib/supabase';
 
 interface MarketplacePageProps {
   products: MarketplaceProduct[];
@@ -65,6 +67,26 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
 
   const [localSelectedProduct, setLocalSelectedProduct] = useState<MarketplaceProduct | null>(null);
+
+  const [activePromotionIds, setActivePromotionIds] = useState<string[]>([]);
+  useEffect(() => {
+    let alive = true;
+    const loadPromotions = async () => {
+      const { data, error } = await supabase
+        .from('marketplace_product_promotions')
+        .select('product_id')
+        .eq('status', 'active')
+        .gt('expires_at', new Date().toISOString());
+      if (!error && alive) setActivePromotionIds((data || []).map((row: any) => row.product_id));
+    };
+    loadPromotions();
+    const refresh = () => loadPromotions();
+    window.addEventListener('cunene_marketplace_promotions_updated', refresh);
+    return () => {
+      alive = false;
+      window.removeEventListener('cunene_marketplace_promotions_updated', refresh);
+    };
+  }, []);
 
   // Lista canónica de categorias com ícones
   const categoryItems = [
@@ -236,10 +258,12 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({
           </div>
         </div>
 
+        <MarketplaceMonetizationPanel currentUser={currentUser} products={products} />
+
         {/* 1.5 NEGÓCIOS EM DESTAQUE (Editorial) */}
         {(() => {
           const featuredCampaigns = StoreService.getFeaturedCampaigns().filter(c => c.status === 'active' && c.type === 'product');
-          const featuredProdIds = featuredCampaigns.map(c => c.target_id);
+          const featuredProdIds = Array.from(new Set([...featuredCampaigns.map(c => c.target_id), ...activePromotionIds]));
           const sponsoredProducts = products.filter(p => featuredProdIds.includes(p.id));
           const displayProducts = sponsoredProducts.length > 0 ? sponsoredProducts : products.slice(0, 4);
 
