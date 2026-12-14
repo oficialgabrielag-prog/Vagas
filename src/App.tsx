@@ -343,9 +343,10 @@ export function App() {
     const completedAttempts = previous.filter(attempt => attempt.status === 'completed');
     if (completedAttempts.length >= Math.max(1, exam.max_attempts || 1)) {
       const best = [...completedAttempts].sort((a, b) => (b.final_percentage ?? b.percentage) - (a.final_percentage ?? a.percentage))[0];
-      if (best.review_status === 'pending') {
-        window.alert('A tua prova foi recebida e está a aguardar avaliação. O resultado final será divulgado após validação.');
-      } else if (best.passed === true) {
+      if (best.review_status !== 'released') {
+        window.alert('A tua prova foi recebida e está a aguardar validação. O resultado final será divulgado após revisão da empresa ou administração.');
+        setActiveReviewAttempt(best);
+      } else if (best.final_passed === true) {
         setActiveCertificateAttempt(best);
       } else {
         setActiveReviewAttempt(best);
