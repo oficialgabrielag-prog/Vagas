@@ -174,6 +174,7 @@ export const CommunityPage: React.FC<CommunityPageProps> = ({
     if (!content.trim()) return;
 
     setUploading(true);
+    let optimisticPostId: string | null = null;
     try {
       // 1. Obter e validar a sessão activa do Supabase Auth
       const { data: { user }, error: authError } = await supabase.auth.getUser();
@@ -206,11 +207,38 @@ export const CommunityPage: React.FC<CommunityPageProps> = ({
         };
       }
 
-      // 2. Inserção rigorosa na tabela community_posts com author_id UUID obrigatório
+      // Mostrar imediatamente no feed e confirmar a mesma publicação no Supabase.
+      const generatedId = typeof crypto !== 'undefined' && crypto.randomUUID
+        ? crypto.randomUUID()
+        : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+            const r = Math.random() * 16 | 0;
+            return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+          });
+      const optimisticPost: CommunityPost = {
+        id: generatedId,
+        author_id: user.id,
+        author_type: isEmployer ? 'employer' : 'candidate',
+        author_name: authorName || 'Utilizador',
+        author_avatar: authorAvatar || '',
+        company_id: cleanCompanyId || undefined,
+        content: content.trim(),
+        image_url: imageUrl || undefined,
+        poll: pollData || undefined,
+        category: postCategory,
+        likes_count: 0,
+        comments_count: 0,
+        comments: [],
+        reactions: {},
+        created_at: new Date().toISOString()
+      };
+      optimisticPostId = generatedId;
+      StoreService.cacheLocalPost(optimisticPost);
+
       const { data, error: postError } = await supabase
         .from('community_posts')
         .insert({
-          author_id: user.id, // UUID real garantido pelo Supabase Auth
+          id: generatedId,
+          author_id: user.id,
           author_type: isEmployer ? 'employer' : 'candidate',
           author_name: authorName || 'Utilizador',
           author_avatar: authorAvatar || '',
@@ -222,13 +250,10 @@ export const CommunityPage: React.FC<CommunityPageProps> = ({
         })
         .select()
         .single();
-      
-      if (postError) throw postError;
 
-      if (data) {
-        StoreService.cacheLocalPost(data as CommunityPost);
-        void refreshFeed();
-      }
+      if (postError) throw postError;
+      if (data) StoreService.cacheLocalPost(data as CommunityPost);
+      void refreshFeed();
 
       setContent('');
       setImageUrl('');
@@ -237,6 +262,7 @@ export const CommunityPage: React.FC<CommunityPageProps> = ({
       soundEffects.playPostPublishedSound();
       onPostCreated();
     } catch (err: unknown) {
+      if (optimisticPostId) StoreService.rollbackCachedPost(optimisticPostId);
       console.warn('Erro ao publicar no feed:', err);
       alert(toUserErrorMessage(err, 'Não foi possível publicar. Verifica a tua sessão e tenta novamente.'));
     } finally {
