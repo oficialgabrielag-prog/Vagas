@@ -404,7 +404,7 @@ export function App() {
     : undefined;
 
   return (
-    <div className="min-h-screen bg-[#080808] text-white flex flex-col font-sans antialiased selection:bg-[#D4AF37] selection:text-black">
+    <div className="min-h-screen bg-white text-slate-900 flex flex-col font-sans antialiased selection:bg-[#1877F2] selection:text-black">
       {currentTabSeo && (
         <SeoHelmet
           title={currentTabSeo.title}
@@ -580,8 +580,8 @@ export function App() {
               onOpenCertificate={(attempt) => setActiveCertificateAttempt(attempt)}
             />
           ) : (
-            <div className="max-w-md mx-auto my-20 p-8 bg-[#121212] border border-[#D4AF37]/30 rounded-3xl text-center space-y-4">
-              <h2 className="text-xl font-black text-[#F5D77A]">Acesso ao Painel</h2>
+            <div className="max-w-md mx-auto my-20 p-8 bg-white border border-[#1877F2]/20 rounded-3xl text-center space-y-4">
+              <h2 className="text-xl font-black text-[#1877F2]">Acesso ao Painel</h2>
               <p className="text-slate-400 text-xs leading-relaxed">
                 Inicia sessão na tua conta para gerir candidaturas, vagas, avaliações e configurações.
               </p>
@@ -590,7 +590,7 @@ export function App() {
                   setAuthMode('login');
                   setIsAuthModalOpen(true);
                 }}
-                className="w-full bg-[#D4AF37] hover:bg-[#F5D77A] text-slate-950 font-black py-3 rounded-xl transition cursor-pointer text-sm shadow-md"
+                className="w-full bg-[#1877F2] hover:bg-[#1877F2] text-slate-950 font-black py-3 rounded-xl transition cursor-pointer text-sm shadow-md"
               >
                 Entrar com a minha conta
               </button>
@@ -630,8 +630,8 @@ export function App() {
               />
             )
           ) : (
-            <div className="max-w-md mx-auto my-20 p-8 bg-[#121212] border border-[#D4AF37]/30 rounded-3xl text-center space-y-4">
-              <h2 className="text-xl font-black text-[#F5D77A]">Perfil de Utilizador</h2>
+            <div className="max-w-md mx-auto my-20 p-8 bg-white border border-[#1877F2]/20 rounded-3xl text-center space-y-4">
+              <h2 className="text-xl font-black text-[#1877F2]">Perfil de Utilizador</h2>
               <p className="text-slate-400 text-xs leading-relaxed">
                 Inicia sessão ou cria o teu perfil para apresentar o teu currículo ou empresa.
               </p>
@@ -640,7 +640,7 @@ export function App() {
                   setAuthMode('login');
                   setIsAuthModalOpen(true);
                 }}
-                className="w-full bg-[#D4AF37] hover:bg-[#F5D77A] text-slate-950 font-black py-3 rounded-xl transition cursor-pointer text-sm shadow-md"
+                className="w-full bg-[#1877F2] hover:bg-[#1877F2] text-slate-950 font-black py-3 rounded-xl transition cursor-pointer text-sm shadow-md"
               >
                 Iniciar Sessão ou Criar Conta
               </button>
