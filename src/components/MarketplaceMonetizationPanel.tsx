@@ -10,7 +10,7 @@ type Plan = {
 };
 type RequestRow = {
   id: string; user_id: string; plan_code: string; plan_name: string; amount: number;
-  currency: string; duration_days: number; target_product_id: string | null;
+  currency: string; duration_days: number; target_product_id: string | null; target_post_id?: string | null;
   payment_method: string; payer_name: string; transaction_reference: string;
   proof_path: string | null; customer_note: string; status: string; submitted_at: string;
   admin_note?: string | null; expires_at?: string | null;
@@ -30,6 +30,9 @@ export const MarketplaceMonetizationPanel: React.FC<Props> = ({ currentUser, pro
   const [tab, setTab] = useState<'plans' | 'admin'>('plans');
   const [planCode, setPlanCode] = useState('');
   const [productId, setProductId] = useState('');
+  const [contentType, setContentType] = useState<'product' | 'post'>('product');
+  const [postId, setPostId] = useState('');
+  const [selectablePosts, setSelectablePosts] = useState<any[]>([]);
   const [paymentMethod, setPaymentMethod] = useState('Transferência bancária');
   const [payerName, setPayerName] = useState('');
   const [reference, setReference] = useState('');
@@ -59,14 +62,17 @@ export const MarketplaceMonetizationPanel: React.FC<Props> = ({ currentUser, pro
         payment_instructions: settingsResult.data.payment_instructions || ''
       });
       if (currentUser) {
-        const [requestResult, subscriptionResult] = await Promise.all([
+        const [requestResult, subscriptionResult, ownPostsResult] = await Promise.all([
           supabase.from('marketplace_plan_requests').select('*').eq('user_id', currentUser.id).order('submitted_at',{ascending:false}).limit(20),
-          supabase.from('marketplace_subscriptions').select('*').eq('user_id', currentUser.id).eq('status','active').gt('expires_at',new Date().toISOString()).order('expires_at',{ascending:false})
+          supabase.from('marketplace_subscriptions').select('*').eq('user_id', currentUser.id).eq('status','active').gt('expires_at',new Date().toISOString()).order('expires_at',{ascending:false}),
+          supabase.from('community_posts').select('id,content,category,image_url,created_at').eq('author_id', currentUser.id).order('created_at',{ascending:false}).limit(100)
         ]);
         if (requestResult.error) throw requestResult.error;
         if (subscriptionResult.error) throw subscriptionResult.error;
+        if (ownPostsResult.error) throw ownPostsResult.error;
         setMyRequests((requestResult.data || []) as RequestRow[]);
         setMySubscriptions(subscriptionResult.data || []);
+        setSelectablePosts(ownPostsResult.data || []);
       }
       if (isAdmin) {
         const adminResult = await supabase.from('marketplace_plan_requests').select('*').order('submitted_at',{ascending:false}).limit(100);
@@ -83,8 +89,11 @@ export const MarketplaceMonetizationPanel: React.FC<Props> = ({ currentUser, pro
   const submitRequest = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!currentUser || !selectedPlan) return;
-    if (selectedPlan.benefit_type !== 'store_pro' && !productId) {
+    if (selectedPlan.benefit_type !== 'store_pro' && contentType === 'product' && !productId) {
       setMessage('Selecciona o produto que será promovido.'); return;
+    }
+    if (selectedPlan.benefit_type !== 'store_pro' && contentType === 'post' && !postId) {
+      setMessage('Selecciona a publicação que será promovida.'); return;
     }
     if (!payerName.trim() || !reference.trim() || !proof) {
       setMessage('Preenche o nome do titular, a referência e anexa o comprovativo.'); return;
@@ -102,14 +111,15 @@ export const MarketplaceMonetizationPanel: React.FC<Props> = ({ currentUser, pro
         user_id: currentUser.id, plan_code: selectedPlan.code, plan_name: selectedPlan.name,
         amount: selectedPlan.amount, currency: selectedPlan.currency,
         duration_days: selectedPlan.duration_days,
-        target_product_id: selectedPlan.benefit_type === 'store_pro' ? null : productId,
+        target_product_id: selectedPlan.benefit_type === 'store_pro' || contentType === 'post' ? null : productId,
+        target_post_id: selectedPlan.benefit_type === 'store_pro' || contentType === 'product' ? null : postId,
         payment_method: paymentMethod, payer_name: payerName.trim(),
         transaction_reference: reference.trim(), proof_path: proofPath,
         customer_note: note.trim(), status: 'pending'
       });
       if (error) throw error;
       setMessage('Pedido enviado. O benefício só será activado depois da confirmação do administrador.');
-      setPayerName(''); setReference(''); setNote(''); setProof(null); setProductId('');
+      setPayerName(''); setReference(''); setNote(''); setProof(null); setProductId(''); setPostId('');
       await load();
     } catch (error: any) {
       setMessage(error?.message || 'Não foi possível enviar o pedido. Tenta novamente.');
@@ -206,12 +216,27 @@ export const MarketplaceMonetizationPanel: React.FC<Props> = ({ currentUser, pro
             </div>
             {currentUser ? selectedPlan && <form onSubmit={submitRequest} className="rounded-2xl border border-blue-100 bg-blue-50/60 p-4 sm:p-5 space-y-4">
               <div><h3 className="font-black text-slate-900">Solicitar: {selectedPlan.name}</h3><p className="text-sm text-slate-600">Valor: <strong>{money(selectedPlan.amount,selectedPlan.currency)}</strong>. O envio não activa o plano automaticamente.</p></div>
-              {selectedPlan.benefit_type !== 'store_pro' && <label className="block text-sm font-semibold text-slate-700">Produto a promover
-                <select required value={productId} onChange={e => setProductId(e.target.value)} className="mt-1 w-full rounded-xl border border-slate-200 bg-white p-3">
-                  <option value="">Selecciona um produto teu</option>
-                  {selectableProducts.map(p => <option key={p.id} value={p.id}>{p.title}</option>)}
-                </select>
-              </label>}
+              {selectedPlan.benefit_type !== 'store_pro' && <>
+                <label className="block text-sm font-semibold text-slate-700">O que pretendes promover?
+                  <select value={contentType} onChange={e => { setContentType(e.target.value as 'product' | 'post'); setProductId(''); setPostId(''); }} className="mt-1 w-full rounded-xl border border-slate-200 bg-white p-3">
+                    <option value="product">Produto do Marketplace</option>
+                    <option value="post">Publicação da Comunidade</option>
+                  </select>
+                </label>
+                {contentType === 'product' ? <label className="block text-sm font-semibold text-slate-700">Produto a promover
+                  <select required value={productId} onChange={e => setProductId(e.target.value)} className="mt-1 w-full rounded-xl border border-slate-200 bg-white p-3">
+                    <option value="">Selecciona um produto teu</option>
+                    {selectableProducts.map(p => <option key={p.id} value={p.id}>{p.title}</option>)}
+                  </select>
+                  {selectableProducts.length === 0 && <span className="mt-1 block text-xs font-normal text-slate-500">Ainda não tens produtos disponíveis no Marketplace.</span>}
+                </label> : <label className="block text-sm font-semibold text-slate-700">Publicação a promover
+                  <select required value={postId} onChange={e => setPostId(e.target.value)} className="mt-1 w-full rounded-xl border border-slate-200 bg-white p-3">
+                    <option value="">Selecciona uma publicação tua</option>
+                    {selectablePosts.map(p => <option key={p.id} value={p.id}>{String(p.content || 'Publicação').replace(/\\s+/g,' ').slice(0,90)}</option>)}
+                  </select>
+                  {selectablePosts.length === 0 && <span className="mt-1 block text-xs font-normal text-slate-500">Ainda não tens publicações disponíveis na Comunidade.</span>}
+                </label>}
+              </>}
               <div className="grid sm:grid-cols-2 gap-3">
                 <label className="block text-sm font-semibold text-slate-700">Método de pagamento
                   <select value={paymentMethod} onChange={e => setPaymentMethod(e.target.value)} className="mt-1 w-full rounded-xl border border-slate-200 bg-white p-3">
