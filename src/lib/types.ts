@@ -173,6 +173,16 @@ export interface ExamAttempt {
   created_at: string;
   exam?: Exam;
   answers?: Record<string, string>;
+  review_status?: 'pending_validation' | 'pending_manual_review' | 'released';
+  objective_score?: number;
+  objective_max_score?: number;
+  manual_score?: number;
+  manual_max_score?: number;
+  final_score?: number;
+  final_percentage?: number;
+  final_passed?: boolean;
+  review_note?: string;
+  result_released_at?: string;
 }
 
 export interface Job {
