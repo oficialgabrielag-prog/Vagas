@@ -272,3 +272,6 @@
     transition: none;
   }
 }
+
+/* Branding palette: blue and white only */
+.cv-gold-orbit,.cv-gold-orbit::before { border-color:#1877F2 !important; box-shadow:0 0 24px #1877F233 !important; }
