@@ -443,7 +443,7 @@ export function ExamsCenter({ session, onOpenExam, canManage = false }: { sessio
       const { data: examRows, error: examError } = await supabase
         .from('recruitment_exams')
         .select('id,title,description,duration_minutes,passing_score,max_attempts,job_id,opens_at,closes_at')
-        .eq('owner_type', 'platform')
+        .or('owner_type.eq.platform,exam_scope.eq.platform')
         .eq('status', 'published')
         .is('job_id', null)
         .order('created_at', { ascending: false });
