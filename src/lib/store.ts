@@ -336,53 +336,34 @@ export const StoreService = {
     // 1. Tentar obter contagem agregada canónica do endpoint REST com revalidação estrita
     const canonical = await this.fetchCanonicalStats();
 
-    // 2. Obter dados da tabela 'profiles' do Supabase (Única Fonte de Verdade Oficial)
+    // 2. Diretório público seguro: inclui contas activas sem expor email, telefone ou CV.
     try {
-      const { data: profiles, error: profsErr } = await supabase
-        .from('profiles')
-        .select('*')
-        .neq('id', '00000000-0000-0000-0000-000000000001')
+      const { data: directory, error: directoryError } = await supabase
+        .from('public_user_directory')
+        .select('id,role,display_name,municipality,created_at,avatar_url')
         .order('created_at', { ascending: false });
 
-      if (!profsErr && profiles && Array.isArray(profiles)) {
-        profiles.forEach(p => {
-          if (!p.id || p.id === '00000000-0000-0000-0000-000000000001') return;
-          const r = (p.role || '').toLowerCase();
-          const isEmp = r === 'empresa' || r === 'employer';
-          const name = p.full_name || p.nome || (isEmp ? 'Empresa Registada' : 'Utilizador');
-          const mun = p.municipio || p.municipality || 'Ondjiva';
-          const whatsapp = p.whatsapp || '';
-
-          let email = p.email || '';
-          if (!email) {
-            try {
-              const raw = localStorage.getItem(`${STORAGE_KEYS.USER}_rich_${p.id}`);
-              if (raw) {
-                const parsed = JSON.parse(raw);
-                if (parsed.email) email = parsed.email;
-              }
-            } catch {}
-          }
-          if (!email) {
-            email = `${(name || 'utilizador').toLowerCase().replace(/[^a-z0-9]/g, '')}@cunenevagas.online`;
-          }
-
+      if (!directoryError && Array.isArray(directory)) {
+        directory.forEach(p => {
+          if (!p.id) return;
+          const isEmp = p.role === 'empresa';
           const isUserAdmin = cur && cur.id === p.id && this.isAdmin(cur);
-
           usersMap.set(p.id, {
             id: p.id,
-            name,
-            email,
-            whatsapp,
+            name: p.display_name || 'Novo membro',
+            email: '',
+            whatsapp: '',
             role: isUserAdmin ? 'Administrador' : (isEmp ? 'Empresa' : 'Candidato'),
-            municipality: mun,
+            municipality: p.municipality || 'Cunene',
             created_at: p.created_at || new Date().toISOString(),
-            avatar_url: p.avatar_url
+            avatar_url: p.avatar_url || undefined
           });
         });
+      } else if (directoryError) {
+        console.warn('Erro ao carregar diretório público:', directoryError.message);
       }
     } catch (err) {
-      console.warn('Erro ao consultar tabela profiles no Supabase:', err);
+      console.warn('Erro ao consultar public_user_directory:', err);
     }
 
     // 3. Se o utilizador atual estiver autenticado e não constar em profiles por atraso de rede,
@@ -1275,106 +1256,36 @@ export const StoreService = {
         }
       } catch {}
 
-      // 2. Fetch from profiles table (where role is empresa or employer)
+      // 2. Fetch all public employer accounts through the restricted directory view.
       try {
-        const { data: profilesData } = await supabase
-          .from('profiles')
-          .select('*')
+        const { data: directoryData, error: directoryError } = await supabase
+          .from('public_user_directory')
+          .select('id,role,display_name,municipality,created_at,avatar_url')
+          .eq('role', 'empresa')
           .order('created_at', { ascending: false });
 
-        if (profilesData && Array.isArray(profilesData)) {
-          profilesData.forEach(p => {
-            const r = (p.role || '').toLowerCase();
-            const isEmp = r === 'empresa' || r === 'employer' || r === 'admin' || p.full_name?.toLowerCase().includes('lda');
-            if (isEmp) {
-              const id = p.id;
-              const name = p.company_name || p.full_name || p.nome || 'Empresa Registada';
-              const existing = allCompaniesMap.get(id);
-              const logo = p.avatar_url || p.company_logo || existing?.company_logo || existing?.avatar_url || '';
-              
-              allCompaniesMap.set(id, {
-                ...existing,
-                id,
-                email: p.email || existing?.email || '',
-                full_name: name,
-                role: 'employer',
-                company_name: name,
-                industry: p.industry || p.setor || existing?.industry || 'Comércio e Serviços',
-                municipality: p.municipality || p.municipio || existing?.municipality || 'Ondjiva',
-                whatsapp: p.whatsapp || existing?.whatsapp || '',
-                phone: p.phone || existing?.phone || '',
-                avatar_url: logo,
-                company_logo: logo,
-                created_at: p.created_at || existing?.created_at || new Date().toISOString()
-              });
-            }
+        if (!directoryError && Array.isArray(directoryData)) {
+          directoryData.forEach(p => {
+            const existing = allCompaniesMap.get(p.id);
+            const name = p.display_name || existing?.company_name || 'Empresa Registada';
+            const logo = p.avatar_url || existing?.company_logo || existing?.avatar_url || '';
+            allCompaniesMap.set(p.id, {
+              ...existing,
+              id: p.id,
+              full_name: name,
+              role: 'employer',
+              company_name: name,
+              avatar_url: logo,
+              company_logo: logo,
+              municipality: p.municipality || existing?.municipality || 'Cunene',
+              created_at: p.created_at || existing?.created_at || new Date().toISOString()
+            });
           });
+        } else if (directoryError) {
+          console.warn('Erro ao carregar empresas do diretório público:', directoryError.message);
         }
       } catch (err) {
-        // Skip profiles errors
-      }
-
-      // 3. Fetch from users table (Legacy or auxiliary data)
-      try {
-        const { data: usersData } = await supabase
-          .from('users')
-          .select('*')
-          .order('created_at', { ascending: false });
-        if (usersData && usersData.length > 0) {
-          usersData.forEach(u => {
-            const isEmp = u.role === 'employer' || u.role === 'empresa' || u.company_name || u.logo_url || u.company_logo;
-            if (isEmp) {
-              const compName = u.company_name || u.full_name || u.nome || 'Empresa Local';
-              const logo = u.logo_url || u.company_logo || u.avatar_url || '';
-              const cover = u.cover_url || '';
-              const existing = allCompaniesMap.get(u.id);
-              
-              allCompaniesMap.set(u.id, {
-                id: u.id,
-                email: u.email || existing?.email || '',
-                full_name: compName,
-                role: 'employer',
-                avatar_url: logo || existing?.avatar_url || '',
-                company_logo: logo || existing?.company_logo || '',
-                cover_url: cover || existing?.cover_url || '',
-                company_name: compName,
-                industry: u.industry || u.setor || existing?.industry || 'Comércio e Serviços',
-                municipality: u.municipality || u.municipio || existing?.municipality || 'Ondjiva',
-                phone: u.phone || existing?.phone || '',
-                whatsapp: u.whatsapp || existing?.whatsapp || '',
-                address: u.address || existing?.address || '',
-                website: u.website || existing?.website || '',
-                services: u.services || existing?.services || [],
-                bio: u.bio || u.descricao || existing?.bio || '',
-                skills: [],
-                certificates: [],
-                experiences: [],
-                educations: [],
-                company: {
-                  id: u.id,
-                  user_id: u.id,
-                  name: compName,
-                  logo_url: logo || existing?.company?.logo_url || '',
-                  cover_url: cover || existing?.company?.cover_url || '',
-                  industry: u.industry || u.setor || existing?.industry || 'Comércio e Serviços',
-                  municipality: u.municipality || u.municipio || existing?.municipality || 'Ondjiva',
-                  description: u.bio || u.descricao || existing?.bio || '',
-                  services: u.services || existing?.services || [],
-                  nif: u.nif || existing?.nif || '000000000',
-                  phone: u.phone || existing?.phone || '',
-                  whatsapp: u.whatsapp || existing?.whatsapp || '',
-                  address: u.address || existing?.address || '',
-                  website: u.website || existing?.website || '',
-                  email: u.email || existing?.email || '',
-                  created_at: u.created_at || existing?.created_at || new Date().toISOString()
-                },
-                created_at: u.created_at || existing?.created_at || new Date().toISOString()
-              });
-            }
-          });
-        }
-      } catch (err) {
-        // Skip users table errors
+        console.warn('Erro ao consultar empresas públicas:', err);
       }
 
       // 4. Check companies table
@@ -1530,29 +1441,20 @@ export const StoreService = {
         });
       };
 
-      const { data: profilesData, error: profilesError } = await supabase
-        .from('profiles')
-        .select('*')
-        .order('created_at', { ascending: false })
-        .limit(50);
+      const { data: directoryData, error: directoryError } = await supabase
+        .from('public_user_directory')
+        .select('id,role,display_name,municipality,created_at,avatar_url,profession,skills,bio')
+        .eq('role', 'candidato')
+        .order('created_at', { ascending: false });
 
-      if (profilesError) {
-        console.warn('Erro ao carregar candidatos em destaque (profiles):', profilesError.message);
-      } else if (Array.isArray(profilesData)) {
-        profilesData.forEach(addCandidateRecord);
-      }
-
-      try {
-        const { data: usersData } = await supabase
-          .from('users')
-          .select('*')
-          .order('created_at', { ascending: false })
-          .limit(50);
-        if (Array.isArray(usersData)) {
-          usersData.forEach(addCandidateRecord);
-        }
-      } catch {
-        // Ignore optional users table query errors
+      if (directoryError) {
+        console.warn('Erro ao carregar candidatos do diretório público:', directoryError.message);
+      } else if (Array.isArray(directoryData)) {
+        directoryData.forEach((p: any) => addCandidateRecord({
+          ...p,
+          full_name: p.display_name,
+          municipio: p.municipality
+        }));
       }
 
       return Array.from(candidatesMap.values()).sort((a, b) => {
