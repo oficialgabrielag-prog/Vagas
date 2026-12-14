@@ -1305,3 +1305,64 @@ select:focus-visible, textarea:focus-visible {
   .topbar { padding: 12px 14px !important; }
   .hero-banner { border-radius: 16px !important; }
 }
+
+
+/* Exact brand direction confirmed: Facebook blue + white. */
+:root {
+  --cv-navy: #1877F2;
+  --cv-blue: #1877F2;
+  --cv-blue-dark: #166FE5;
+  --cv-blue-soft: #E7F3FF;
+  --cv-page: #F0F2F5;
+  --cv-surface: #FFFFFF;
+  --cv-border: #DADDE1;
+  --cv-text: #1C1E21;
+  --cv-muted: #65676B;
+  --gold: #1877F2;
+  --gold-light: #4599FF;
+  --gold-dark: #166FE5;
+  --panel: #FFFFFF;
+  --panel-2: #F7F8FA;
+  --border: #DADDE1;
+  --muted: #65676B;
+  --bg-main: #F0F2F5;
+  --bg-secondary: #FFFFFF;
+  --text-main: #1C1E21;
+  --text-muted: #65676B;
+  --line: #DADDE1;
+}
+h1, h2, h3, h4, h5, h6,
+.sidebar-brand h2, .cv-brand-name, .cv-post-title, .cv-product-title {
+  color: #1877F2 !important;
+}
+.nav-item.active, .gold-button, .gold-cta, .btn-gold-action,
+.btn-primary, .cv-register-button {
+  background: #1877F2 !important;
+  border-color: #1877F2 !important;
+  color: #FFFFFF !important;
+}
+.nav-item.active:hover, .gold-button:hover, .gold-cta:hover,
+.btn-gold-action:hover, .btn-primary:hover, .cv-register-button:hover {
+  background: #166FE5 !important;
+}
+.hero-banner {
+  background: linear-gradient(120deg,#1877F2 0%,#2787F5 65%,#5AA5FF 100%) !important;
+}
+.gold-text { color: #E7F3FF !important; }
+.nav-icon, .sidebar-brand h2 span, .cv-brand-name span,
+.stat-icon, .cv-product-price, .cv-post-actions button {
+  color: #1877F2 !important;
+}
+.nav-item.active .nav-icon { color: #FFFFFF !important; }
+.bg-blue-500, .bg-blue-600, .bg-blue-700,
+[class*="bg-blue-500"], [class*="bg-blue-600"], [class*="bg-blue-700"] {
+  background-color: #1877F2 !important;
+  color: #FFFFFF !important;
+}
+.profile-avatar, .stat-icon, .btn-secondary, .cv-login-button,
+.cv-icon-button {
+  background: #E7F3FF !important;
+  color: #1877F2 !important;
+  border-color: #D6E8FF !important;
+}
+html, body, #root, .main-area { background: #F0F2F5 !important; }
