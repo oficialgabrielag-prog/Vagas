@@ -1155,7 +1155,7 @@ footer .cv-editorial-btn:hover{color:#1877F2!important}
 /* CuneneVagas — faixa horizontal contínua de oportunidades */
 .cv-horizontal-loop { position: relative; width: 100%; }
 .cv-horizontal-loop-track {
-  animation: cv-horizontal-loop-motion 58s linear infinite;
+  animation: cv-horizontal-loop-motion 110s linear infinite;
   will-change: transform;
 }
 .cv-horizontal-loop:hover .cv-horizontal-loop-track,
@@ -1169,3 +1169,9 @@ footer .cv-editorial-btn:hover{color:#1877F2!important}
   .cv-horizontal-loop-track { animation: none; }
   .cv-horizontal-loop { overflow-x: auto; }
 }
+
+/* Acabamento leve: texto longo recolhido por padrão e superfícies claras */
+.cv-post-description{overflow-wrap:anywhere;line-height:1.65}
+.cv-post-description.is-collapsed{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.cv-badge-blue{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:5px 9px;background:#eff6ff;color:#1877f2;font-size:11px;font-weight:700}
+.cv-badge-neutral{display:inline-flex;align-items:center;border-radius:999px;padding:5px 9px;background:#f2f4f7;color:#475467;font-size:11px;font-weight:700}
