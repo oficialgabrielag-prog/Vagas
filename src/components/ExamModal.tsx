@@ -84,9 +84,10 @@ export const ExamModal: React.FC<ExamModalProps> = ({
   });
   const previousAttempts = Array.from(previousAttemptsMap.values());
   // Regra oficial CuneneVagas: Uma vez feito o exame, não é permitido repetir
-  const hasReachedLimit = previousAttempts.length >= Math.max(1, exam.max_attempts || 1);
-  const bestAttempt = previousAttempts.length > 0 
-    ? [...previousAttempts].sort((a, b) => b.percentage - a.percentage)[0] 
+  const completedAttempts = previousAttempts.filter(attempt => attempt.status === 'completed');
+  const hasReachedLimit = completedAttempts.length >= Math.max(1, exam.max_attempts || 1);
+  const bestAttempt = completedAttempts.length > 0
+    ? [...completedAttempts].sort((a, b) => b.percentage - a.percentage)[0]
     : null;
 
   const handleSelectAnswer = (questionId: string, answer: string) => {
