@@ -1262,3 +1262,64 @@ body,#root{background:#fff;color:#172033}
 .cv-pwa-install { color:#0866ff !important; background:#eff6ff !important; border-color:#cfe0ff !important; }
 .cv-pwa-install:hover { color:#fff !important; background:#0866ff !important; border-color:#0866ff !important; }
 .cv-brand-mark { display:grid; place-items:center; color:#0866ff !important; background:#eff6ff !important; border:1px solid #cfe0ff !important; }
+
+
+/* CuneneVagas — sistema visual consolidado e navegação orientada por tarefas */
+:root {
+  color-scheme: light;
+  --cv-blue: #0866FF;
+  --cv-blue-hover: #0757D9;
+  --cv-blue-soft: #EAF2FF;
+  --cv-text: #172B4D;
+  --cv-body: #475569;
+  --cv-muted: #64748B;
+  --cv-line: #E2E8F0;
+}
+html, body, #root { background:#fff !important; color:var(--cv-text) !important; }
+body { font-family:'DM Sans',sans-serif; }
+.cv-header { position:sticky; top:0; z-index:100; background:rgba(255,255,255,.97)!important; border-bottom:1px solid var(--cv-line); box-shadow:0 3px 14px rgba(23,43,77,.045); backdrop-filter:blur(14px); }
+.cv-header-inner { min-height:64px; max-width:1280px; margin:auto; padding:8px 18px; }
+.cv-brand-name { color:var(--cv-text)!important; }
+.cv-brand-name span { color:var(--cv-blue)!important; }
+.cv-brand-mark { color:var(--cv-blue)!important; background:var(--cv-blue-soft)!important; border:1px solid #C9DCFF!important; }
+.cv-icon-button { color:var(--cv-blue)!important; background:#F5F8FF!important; border:1px solid #D8E5FA!important; }
+.cv-icon-button:hover { color:#fff!important; background:var(--cv-blue)!important; }
+.cv-login-button { color:var(--cv-blue)!important; background:#fff!important; border:1px solid #BBD2FF!important; }
+.cv-register-button { color:#fff!important; background:var(--cv-blue)!important; border:1px solid var(--cv-blue)!important; }
+.cv-primary-nav { scrollbar-width:none; border-top:1px solid #F1F5F9; padding-top:7px; }
+.cv-primary-nav::-webkit-scrollbar { display:none; }
+.cv-primary-nav-link { color:#475569!important; background:transparent!important; border:1px solid transparent!important; white-space:nowrap; }
+.cv-primary-nav-link:hover { color:var(--cv-blue)!important; background:#F1F6FF!important; }
+.cv-primary-nav-link.is-active { color:var(--cv-blue)!important; background:var(--cv-blue-soft)!important; border-color:#C9DCFF!important; }
+.cv-drawer-btn { color:#334155!important; }
+.cv-notification-dropdown { background:#fff!important; color:var(--cv-text)!important; border:1px solid var(--cv-line)!important; box-shadow:0 18px 48px rgba(23,43,77,.14)!important; }
+.cv-notif-dropdown-header,.cv-notif-dropdown-footer { background:#F8FAFC!important; border-color:var(--cv-line)!important; }
+.cv-notif-item { border-color:#EDF2F7!important; }
+.cv-notif-item-top strong,.cv-notif-item-body p,.cv-notif-empty p { color:#334155!important; }
+.cv-notif-item-top small,.cv-notif-empty,.cv-notif-empty small { color:#64748B!important; }
+.cv-notif-item.unread { background:#EFF6FF!important; }
+.cv-notif-item-icon { background:#EAF2FF!important; color:var(--cv-blue)!important; }
+.cv-light-page { color:var(--cv-text)!important; }
+.cv-light-page h1,.cv-light-page h2,.cv-light-page h3,.cv-light-page h4 { color:var(--cv-text); }
+.cv-light-page p { color:var(--cv-body); }
+.cv-light-page input,.cv-light-page select,.cv-light-page textarea { color:var(--cv-text)!important; background:#fff!important; border-color:#CBD5E1!important; }
+.cv-light-page input::placeholder,.cv-light-page textarea::placeholder { color:#64748B!important; opacity:1; }
+.cv-light-page button:focus-visible,.cv-primary-nav-link:focus-visible { outline:3px solid #93C5FD!important; outline-offset:2px; }
+.cv-light-page .cv-product,.cv-light-page .cv-job-card,.cv-light-page .cv-company-card,.cv-light-page .cv-card-pressable { border-radius:14px; }
+.cv-light-page .cv-product-title,.cv-light-page .cv-post-title { color:var(--cv-text)!important; }
+.cv-light-page .cv-product-price { color:var(--cv-blue)!important; font-weight:800; }
+.cv-product-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+@media(min-width:640px) { .cv-product-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; } }
+@media(min-width:1024px) { .cv-product-grid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:18px; } }
+@media(min-width:1440px) { .cv-product-grid { grid-template-columns:repeat(5,minmax(0,1fr)); } }
+@media(max-width:640px) {
+  .cv-header-inner { min-height:58px; padding:7px 10px; }
+  .cv-brand-icon { width:40px!important; height:40px!important; }
+  .cv-brand-name { font-size:19px!important; }
+  .cv-primary-nav { padding:6px 10px 9px; gap:5px; }
+  .cv-primary-nav-link { padding:8px 11px!important; font-size:11px!important; }
+  .cv-header-actions { gap:5px!important; }
+}
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after { scroll-behavior:auto!important; animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; }
+}
