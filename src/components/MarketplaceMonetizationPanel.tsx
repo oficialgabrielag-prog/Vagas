@@ -20,6 +20,13 @@ interface Props { currentUser: UserProfile | null; products: MarketplaceProduct[
 
 const money = (value: number, currency = 'AOA') => `${Number(value || 0).toLocaleString('pt-AO')} ${currency === 'AOA' ? 'Kz' : currency}`;
 
+// Dados de recebimento definidos pelo administrador; usados também como fallback
+// para que o cliente nunca fique sem as instruções quando a tabela estiver vazia.
+const DEFAULT_PAYMENT_SETTINGS = {
+  payment_details: 'BAI\nTitular: António M.J.Ndala\nIBAN/Conta: 0040 0000 9802 0995 1012 6\nXpress / Unitel Money: +244 976 848 444',
+  payment_instructions: 'Efectua o pagamento do valor exacto do plano escolhido. Depois, preenche os dados da operação e anexa o comprovativo. A activação é manual após confirmação do administrador.'
+};
+
 const planVisuals: Record<string, { image: string; eyebrow: string }> = {
   product_feature_24h: { image: 'https://images.pexels.com/photos/36551042/pexels-photo-36551042.jpeg?cs=srgb&dl=pexels-ramyphotographer-36551042.jpg&fm=jpg', eyebrow: 'Visibilidade rápida' },
   product_feature_7d: { image: 'https://images.pexels.com/photos/6132652/pexels-photo-6132652.jpeg?cs=srgb&dl=pexels-aderawilson-6132652.jpg&fm=jpg', eyebrow: 'Mais alcance' },
@@ -53,7 +60,7 @@ export const MarketplaceMonetizationPanel: React.FC<Props> = ({ currentUser, pro
   const isAdmin = StoreService.isAdmin(currentUser);
   const [plans, setPlans] = useState<Plan[]>([]);
   const [requests, setRequests] = useState<RequestRow[]>([]);
-  const [settings, setSettings] = useState({ payment_details: '', payment_instructions: '' });
+  const [settings, setSettings] = useState(DEFAULT_PAYMENT_SETTINGS);
   const [myRequests, setMyRequests] = useState<RequestRow[]>([]);
   const [mySubscriptions, setMySubscriptions] = useState<any[]>([]);
   const [tab, setTab] = useState<'plans' | 'admin'>('plans');
@@ -97,8 +104,8 @@ export const MarketplaceMonetizationPanel: React.FC<Props> = ({ currentUser, pro
         });
         if (settingsResult.data) {
           setSettings({
-            payment_details: settingsResult.data.payment_details || '',
-            payment_instructions: settingsResult.data.payment_instructions || ''
+            payment_details: settingsResult.data.payment_details?.trim() || DEFAULT_PAYMENT_SETTINGS.payment_details,
+            payment_instructions: settingsResult.data.payment_instructions?.trim() || DEFAULT_PAYMENT_SETTINGS.payment_instructions
           });
         } else if (settingsResult.error) {
           console.warn('Planos carregados; instruções de pagamento temporariamente indisponíveis:', settingsResult.error.message);
