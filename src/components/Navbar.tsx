@@ -23,6 +23,7 @@ import {
   Home,
   Award,
   Sparkles,
+  ExternalLink,
 } from "lucide-react";
 import { UserProfile } from "../lib/types";
 import { StoreService } from "../lib/store";
