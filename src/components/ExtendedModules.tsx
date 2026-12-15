@@ -569,7 +569,7 @@ export function ExamsCenter({ session, onOpenExam, canManage = false }: { sessio
   };
 
   return (
-    <section className="space-y-6">
+    <section className="cv-exams-page space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div><span className="text-[10px] font-black uppercase tracking-widest text-[#1877F2]">Centro oficial de avaliação</span><h1 className="text-2xl font-black text-slate-900">Exames e Certificação</h1><p className="mt-1 text-sm text-slate-500">Provas oficiais publicadas pela administração do CuneneVagas.</p></div>
         {canManage && <button onClick={()=>setShowCreator(v=>!v)} className="rounded-xl bg-[#1877F2] px-4 py-3 text-sm font-black text-white">{showCreator ? 'Fechar formulário' : 'Criar exame da plataforma'}</button>}
