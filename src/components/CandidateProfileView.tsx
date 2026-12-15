@@ -187,7 +187,7 @@ export const CandidateProfileView: React.FC<CandidateProfileViewProps> = ({
   };
 
   return (
-    <div className="cv-light-page max-w-[480px] sm:max-w-5xl mx-auto space-y-5 pb-20 font-sans text-[#16213a]">
+    <div className="cv-light-page cv-candidate-profile-page max-w-[480px] sm:max-w-5xl mx-auto space-y-5 pb-20 font-sans text-[#16213a]">
       
       {/* 1. Header do Perfil: Capa Fina + Avatar Redondo Overlapping */}
       <div className="bg-card rounded-[22px] border border-[#e0e6ee] shadow-2xs overflow-hidden">
