@@ -1,5 +1,5 @@
 import React from 'react';
-import { Home, Briefcase, Users, ShoppingBag, User, Building2 } from 'lucide-react';
+import { Home, Briefcase, Users, ShoppingBag, User } from 'lucide-react';
 import { UserProfile } from '../lib/types';
 import { ProfileAvatar } from './ProfileAvatar';
 
@@ -26,14 +26,13 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   const navItems = [
     { id: 'home', label: 'Início', icon: Home },
     { id: 'jobs', label: 'Vagas', icon: Briefcase },
-    { id: 'companies', label: 'Empresas', icon: Building2 },
     { id: 'marketplace', label: 'Marketplace', icon: ShoppingBag },
     { id: 'community', label: 'Feed', icon: Users },
     { id: 'profile', label: currentUser ? 'Perfil' : 'Entrar', icon: User },
   ];
 
   return (
-    <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#FFFFFF] border-t border-[#E5EAF1] pb-safe shadow-[0_-4px_18px_rgba(16,24,40,0.08)]">
+    <nav className="cv-bottom-nav md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#FFFFFF] border-t border-[#E5EAF1] pb-safe shadow-[0_-4px_18px_rgba(16,24,40,0.08)]">
       <div className="flex items-center justify-around h-16 px-1">
         {navItems.map((item) => {
           const isProfile = item.id === 'profile';
