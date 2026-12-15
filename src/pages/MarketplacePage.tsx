@@ -215,8 +215,8 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({
   }
 
   return (
-    <div className="cv-light-page bg-white min-h-screen text-[#111827]">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-6 pb-24">
+    <div className="cv-light-page cv-marketplace-page bg-white min-h-screen text-[#111827]">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7 space-y-5 pb-24">
         
         {/* Carrossel Cinemático */}
         <GiantCinematicCarousel 
@@ -565,7 +565,7 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({
             )}
           </div>
         ) : (
-          <div className="cv-product-grid grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-x-3 gap-y-5 pt-2">
+          <div className="cv-product-grid grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4 pt-2">
             {filteredProducts.map(prod => {
               const seller = companies.find(c => c.id === prod.seller_id || c.id === prod.company_id);
               const sellerName = seller?.company_name || seller?.full_name || 'Vendedor Local';
