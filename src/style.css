@@ -1323,3 +1323,58 @@ body { font-family:'DM Sans',sans-serif; }
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after { scroll-behavior:auto!important; animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; }
 }
+
+
+/* CuneneVagas — acabamento por área: hierarquia, densidade e leitura */
+.cv-home-page .cv-home-shortcuts > button { min-height:104px; border-radius:16px; box-shadow:0 2px 10px rgba(23,43,77,.045); }
+.cv-home-page .cv-home-shortcuts > button:hover { border-color:#86B7FF!important; box-shadow:0 8px 20px rgba(8,102,255,.09); }
+.cv-home-page .cv-home-shortcuts > button > div:last-child > div:first-child { color:#0757D9!important; }
+.cv-home-page .cv-home-shortcuts > button > div:last-child > div:last-child { color:#64748B!important; }
+.cv-home-page section { scroll-margin-top:120px; }
+.cv-jobs-page > .border-b { border-color:#E2E8F0!important; }
+.cv-jobs-page h1,.cv-jobs-page h2,.cv-jobs-page h3 { color:#172B4D!important; }
+.cv-jobs-page .cv-jobs-filter { box-shadow:0 3px 14px rgba(23,43,77,.045)!important; }
+.cv-jobs-page .cv-jobs-list { box-shadow:0 3px 14px rgba(23,43,77,.045)!important; }
+.cv-jobs-page .cv-lazy-job-item { border-radius:12px; }
+.cv-jobs-page .cv-lazy-job-item h3 { color:#172B4D!important; line-height:1.35; }
+.cv-jobs-page .cv-lazy-job-item p,.cv-jobs-page .cv-lazy-job-item span { overflow-wrap:anywhere; }
+.cv-jobs-page .cv-lazy-job-item:hover { background:#F5F8FF!important; }
+.cv-jobs-page input,.cv-jobs-page select { min-height:42px; border-radius:10px!important; }
+.cv-marketplace-page h1,.cv-marketplace-page h2,.cv-marketplace-page h3 { color:#172B4D; }
+.cv-marketplace-page .cv-product-grid { align-items:stretch; }
+.cv-marketplace-page .cv-product { min-width:0; overflow:hidden; padding:9px!important; border:1px solid #E2E8F0!important; border-radius:15px!important; background:#fff!important; box-shadow:0 2px 9px rgba(23,43,77,.045)!important; gap:9px; }
+.cv-marketplace-page .cv-product:hover { border-color:#9CC2FF!important; box-shadow:0 8px 20px rgba(8,102,255,.09)!important; transform:translateY(-2px); }
+.cv-marketplace-page .cv-product-image { transition:transform .25s ease,opacity .2s ease; }
+.cv-marketplace-page .cv-product:hover .cv-product-image { transform:scale(1.025); }
+.cv-marketplace-page .cv-product-content { min-width:0; padding:1px 2px 3px; }
+.cv-marketplace-page .cv-product-title { color:#172B4D!important; font-size:13px!important; font-weight:750!important; line-height:1.35; overflow-wrap:anywhere; }
+.cv-marketplace-page .cv-product-price { color:#0757D9!important; font-size:15px!important; font-weight:900!important; }
+.cv-marketplace-page .cv-product .cv-post-meta { color:#64748B!important; font-size:10px!important; }
+.cv-marketplace-page .cv-product-grid img { display:block; }
+.cv-companies-page h1,.cv-companies-page h2,.cv-companies-page h3 { color:#172B4D!important; }
+.cv-companies-page .cv-card-pressable { border:1px solid #E2E8F0!important; border-radius:16px!important; padding:16px!important; box-shadow:0 2px 10px rgba(23,43,77,.045)!important; }
+.cv-companies-page .cv-card-pressable:hover { border-color:#9CC2FF!important; box-shadow:0 8px 20px rgba(8,102,255,.09)!important; }
+.cv-companies-page .cv-card-pressable p { color:#475569!important; }
+.cv-companies-page .cv-card-pressable h3 { overflow-wrap:anywhere; }
+.cv-companies-page .cv-card-pressable .border-t { border-color:#E2E8F0!important; }
+.cv-exams-page h1,.cv-exams-page h2,.cv-exams-page h3 { color:#172B4D!important; }
+.cv-exams-page article,.cv-exams-page form { border-color:#DCE7F5!important; border-radius:16px!important; box-shadow:0 3px 14px rgba(23,43,77,.05)!important; }
+.cv-exams-page article { padding:18px!important; }
+.cv-exams-page article p,.cv-exams-page article span { color:#475569; }
+.cv-exams-page article button,.cv-exams-page form button[type="submit"] { background:#0866FF!important; color:#fff!important; border-radius:11px!important; }
+.cv-exams-page input,.cv-exams-page textarea,.cv-exams-page select { background:#fff!important; color:#172B4D!important; border-color:#CBD5E1!important; border-radius:10px!important; }
+.cv-exams-page label { color:#334155!important; }
+.cv-exams-page .bg-blue-50 { background:#EFF6FF!important; }
+@media(max-width:640px) {
+ .cv-home-page .cv-home-shortcuts > button { min-height:88px; padding:10px 6px!important; gap:7px!important; }
+ .cv-home-page .cv-home-shortcuts > button .w-10 { width:36px!important; height:36px!important; }
+ .cv-jobs-page .cv-jobs-list { padding:6px!important; }
+ .cv-jobs-page .cv-lazy-job-item { gap:10px!important; }
+ .cv-jobs-page .cv-lazy-job-item > div:first-child { gap:10px!important; }
+ .cv-jobs-page .cv-lazy-job-item > div:first-child > div:first-child { width:40px!important; height:40px!important; }
+ .cv-marketplace-page .cv-product { padding:7px!important; border-radius:12px!important; }
+ .cv-marketplace-page .cv-product-title { font-size:12px!important; }
+ .cv-marketplace-page .cv-product-price { font-size:14px!important; }
+ .cv-companies-page .grid.grid-cols-1 { grid-template-columns:repeat(1,minmax(0,1fr)); }
+ .cv-exams-page article { padding:14px!important; }
+}
