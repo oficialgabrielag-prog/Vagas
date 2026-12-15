@@ -644,7 +644,7 @@ Data de Emissão: ${timestamp}
     : currentUser.avatar_url;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+    <div className="cv-light-page cv-dashboard-page max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 sm:space-y-7">
       {/* Dashboard Header */}
       <div className="bg-[#1877F2] text-white p-8 rounded-[2.5rem] shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-6 border border-white/10">
         <div className="flex items-center gap-6">
