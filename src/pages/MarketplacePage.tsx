@@ -279,7 +279,7 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({
                 )}
               </div>
 
-              <div className="cv-product-grid grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+              <div className="cv-product-grid grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
                 {displayProducts.map((prod) => {
                   const isSponsored = featuredProdIds.includes(prod.id);
                   return (
@@ -496,7 +496,7 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({
                   className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
                     isActive
                       ? 'bg-[#1877F2] text-white font-extrabold shadow-md gold-cta'
-                      : 'bg-[#16140F] hover:bg-[#201A12] text-[#111827] border border-[#D8E7FA]/30'
+                      : 'bg-blue-50 hover:bg-blue-100 text-slate-700 border border-blue-100'
                   }`}
                 >
                   <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-white' : 'text-[#1877F2]'}`} />
@@ -511,7 +511,7 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({
         {onSelectCompany && storesWithProducts.length > 0 && (
           <div className="space-y-3 pt-1">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-[#d6cba9] uppercase tracking-wider flex items-center gap-1.5">
+              <span className="text-xs font-semibold text-[#0866FF] uppercase tracking-wider flex items-center gap-1.5">
                 <Store className="w-3.5 h-3.5 text-[#1877F2]" /> Lojas Locais
               </span>
             </div>
@@ -526,7 +526,7 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({
                     onClick={() => onSelectCompany(emp)}
                     className="inline-flex items-center gap-2.5 py-2 px-3 rounded-xl bg-[#F5F8FC] border border-[#D8E7FA]/20 hover:border-[#D8E7FA]/45 transition cursor-pointer shrink-0 group"
                   >
-                    <div className="w-7 h-7 rounded-lg bg-[#18150f] overflow-hidden shrink-0 flex items-center justify-center">
+                    <div className="w-7 h-7 rounded-lg bg-blue-50 overflow-hidden shrink-0 flex items-center justify-center">
                       {displayLogo ? (
                         <img src={displayLogo} alt={companyTitle} className="w-full h-full object-cover" />
                       ) : (
@@ -534,7 +534,7 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({
                       )}
                     </div>
                     <div className="text-left">
-                      <span className="text-xs font-semibold text-[#f5f1e7] group-hover:text-[#e6c34f] block truncate max-w-[130px]">
+                      <span className="text-xs font-semibold text-slate-800 group-hover:text-[#0866FF] block truncate max-w-[130px]">
                         {companyTitle}
                       </span>
                       <span className="text-[10px] text-[#667085] block">{emp.municipality || 'Cunene'}</span>
@@ -558,14 +558,14 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({
               <button
                 type="button"
                 onClick={resetFilters}
-                className="cv-editorial-btn mt-2 text-xs font-semibold text-[#e6c34f] hover:underline cursor-pointer"
+                className="cv-editorial-btn mt-2 text-xs font-semibold text-[#0866FF] hover:underline cursor-pointer"
               >
                 Limpar filtros de pesquisa
               </button>
             )}
           </div>
         ) : (
-          <div className="cv-product-grid grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-7 sm:gap-x-6 sm:gap-y-8 pt-2">
+          <div className="cv-product-grid grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-x-3 gap-y-5 pt-2">
             {filteredProducts.map(prod => {
               const seller = companies.find(c => c.id === prod.seller_id || c.id === prod.company_id);
               const sellerName = seller?.company_name || seller?.full_name || 'Vendedor Local';
@@ -602,7 +602,7 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({
                       {(prod.status !== 'available' || isOwnerOrAdmin) && (
                         <div className="absolute top-2 right-2 flex items-center gap-1.5 z-10">
                           {prod.status !== 'available' && (
-                            <span className="bg-black/75 text-rose-300 text-[10px] font-semibold px-2 py-0.5 rounded-md">
+                            <span className="bg-slate-900/75 text-white text-[10px] font-semibold px-2 py-0.5 rounded-md">
                               Esgotado
                             </span>
                           )}
@@ -611,7 +611,7 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({
                             <button
                               type="button"
                               onClick={(e) => handleDeleteProduct(e, prod)}
-                              className="bg-black/75 hover:bg-rose-600 text-[#111827] hover:text-[#111827] p-1.5 rounded-full transition-colors cursor-pointer"
+                              className="bg-slate-900/75 hover:bg-rose-600 text-white hover:text-white p-1.5 rounded-full transition-colors cursor-pointer"
                               title="Eliminar produto"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -637,7 +637,7 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({
                             };
                             onSelectCompany(targetComp as any);
                           }}
-                          className="truncate hover:text-[#e6c34f] hover:underline cursor-pointer"
+                          className="truncate hover:text-[#0866FF] hover:underline cursor-pointer"
                           title={sellerName}
                         >
                           {sellerName}
@@ -650,7 +650,7 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({
                         )}
                       </div>
 
-                      <h3 className="cv-product-title group-hover:text-[#e6c34f] transition-colors line-clamp-2">
+                      <h3 className="cv-product-title group-hover:text-[#0866FF] transition-colors line-clamp-2">
                         {prod.title}
                       </h3>
 
