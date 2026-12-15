@@ -64,7 +64,7 @@ export const JobsPage: React.FC<JobsPageProps> = ({ jobs, companies = [], curren
   };
 
   return (
-    <div className="cv-light-page max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 font-sans bg-white text-[#111827] min-h-screen">
+    <div className="cv-light-page cv-jobs-page max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 sm:space-y-7 font-sans bg-white text-[#111827] min-h-screen">
       <SeoHelmet
         title={`Vagas de Emprego no Cunene (${filteredJobs.length}) | CuneneVagas`}
         description={`Explora ${filteredJobs.length} oportunidades de emprego abertas em Ondjiva e em toda a província do Cunene, Angola. Candidata-te diretamente com currículo.`}
@@ -101,7 +101,7 @@ export const JobsPage: React.FC<JobsPageProps> = ({ jobs, companies = [], curren
       </div>
 
       {/* 2. Barra de Filtros Direta */}
-      <div className="bg-white border border-[#D8E7FA]/25 p-4 sm:p-5 rounded-2xl space-y-4 shadow-xl">
+      <div className="cv-jobs-filter bg-white border border-[#D8E7FA]/25 p-3.5 sm:p-4 rounded-2xl space-y-3.5 shadow-sm">
         
         {/* Barra de Busca rápida */}
         <div className="flex items-center gap-2.5 bg-[#F5F8FC] border border-[#D8E7FA]/30 px-3.5 py-2.5 rounded-xl">
@@ -210,14 +210,14 @@ export const JobsPage: React.FC<JobsPageProps> = ({ jobs, companies = [], curren
         </div>
       ) : (
         <div className="space-y-4">
-          <div className="divide-y divide-[#E5EAF1] border-t border-b border-[#E5EAF1] bg-white rounded-3xl p-4 shadow-xl border border-[#D8E7FA]/20">
+          <div className="cv-jobs-list divide-y divide-[#E5EAF1] border-t border-b border-[#E5EAF1] bg-white rounded-2xl p-2 sm:p-3 shadow-sm border border-[#D8E7FA]/20">
             {visibleJobs.map(job => {
               const isSaved = savedJobIds.includes(job.id);
               return (
                 <div
                   key={job.id}
                   onClick={() => onSelectJob(job)}
-                  className="cv-lazy-job-item cv-card-pressable py-4 sm:py-5 px-3 sm:px-4 hover:bg-[#F5F8FC] rounded-2xl transition cursor-pointer group flex flex-col md:flex-row md:items-center justify-between gap-4 active:scale-[0.96]"
+                  className="cv-lazy-job-item cv-card-pressable py-3.5 sm:py-4 px-2.5 sm:px-3 hover:bg-[#F5F8FC] rounded-2xl transition cursor-pointer group flex flex-col md:flex-row md:items-center justify-between gap-4 active:scale-[0.96]"
                 >
                 {/* Esquerda: Identificação da Empresa + Cargo */}
                 <div className="flex items-center gap-4 min-w-0">
