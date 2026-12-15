@@ -266,6 +266,15 @@ export const MarketplaceMonetizationPanel: React.FC<Props> = ({ currentUser, pro
               <div className="flex items-center gap-2 font-bold text-emerald-800"><BadgeCheck className="w-5 h-5"/>Benefícios activos</div>
               {mySubscriptions.map(s => <p key={s.id} className="text-sm text-emerald-800 mt-1">{s.plan_name} · válido até {new Date(s.expires_at).toLocaleDateString('pt-AO')}</p>)}
             </div>}
+            <section aria-label="Dados bancários para pagamento" className="rounded-2xl border-2 border-[#0866FF] bg-white p-4 sm:p-5 shadow-sm">
+              <div className="flex items-center gap-2 mb-3"><CreditCard className="w-5 h-5 text-[#0866FF]"/><h3 className="text-base font-black text-slate-900">Dados bancários e formas de pagamento</h3></div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="rounded-xl bg-blue-50 p-3"><p className="text-xs font-bold uppercase tracking-wide text-blue-700">Banco BAI</p><p className="mt-1 text-sm font-bold text-slate-900">Titular: António M.J.Ndala</p><p className="mt-1 break-words text-base font-black tracking-wide text-[#064FC4]">0040 0000 9802 0995 1012 6</p></div>
+                <div className="rounded-xl bg-blue-50 p-3"><p className="text-xs font-bold uppercase tracking-wide text-blue-700">Pagamento móvel</p><p className="mt-1 text-sm font-bold text-slate-900">Xpress / Unitel Money</p><p className="mt-1 text-base font-black text-[#064FC4]">+244 976 848 444</p><p className="mt-1 text-xs text-slate-600">Titular: António M.J.Ndala</p></div>
+              </div>
+              <p className="mt-3 text-sm leading-relaxed text-slate-600">{settings.payment_instructions || DEFAULT_PAYMENT_SETTINGS.payment_instructions}</p>
+              <p className="mt-2 text-xs font-semibold text-slate-500">Após o pagamento, selecciona o plano, preenche os dados da operação e anexa o comprovativo. A activação é manual após confirmação.</p>
+            </section>
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
               {plans.filter(p => p.is_active).map(plan => {
                 const visual = planVisuals[plan.code] || planVisuals.product_feature_24h;
@@ -330,8 +339,6 @@ export const MarketplaceMonetizationPanel: React.FC<Props> = ({ currentUser, pro
                   <textarea value={note} onChange={e => setNote(e.target.value)} rows={2} className="mt-1 w-full rounded-xl border border-slate-200 bg-white p-3" placeholder="Informação adicional para o administrador"/>
                 </label>
               </div>
-              {settings.payment_details && <div className="rounded-xl border border-blue-200 bg-white p-4"><h4 className="font-bold text-slate-900 flex items-center gap-2"><CreditCard className="w-4 h-4 text-[#0866FF]"/>Dados para pagamento</h4><p className="text-sm text-slate-700 whitespace-pre-line mt-2">{settings.payment_details}</p><p className="text-xs text-slate-500 whitespace-pre-line mt-2">{settings.payment_instructions}</p></div>}
-              {!settings.payment_details && <p className="text-sm text-amber-700 bg-amber-50 p-3 rounded-xl">Os dados de pagamento ainda não foram configurados. Contacta o administrador antes de efectuar qualquer pagamento.</p>}
               <button disabled={busy || !settings.payment_details} className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#0866FF] px-6 py-3 text-white font-bold disabled:opacity-50">{busy ? 'A enviar...' : <><Upload className="w-4 h-4"/>Enviar comprovativo e solicitar activação</>}</button>
             </form> : <div className="rounded-2xl bg-slate-50 p-4 text-sm text-slate-600">Inicia sessão para solicitar um plano. A publicação normal de produtos continua gratuita.</div>}
             {myRequests.length > 0 && <div className="space-y-2"><h3 className="font-bold text-slate-900">Os teus pedidos</h3>{myRequests.map(r => <div key={r.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 p-3"><div><p className="font-semibold text-slate-800">{r.plan_name}</p><p className="text-xs text-slate-500">{money(r.amount,r.currency)} · {new Date(r.submitted_at).toLocaleString('pt-AO')}</p></div><span className={`rounded-full px-3 py-1 text-xs font-bold ${r.status === 'approved' ? 'bg-emerald-100 text-emerald-700' : r.status === 'rejected' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700'}`}>{r.status === 'approved' ? 'Aprovado' : r.status === 'rejected' ? 'Rejeitado' : 'Pendente'}</span></div>)}</div>}
