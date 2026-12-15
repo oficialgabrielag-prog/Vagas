@@ -276,12 +276,12 @@ export const MarketplaceMonetizationPanel: React.FC<Props> = ({ currentUser, pro
               <div className="flex items-center gap-2 font-bold text-emerald-800"><BadgeCheck className="w-5 h-5"/>Benefícios activos</div>
               {mySubscriptions.map(s => <p key={s.id} className="text-sm text-emerald-800 mt-1">{s.plan_name} · válido até {new Date(s.expires_at).toLocaleDateString('pt-AO')}</p>)}
             </div>}
-            <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3">
+            <div className="flex gap-3 overflow-x-auto pb-3 snap-x snap-mandatory scroll-smooth [scrollbar-width:thin] [&>*]:w-[78%] [&>*]:min-w-[78%] sm:[&>*]:w-[46%] sm:[&>*]:min-w-[46%] md:[&>*]:w-[32%] md:[&>*]:min-w-[32%] xl:[&>*]:w-[24%] xl:[&>*]:min-w-[24%]">
               {plans.filter(p => p.is_active).map(plan => {
                 const visual = planVisuals[plan.code] || planVisuals.product_feature_24h;
                 return (
-                  <button key={plan.code} type="button" onClick={() => setPlanCode(plan.code)} aria-pressed={planCode === plan.code} className={`cv-plan-card group overflow-hidden text-left rounded-2xl border bg-white transition duration-200 hover:-translate-y-0.5 hover:shadow-lg ${planCode === plan.code ? 'border-[#0866FF] ring-2 ring-blue-100 shadow-md' : 'border-slate-200 hover:border-blue-300'}`}>
-                    <div className="relative h-24 sm:h-28 overflow-hidden bg-blue-50">
+                  <button key={plan.code} type="button" onClick={() => setPlanCode(plan.code)} aria-pressed={planCode === plan.code} className={`cv-plan-card group snap-start shrink-0 overflow-hidden text-left rounded-2xl border bg-white transition duration-200 hover:-translate-y-0.5 hover:shadow-lg ${planCode === plan.code ? 'border-[#0866FF] ring-2 ring-blue-100 shadow-md' : 'border-slate-200 hover:border-blue-300'}`}>
+                    <div className="relative h-28 sm:h-32 overflow-hidden bg-blue-50">
                       <img src={visual.image} alt={plan.name} loading="lazy" className="h-full w-full object-cover transition duration-300 group-hover:scale-105" />
                       <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-black uppercase tracking-wide text-[#0866FF] shadow-sm">{visual.eyebrow}</span>
                     </div>
