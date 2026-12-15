@@ -291,17 +291,28 @@ export function Navbar({
           </div>
         </div>
 
-        <div className="mx-auto flex max-w-7xl items-center gap-2 overflow-x-auto px-3 pb-2 sm:px-5">
-          <button type="button" onClick={() => navigateTo("featured")} className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-blue-50 px-3.5 py-2 text-xs font-extrabold text-[#0866FF] hover:bg-blue-100">
-            <Sparkles size={14} /> Destaques
-          </button>
-          <button type="button" onClick={() => navigateTo("plans")} className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-blue-100 bg-white px-3.5 py-2 text-xs font-extrabold text-slate-700 hover:border-blue-300 hover:text-[#0866FF]">
-            <Award size={14} /> Planos
-          </button>
-          <button type="button" onClick={() => navigateTo("members")} className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-blue-100 bg-white px-3.5 py-2 text-xs font-extrabold text-slate-700 hover:border-blue-300 hover:text-[#0866FF]">
-            <Users size={14} /> Todos os membros
-          </button>
-        </div>
+        <nav aria-label="Navegação principal" className="cv-primary-nav mx-auto flex max-w-7xl items-center gap-1.5 overflow-x-auto px-3 pb-2 sm:px-5">
+          {[
+            { id: "home", label: "Início", icon: Home },
+            { id: "jobs", label: "Vagas", icon: Briefcase },
+            { id: "marketplace", label: "Marketplace", icon: ShoppingBag },
+            { id: "companies", label: "Empresas", icon: Building2 },
+            { id: "exams", label: "Exames", icon: Award },
+            { id: "community", label: "Comunidade", icon: Users },
+            { id: "featured", label: "Destaques", icon: Sparkles },
+            { id: "plans", label: "Planos", icon: Award },
+          ].map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => navigateTo(item.id)}
+              aria-current={currentTab === item.id ? "page" : undefined}
+              className={`cv-primary-nav-link inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-extrabold transition-colors ${currentTab === item.id ? "is-active" : ""}`}
+            >
+              <item.icon size={14} /> {item.label}
+            </button>
+          ))}
+        </nav>
       </header>
 
       {/* Menu Secundário Elegante (Black & Gold Drawer) */}
