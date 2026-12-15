@@ -259,6 +259,16 @@ export const MarketplaceMonetizationPanel: React.FC<Props> = ({ currentUser, pro
       </div>
 
       <div className="p-4 sm:p-6 space-y-5">
+        {tab === 'plans' && <section aria-label="Dados bancários para pagamento" className="mb-5 rounded-2xl border-2 border-[#0866FF] bg-white p-4 shadow-sm">
+          <div className="mb-3 flex items-center gap-2"><CreditCard className="h-5 w-5 text-[#0866FF]"/><h3 className="text-base font-black text-slate-900">Dados bancários e formas de pagamento</h3></div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="rounded-xl border border-blue-100 bg-blue-50 p-3"><p className="text-xs font-bold uppercase tracking-wide text-blue-700">Banco BAI</p><p className="mt-1 text-sm font-bold text-slate-900">Titular: António M.J.Ndala</p><p className="mt-1 break-all text-base font-black tracking-wide text-[#064FC4]">0040 0000 9802 0995 1012 6</p></div>
+            <div className="rounded-xl border border-blue-100 bg-blue-50 p-3"><p className="text-xs font-bold uppercase tracking-wide text-blue-700">Xpress / Unitel Money</p><p className="mt-1 text-base font-black text-[#064FC4]">+244 976 848 444</p><p className="mt-1 text-xs text-slate-600">Titular: António M.J.Ndala</p></div>
+          </div>
+          <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-slate-700">{settings.payment_details || DEFAULT_PAYMENT_SETTINGS.payment_details}</p>
+          <p className="mt-2 text-sm leading-relaxed text-slate-600">{settings.payment_instructions || DEFAULT_PAYMENT_SETTINGS.payment_instructions}</p>
+          <p className="mt-2 text-xs font-semibold text-slate-500">Depois do pagamento, escolhe o plano, informa a referência da operação e anexa o comprovativo. A activação é manual após confirmação.</p>
+        </section>}
         {message && <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-blue-50 border border-blue-100 text-blue-800 px-4 py-3 text-sm"><span>{message}</span><button type="button" onClick={() => void load()} className="shrink-0 rounded-lg bg-white px-3 py-2 text-xs font-extrabold text-[#0866FF] ring-1 ring-blue-200 hover:bg-blue-100">Tentar novamente</button></div>}
         {loading ? <div className="py-8 text-center text-slate-500"><RefreshCw className="w-5 h-5 animate-spin inline mr-2"/>A carregar planos...</div> : tab === 'plans' ? (
           <>
@@ -266,32 +276,23 @@ export const MarketplaceMonetizationPanel: React.FC<Props> = ({ currentUser, pro
               <div className="flex items-center gap-2 font-bold text-emerald-800"><BadgeCheck className="w-5 h-5"/>Benefícios activos</div>
               {mySubscriptions.map(s => <p key={s.id} className="text-sm text-emerald-800 mt-1">{s.plan_name} · válido até {new Date(s.expires_at).toLocaleDateString('pt-AO')}</p>)}
             </div>}
-            <section aria-label="Dados bancários para pagamento" className="rounded-2xl border-2 border-[#0866FF] bg-white p-4 sm:p-5 shadow-sm">
-              <div className="flex items-center gap-2 mb-3"><CreditCard className="w-5 h-5 text-[#0866FF]"/><h3 className="text-base font-black text-slate-900">Dados bancários e formas de pagamento</h3></div>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div className="rounded-xl bg-blue-50 p-3"><p className="text-xs font-bold uppercase tracking-wide text-blue-700">Banco BAI</p><p className="mt-1 text-sm font-bold text-slate-900">Titular: António M.J.Ndala</p><p className="mt-1 break-words text-base font-black tracking-wide text-[#064FC4]">0040 0000 9802 0995 1012 6</p></div>
-                <div className="rounded-xl bg-blue-50 p-3"><p className="text-xs font-bold uppercase tracking-wide text-blue-700">Pagamento móvel</p><p className="mt-1 text-sm font-bold text-slate-900">Xpress / Unitel Money</p><p className="mt-1 text-base font-black text-[#064FC4]">+244 976 848 444</p><p className="mt-1 text-xs text-slate-600">Titular: António M.J.Ndala</p></div>
-              </div>
-              <p className="mt-3 text-sm leading-relaxed text-slate-600">{settings.payment_instructions || DEFAULT_PAYMENT_SETTINGS.payment_instructions}</p>
-              <p className="mt-2 text-xs font-semibold text-slate-500">Após o pagamento, selecciona o plano, preenche os dados da operação e anexa o comprovativo. A activação é manual após confirmação.</p>
-            </section>
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3">
               {plans.filter(p => p.is_active).map(plan => {
                 const visual = planVisuals[plan.code] || planVisuals.product_feature_24h;
                 return (
                   <button key={plan.code} type="button" onClick={() => setPlanCode(plan.code)} aria-pressed={planCode === plan.code} className={`cv-plan-card group overflow-hidden text-left rounded-2xl border bg-white transition duration-200 hover:-translate-y-0.5 hover:shadow-lg ${planCode === plan.code ? 'border-[#0866FF] ring-2 ring-blue-100 shadow-md' : 'border-slate-200 hover:border-blue-300'}`}>
-                    <div className="relative h-36 overflow-hidden bg-blue-50">
+                    <div className="relative h-24 sm:h-28 overflow-hidden bg-blue-50">
                       <img src={visual.image} alt={plan.name} loading="lazy" className="h-full w-full object-cover transition duration-300 group-hover:scale-105" />
                       <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-black uppercase tracking-wide text-[#0866FF] shadow-sm">{visual.eyebrow}</span>
                     </div>
-                    <div className="p-4">
+                    <div className="p-3">
                       <div className="flex items-start justify-between gap-2"><span className="font-extrabold leading-snug text-slate-900">{plan.name}</span>{plan.benefit_type === 'store_pro' ? <Building2 className="w-5 h-5 shrink-0 text-[#0866FF]"/> : plan.benefit_type === 'sponsored_campaign' ? <Megaphone className="w-5 h-5 shrink-0 text-[#0866FF]"/> : <Package className="w-5 h-5 shrink-0 text-[#0866FF]"/>}</div>
                       <div className="cv-plan-price mt-3 rounded-xl border border-blue-200 bg-blue-50 px-3 py-2.5">
                         <span className="block text-[10px] font-extrabold uppercase tracking-wider text-blue-700">Preço do plano</span>
-                        <p className="cv-plan-amount mt-0.5 text-3xl font-black leading-tight text-[#064FC4]">{money(plan.amount,plan.currency)}</p>
+                        <p className="cv-plan-amount mt-0.5 text-2xl font-black leading-tight text-[#064FC4]">{money(plan.amount,plan.currency)}</p>
                       </div>
-                      <p className="cv-plan-description mt-2 min-h-10 text-xs leading-relaxed text-slate-600">{plan.description}</p>
-                      <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3"><span className="text-xs font-semibold text-slate-600">{plan.duration_days} dia(s)</span><span className="text-xs font-extrabold text-[#0866FF]">{planCode === plan.code ? 'Selecionado' : 'Ver plano'}</span></div>
+                      <p className="cv-plan-description mt-2 min-h-8 text-[11px] leading-snug text-slate-600">{plan.description}</p>
+                      <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-3"><span className="text-xs font-semibold text-slate-600">{plan.duration_days} dia(s)</span><span className="text-xs font-extrabold text-[#0866FF]">{planCode === plan.code ? 'Selecionado' : 'Ver plano'}</span></div>
                     </div>
                   </button>
                 );
