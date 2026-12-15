@@ -1378,3 +1378,31 @@ body { font-family:'DM Sans',sans-serif; }
  .cv-companies-page .grid.grid-cols-1 { grid-template-columns:repeat(1,minmax(0,1fr)); }
  .cv-exams-page article { padding:14px!important; }
 }
+
+
+/* CuneneVagas — comunidade, área pessoal e painel com tema claro consistente */
+.cv-community-page,.cv-dashboard-page,.cv-candidate-profile-page,.cv-employer-profile-page { background:#fff!important; color:#172B4D!important; }
+.cv-community-page [class*="bg-[#080808]"],.cv-community-page [class*="bg-[#090806]"],.cv-community-page [class*="bg-[#0f0e0b]"],.cv-community-page [class*="bg-[#100e0a]"],.cv-community-page [class*="bg-[#121212]"],.cv-community-page [class*="bg-[#14120e]"],.cv-community-page [class*="bg-[#16140F]"],.cv-community-page [class*="bg-[#17140e]"],.cv-community-page [class*="bg-[#18140d]"],.cv-community-page [class*="bg-[#1C1811]"],
+.cv-dashboard-page [class*="bg-[#080808]"],.cv-dashboard-page [class*="bg-[#090806]"],.cv-dashboard-page [class*="bg-[#0f0e0b]"],.cv-dashboard-page [class*="bg-[#100e0a]"],.cv-dashboard-page [class*="bg-[#121212]"],.cv-dashboard-page [class*="bg-[#14120e]"],.cv-dashboard-page [class*="bg-[#16140F]"],.cv-dashboard-page [class*="bg-[#17140e]"],.cv-dashboard-page [class*="bg-[#18140d]"],.cv-dashboard-page [class*="bg-[#1C1811]"] { background:#fff!important; background-image:none!important; color:#172B4D!important; border-color:#E2E8F0!important; }
+.cv-community-page [class*="bg-[#D4AF37]"],.cv-community-page [class*="bg-[#FFC20E]"],.cv-dashboard-page [class*="bg-[#D4AF37]"],.cv-dashboard-page [class*="bg-[#FFC20E]"] { background:#0866FF!important; color:#fff!important; border-color:#0866FF!important; }
+.cv-community-page [class*="text-[#D4AF37]"],.cv-community-page [class*="text-[#F5D77A]"],.cv-dashboard-page [class*="text-[#D4AF37]"],.cv-dashboard-page [class*="text-[#F5D77A]"] { color:#0866FF!important; }
+.cv-community-page [class*="text-[#BDB29F]"],.cv-community-page [class*="text-[#F5F1E7]"],.cv-dashboard-page [class*="text-[#BDB29F]"],.cv-dashboard-page [class*="text-[#F5F1E7]"] { color:#475569!important; }
+.cv-community-page [class*="border-[#D4AF37]"],.cv-dashboard-page [class*="border-[#D4AF37]"] { border-color:#CFE0FF!important; }
+.cv-community-page input,.cv-community-page textarea,.cv-dashboard-page input,.cv-dashboard-page textarea,.cv-dashboard-page select { background:#fff!important; color:#172B4D!important; border-color:#CBD5E1!important; }
+.cv-community-page input::placeholder,.cv-community-page textarea::placeholder,.cv-dashboard-page input::placeholder,.cv-dashboard-page textarea::placeholder { color:#64748B!important; opacity:1; }
+.cv-community-page h1,.cv-community-page h2,.cv-community-page h3,.cv-dashboard-page h1,.cv-dashboard-page h2,.cv-dashboard-page h3 { color:#172B4D; }
+.cv-community-page p,.cv-dashboard-page p { color:#475569; }
+.cv-candidate-profile-page,.cv-employer-profile-page { --gold:#0866FF; --gold-light:#0866FF; --accent:#0866FF; }
+.cv-candidate-profile-page [class*="border-[#f0b823]"],.cv-employer-profile-page [class*="border-[#f0b823]"] { border-color:#CFE0FF!important; }
+.cv-candidate-profile-page [class*="text-[#f0b823]"],.cv-employer-profile-page [class*="text-[#f0b823]"] { color:#0866FF!important; }
+.cv-candidate-profile-page input,.cv-candidate-profile-page textarea,.cv-employer-profile-page input,.cv-employer-profile-page textarea,.cv-employer-profile-page select { color:#172B4D!important; background:#fff!important; border-color:#CBD5E1!important; }
+.cv-dashboard-page > * { min-width:0; }
+.cv-dashboard-page [class*="rounded-3xl"] { border-radius:17px!important; }
+.cv-dashboard-page [class*="shadow-xl"],.cv-dashboard-page [class*="shadow-2xl"] { box-shadow:0 4px 16px rgba(23,43,77,.07)!important; }
+@media(max-width:640px) {
+ .cv-community-page { padding-left:12px!important; padding-right:12px!important; }
+ .cv-dashboard-page { padding-left:12px!important; padding-right:12px!important; }
+}
+.cv-bottom-nav { display:grid!important; grid-template-columns:repeat(5,minmax(0,1fr)); }
+.cv-bottom-nav button { min-width:0; }
+.cv-bottom-nav button span { max-width:100%!important; }
