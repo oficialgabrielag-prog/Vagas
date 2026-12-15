@@ -490,7 +490,7 @@ export const EmployerProfileView: React.FC<EmployerProfileViewProps> = ({
   };
 
   return (
-    <div className="cv-light-page max-w-6xl mx-auto space-y-6 pb-20 text-[#172033]">
+    <div className="cv-light-page cv-employer-profile-page max-w-6xl mx-auto space-y-5 sm:space-y-6 pb-20 text-[#172033]">
       {/* Header Banner */}
       <div className="bg-white rounded-3xl border border-[#E6EAF0] shadow-xs overflow-hidden">
         <div className="h-40 sm:h-52 bg-gradient-to-r from-[#1877F2] to-[#5AA5FF] relative">
