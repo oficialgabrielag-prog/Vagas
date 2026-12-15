@@ -18,7 +18,7 @@ export const CompaniesPage: React.FC<CompaniesPageProps> = ({ jobs, companies, o
   });
 
   return (
-    <div className="cv-light-page max-w-5xl mx-auto py-6 space-y-6 pb-20 px-4 bg-white text-[#111827] min-h-screen">
+    <div className="cv-light-page cv-companies-page max-w-6xl mx-auto py-5 sm:py-6 space-y-5 sm:space-y-6 pb-20 px-4 bg-white text-[#111827] min-h-screen">
       <SeoHelmet
         title={`Empresas e Empregadores no Cunene (${filteredCompanies.length}) | CuneneVagas`}
         description={`Descubra ${filteredCompanies.length} empresas registadas, parceiros comerciais e empregadores ativos em Ondjiva e em toda a província do Cunene, Angola.`}
@@ -36,7 +36,7 @@ export const CompaniesPage: React.FC<CompaniesPageProps> = ({ jobs, companies, o
       />
 
       {/* Page Header */}
-      <div className="bg-white border border-[#D8E7FA]/30 text-[#111827] p-6 rounded-3xl shadow-xl space-y-2">
+      <div className="bg-white border border-[#D8E7FA]/30 text-[#111827] p-4 sm:p-5 rounded-2xl shadow-sm space-y-2">
         <span className="text-xs uppercase tracking-widest font-bold text-[#1877F2]">
           Tecido Empresarial & Empregadores
         </span>
@@ -127,7 +127,7 @@ export const CompaniesPage: React.FC<CompaniesPageProps> = ({ jobs, companies, o
                 </div>
 
                 <div className="pt-3 border-t border-[#E5EAF1] flex items-center justify-between text-xs">
-                  <span className="font-bold text-[#F5F1E7] flex items-center gap-1">
+                  <span className="font-bold text-[#475569] flex items-center gap-1">
                     <Briefcase className="w-3.5 h-3.5 text-[#1877F2]" /> {companyJobs.length} Vagas
                   </span>
                   <span className="font-bold text-[#1877F2] flex items-center gap-0.5 group-hover:translate-x-0.5 transition">
