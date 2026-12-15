@@ -1,0 +1,28 @@
+{
+  "expo": {
+    "name": "CuneneVagas",
+    "slug": "cunenevagas-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "scheme": "cunenevagas",
+    "platforms": [
+      "ios",
+      "android",
+      "web"
+    ],
+    "android": {
+      "package": "ao.online.cunenevagas",
+      "adaptiveIcon": {
+        "backgroundColor": "#0866FF"
+      }
+    },
+    "ios": {
+      "bundleIdentifier": "ao.online.cunenevagas"
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "static"
+    }
+  }
+}
