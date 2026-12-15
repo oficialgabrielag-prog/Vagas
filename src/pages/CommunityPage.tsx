@@ -130,7 +130,12 @@ export const CommunityPage: React.FC<CommunityPageProps> = ({
   };
 
   const { posts: feedPosts, refresh: refreshFeed } = useCommunityFeed(supabase);
-  const activePosts = feedPosts.length > 0 ? feedPosts : posts;
+  // Ordem cronológica consistente: mais recentes no topo, mais antigos ao descer.
+  const activePosts = [...(feedPosts.length > 0 ? feedPosts : posts)].sort((a, b) => {
+    const dateA = new Date(a.created_at || 0).getTime();
+    const dateB = new Date(b.created_at || 0).getTime();
+    return dateB - dateA;
+  });
 
   const filteredPosts = activePosts.filter(p => {
     if (selectedCategory === 'Todos') return true;
