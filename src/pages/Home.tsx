@@ -133,7 +133,7 @@ export const Home: React.FC<HomeProps> = ({
   }, [companies, activeCampaigns]);
 
   return (
-    <div className="cv-light-page min-h-screen bg-[#FFFFFF] font-sans antialiased text-[#17233B] pb-32 space-y-10 pt-0">
+    <div className="cv-light-page cv-home-page min-h-screen bg-[#FFFFFF] font-sans antialiased text-[#17233B] pb-32 space-y-10 pt-0">
 
       {/* Cabeçalho editorial da plataforma */}
       <div className="bg-[#FFFFFF] pt-6 pb-4 px-6 max-w-5xl mx-auto border-b border-[#1877F2]/20">
@@ -180,7 +180,7 @@ export const Home: React.FC<HomeProps> = ({
 
       {/* Acesso rápido às principais áreas da plataforma */}
       <div className="max-w-5xl mx-auto px-4">
-        <div className="grid grid-cols-5 gap-2 sm:gap-4">
+        <div className="cv-home-shortcuts grid grid-cols-3 sm:grid-cols-3 md:grid-cols-6 gap-2 sm:gap-4">
           <button 
             onClick={() => setCurrentTab('jobs')}
             className="cv-card-pressable bg-[#FFFFFF] hover:bg-[#F5F8FC] border border-[#1877F2]/25 hover:border-[#1877F2] p-3 sm:p-4 rounded-2xl flex flex-col items-center text-center gap-2 transition-all shadow-md hover:shadow-[#1877F2]/15 group cursor-pointer active:scale-[0.96]"
@@ -202,7 +202,7 @@ export const Home: React.FC<HomeProps> = ({
               <ShoppingBag className="w-5 h-5 text-[#1877F2]" />
             </div>
             <div>
-              <div className="text-[11px] sm:text-xs font-bold text-[#1877F2] leading-tight">Market</div>
+              <div className="text-[11px] sm:text-xs font-bold text-[#1877F2] leading-tight">Marketplace</div>
               <div className="text-[9px] text-[#A89D8B] hidden sm:block">Negócios</div>
             </div>
           </button>
@@ -221,7 +221,7 @@ export const Home: React.FC<HomeProps> = ({
           </button>
 
           <button 
-            onClick={() => setCurrentTab('dashboard')}
+            onClick={() => setCurrentTab('exams')}
             className="cv-card-pressable bg-[#FFFFFF] hover:bg-[#F5F8FC] border border-[#1877F2]/25 hover:border-[#1877F2] p-3 sm:p-4 rounded-2xl flex flex-col items-center text-center gap-2 transition-all shadow-md hover:shadow-[#1877F2]/15 group cursor-pointer active:scale-[0.96]"
           >
             <div className="w-10 h-10 rounded-xl bg-[#EAF3FF] text-[#1877F2] border border-[#1877F2]/30 flex items-center justify-center group-hover:scale-110 transition">
@@ -241,7 +241,7 @@ export const Home: React.FC<HomeProps> = ({
               <Newspaper className="w-5 h-5 text-[#1877F2]" />
             </div>
             <div>
-              <div className="text-[11px] sm:text-xs font-bold text-[#1877F2] leading-tight">Feed</div>
+              <div className="text-[11px] sm:text-xs font-bold text-[#1877F2] leading-tight">Comunidade</div>
               <div className="text-[9px] text-[#A89D8B] hidden sm:block">Notícias</div>
             </div>
           </button>
