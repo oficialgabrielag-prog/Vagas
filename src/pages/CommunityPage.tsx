@@ -424,7 +424,7 @@ export const CommunityPage: React.FC<CommunityPageProps> = ({
   };
 
   return (
-    <div className="max-w-2xl mx-auto bg-[#080808] min-h-screen px-4 sm:px-6 pt-5 pb-24 text-[var(--text-main)]">
+    <div className="cv-light-page cv-community-page max-w-3xl mx-auto bg-white min-h-screen px-4 sm:px-6 pt-5 pb-24 text-[#172B4D]">
       {/* Header Editorial */}
       <div className="pb-4 border-b border-[#D4AF37]/15 space-y-1">
         <div className="flex items-center gap-2 text-xs text-[#D4AF37] font-semibold">
