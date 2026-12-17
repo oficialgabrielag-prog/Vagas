@@ -1521,3 +1521,129 @@ body { font-family:'DM Sans',sans-serif; }
 @media (prefers-reduced-motion: reduce) {
   .cv-primary-nav-link { transition: none; }
 }
+
+/* KONECTA-inspired visual language adapted for CuneneVagas */
+:root {
+  --cv-primary: #1877F2;
+  --cv-primary-dark: #0866D1;
+  --cv-navy: #123B83;
+  --cv-page: #F0F2F5;
+  --cv-surface: #FFFFFF;
+  --cv-text: #1C1E21;
+  --cv-muted: #65676B;
+  --cv-border: #E4E6EB;
+  --cv-radius: 16px;
+  --cv-shadow: 0 2px 10px rgba(16, 36, 74, .06);
+}
+html, body, #root {
+  background: var(--cv-page);
+  color: var(--cv-text);
+  font-family: "Plus Jakarta Sans", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+body { font-size: 15px; -webkit-font-smoothing: antialiased; }
+.cv-light-page, .cv-home-page { color: var(--cv-text); }
+.cv-header {
+  background: rgba(255,255,255,.96) !important;
+  color: var(--cv-text) !important;
+  border-bottom: 1px solid var(--cv-border) !important;
+  box-shadow: 0 1px 3px rgba(0,0,0,.04) !important;
+  backdrop-filter: saturate(160%) blur(18px);
+}
+.cv-brand-name { color: var(--cv-navy) !important; }
+.cv-brand-name span { color: var(--cv-primary) !important; }
+.cv-brand-icon { color: var(--cv-primary) !important; }
+.cv-icon-button {
+  color: #344054 !important;
+  background: #F5F8FC !important;
+  border: 1px solid #E8EDF4 !important;
+  border-radius: 13px !important;
+  transition: background .18s ease, border-color .18s ease, transform .18s ease;
+}
+.cv-icon-button:hover {
+  color: var(--cv-primary) !important;
+  background: #EAF3FF !important;
+  border-color: #C9DFFF !important;
+}
+.cv-login-button, .cv-register-button {
+  min-height: 40px;
+  border-radius: 12px !important;
+  font-weight: 750 !important;
+}
+.cv-register-button {
+  background: var(--cv-primary) !important;
+  color: #fff !important;
+  box-shadow: 0 4px 10px rgba(24,119,242,.18);
+}
+.cv-primary-nav {
+  background: rgba(255,255,255,.98) !important;
+  border-top: 1px solid #F0F2F5 !important;
+  box-shadow: 0 5px 16px rgba(16,36,74,.045) !important;
+}
+.cv-primary-nav-link {
+  color: #596579 !important;
+  border: 1px solid transparent !important;
+}
+.cv-primary-nav-link:hover {
+  color: var(--cv-primary) !important;
+  background: #F2F7FF !important;
+}
+.cv-primary-nav-link.is-active {
+  color: var(--cv-primary) !important;
+  background: #EAF3FF !important;
+  border-color: #D6E7FF !important;
+}
+.cv-home-page {
+  background: var(--cv-page) !important;
+  gap: 26px !important;
+}
+.cv-home-page > div:first-child {
+  background: transparent !important;
+  border-color: transparent !important;
+  padding: 25px clamp(16px,3vw,28px) 8px !important;
+}
+.cv-home-page h1 { color: var(--cv-navy) !important; letter-spacing: -.04em; }
+.cv-home-page .cv-home-shortcuts > button,
+.cv-card-pressable {
+  background: var(--cv-surface);
+  border: 1px solid var(--cv-border);
+  border-radius: 17px;
+  box-shadow: var(--cv-shadow);
+}
+.cv-home-page .cv-home-shortcuts > button:hover,
+.cv-card-pressable:hover {
+  border-color: #C9DFFF;
+  box-shadow: 0 7px 22px rgba(24,119,242,.09);
+}
+.cv-home-page .cv-home-shortcuts > button > div:first-child {
+  background: #EAF3FF !important;
+  color: var(--cv-primary) !important;
+  border-color: #D6E7FF !important;
+}
+.cv-home-page .cv-home-shortcuts > button > div:first-child svg { color: var(--cv-primary) !important; }
+.cv-home-page .cv-home-shortcuts > button [class*="text-[#1877F2]"] { color: var(--cv-navy) !important; }
+.cv-home-page section,
+.cv-home-page .bg-white {
+  border-color: var(--cv-border);
+}
+.cv-bottom-nav {
+  background: rgba(255,255,255,.97) !important;
+  border-top: 1px solid var(--cv-border) !important;
+  box-shadow: 0 -5px 20px rgba(16,36,74,.07) !important;
+  backdrop-filter: blur(16px);
+}
+.cv-bottom-nav button { color: var(--cv-muted); }
+.cv-bottom-nav button:focus-visible,
+.cv-primary-nav-link:focus-visible,
+.cv-icon-button:focus-visible {
+  outline: 3px solid rgba(24,119,242,.28);
+  outline-offset: 2px;
+}
+@media (max-width: 767px) {
+  .cv-home-page { gap: 20px !important; }
+  .cv-home-page > div:first-child { padding: 20px 16px 4px !important; }
+  .cv-home-page h1 { font-size: clamp(27px,7vw,36px) !important; line-height: 1.12; }
+  .cv-home-page .cv-home-shortcuts > button { border-radius: 17px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cv-icon-button, .cv-card-pressable, .cv-primary-nav-link { transition: none !important; }
+}
