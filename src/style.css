@@ -1406,3 +1406,24 @@ body { font-family:'DM Sans',sans-serif; }
 .cv-bottom-nav { display:grid!important; grid-template-columns:repeat(5,minmax(0,1fr)); }
 .cv-bottom-nav button { min-width:0; }
 .cv-bottom-nav button span { max-width:100%!important; }
+
+
+/* Correção estrutural mobile — header, navegação e área segura inferior */
+.cv-header{width:100%;min-width:0}
+.cv-header-inner{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
+.cv-brand{display:flex;align-items:center;gap:10px;flex:1 1 auto;min-width:0;max-width:100%;padding:0;border:0;background:transparent;text-align:left}
+.cv-brand-icon{display:grid;place-items:center;flex:0 0 42px}
+.cv-brand-name{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(17px,2vw,23px);font-weight:850;letter-spacing:-.045em}
+.cv-header-actions{display:flex;align-items:center;justify-content:flex-end;flex:0 0 auto;min-width:0;gap:7px}
+.cv-icon-button{width:44px;height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 44px;position:relative;padding:0;border-radius:14px}
+.cv-avatar-button{flex:0 0 40px;width:40px;height:40px;display:grid;place-items:center}
+.cv-primary-nav{display:flex;width:100%;max-width:1280px;min-width:0;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.cv-primary-nav-link{flex:0 0 auto;min-height:40px}
+.cv-bottom-nav{position:fixed!important;inset:auto 0 0!important;width:100%;display:block!important;z-index:120!important;padding-bottom:env(safe-area-inset-bottom);background:rgba(255,255,255,.98)!important;border-top:1px solid #E2E8F0!important;box-shadow:0 -6px 22px rgba(16,24,40,.09)!important;backdrop-filter:blur(14px)}
+.cv-bottom-nav>div{display:flex;align-items:stretch;justify-content:space-around;width:100%;min-height:62px;height:62px;padding:3px 4px}
+.cv-bottom-nav button{display:flex;align-items:center;justify-content:center;flex:1 1 0;min-width:0;min-height:54px;gap:2px;padding:4px 2px;overflow:hidden}
+.cv-bottom-nav button span{display:block;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
+@media(max-width:480px){.cv-header-inner{gap:6px;padding:7px 9px}.cv-brand{gap:6px}.cv-brand-icon{flex-basis:36px;width:36px!important;height:36px!important}.cv-brand-icon svg{width:27px;height:27px}.cv-brand-name{font-size:17px!important;letter-spacing:-.05em}.cv-header-actions{gap:4px!important}.cv-icon-button{width:40px;height:40px;min-width:40px;flex-basis:40px;border-radius:12px}.cv-avatar-button{width:36px;height:36px;flex-basis:36px}.cv-pwa-install{display:none!important}.cv-primary-nav{padding:6px 9px 8px!important;gap:4px!important}.cv-primary-nav-link{min-height:38px;padding:7px 10px!important;font-size:11px!important}}
+@media(max-width:360px){.cv-brand-name{font-size:15px!important}.cv-header-actions{gap:3px!important}.cv-icon-button{width:37px;height:37px;min-width:37px;flex-basis:37px}}
+@media(max-width:767px){#root>div{padding-bottom:calc(64px + env(safe-area-inset-bottom))}.cv-home-page{overflow-x:clip}.cv-home-page .cv-home-shortcuts{grid-template-columns:repeat(3,minmax(0,1fr))!important}.cv-home-page .cv-home-shortcuts>button{min-width:0;width:100%}.cv-home-page .cv-home-shortcuts>button *{min-width:0;overflow-wrap:anywhere}.cv-bottom-nav button svg{flex:0 0 23px}}
+@media(prefers-reduced-motion:reduce){.cv-bottom-nav{backdrop-filter:none}}
