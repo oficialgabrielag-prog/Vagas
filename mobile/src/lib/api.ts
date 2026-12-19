@@ -427,10 +427,13 @@ export async function setAccountRole(userId: string, role: 'candidato' | 'empres
 export async function getUserSettings(userId: string) {
   const { data, error } = await supabase.from('user_settings').select('*').eq('user_id', userId).maybeSingle();
   if (error) throw error;
-  return data || {
+  if (data) return data;
+  const { data: profile, error: profileError } = await supabase.from('profiles').select('role').eq('id', userId).maybeSingle();
+  if (profileError) throw profileError;
+  return {
     user_id: userId, email_notifications: true, push_notifications: true,
     application_updates: true, marketing_messages: false,
-    profile_visibility: 'public', active_mode: 'candidato',
+    profile_visibility: 'public', active_mode: profile?.role === 'empresa' ? 'empresa' : 'candidato',
   };
 }
 
