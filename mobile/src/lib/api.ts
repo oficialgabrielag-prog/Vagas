@@ -575,6 +575,11 @@ export async function getCompanyRatings(companyId: string) {
 
 export async function saveCompanyRating(companyId: string, userId: string, stars: number, comment: string) {
   if (!Number.isInteger(stars) || stars < 1 || stars > 5) throw new Error('Selecciona uma classificação entre 1 e 5 estrelas.');
+  if (comment.trim().length > 500) throw new Error('O comentário da avaliação não pode ultrapassar 500 caracteres.');
+  const { data: company, error: companyError } = await supabase.from('companies').select('id,user_id').eq('id', companyId).maybeSingle();
+  if (companyError) throw companyError;
+  if (!company) throw new Error('Empresa não encontrada.');
+  if (company.id === userId || company.user_id === userId) throw new Error('Não podes avaliar a tua própria empresa.');
   const { error } = await supabase.from('company_ratings').upsert({
     company_id: companyId, user_id: userId, stars, comment: comment.trim() || null,
     updated_at: new Date().toISOString(),
