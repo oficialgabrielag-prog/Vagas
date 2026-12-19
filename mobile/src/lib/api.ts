@@ -6,11 +6,12 @@ export async function getProfile(userId: string): Promise<AppProfile | null> {
   if (error) throw error;
   if (!data) return null;
   let cvUrl: string | null = null;
-  const { data: candidate } = await supabase.from('candidates').select('cv_url').eq('id', userId).maybeSingle();
+  const { data: candidate } = await supabase.from('candidates').select('cv_url,cv_file_name').eq('id', userId).maybeSingle();
   cvUrl = candidate?.cv_url || null;
   return {
     ...data,
     cv_url: cvUrl,
+    cv_file_name: candidate?.cv_file_name || null,
     role: data.role === 'empresa' || data.role === 'employer' ? 'empresa' : data.role === 'admin' ? 'admin' : 'candidato',
     municipio: data.municipio || 'Ondjiva',
   } as AppProfile;
@@ -26,7 +27,8 @@ export async function saveProfile(userId: string, values: Partial<AppProfile> & 
     const { error: cvError } = await supabase.from('candidates').upsert({ id: userId, ...(values.cv_url !== undefined ? { cv_url: values.cv_url || null } : {}), ...(values.cv_file_name !== undefined ? { cv_file_name: values.cv_file_name || null } : {}), cv_updated_at: new Date().toISOString() }, { onConflict: 'id' });
     if (cvError) throw cvError;
   }
-  return { ...data, cv_url: values.cv_url } as AppProfile;
+  const { data: candidate } = await supabase.from('candidates').select('cv_url,cv_file_name').eq('id', userId).maybeSingle();
+  return { ...data, cv_url: candidate?.cv_url || null, cv_file_name: candidate?.cv_file_name || null } as AppProfile;
 }
 
 export async function getJobs(): Promise<JobItem[]> {
