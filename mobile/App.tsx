@@ -277,7 +277,7 @@ export default function App() {
   };
   const createProduct = async () => {
     if(!user || !form.productTitle?.trim() || !form.productDescription?.trim() || !form.productPrice?.trim()) return Alert.alert('Dados em falta','Preenche nome, descrição e preço.');
-    const price = Number(form.productPrice.replace(/\\s/g,'').replace(/\\./g,'').replace(',','.'));
+    const price = Number(form.productPrice.replace(/\s/g,'').replace(/\./g,'').replace(',','.'));
     if(!Number.isFinite(price) || price <= 0) return Alert.alert('Preço inválido','Indica um preço válido, superior a zero.');
     setLoading(true); try { await api.createProduct(user.id,{title:form.productTitle,description:form.productDescription,price,category:form.productCategory || 'Outros',condition:form.productCondition || 'Novo',phone:form.productPhone || profile?.whatsapp || '',imageUrl:form.productImage || null}); setForm({}); await refresh(); setScreen('marketplace'); Alert.alert('Produto publicado','O produto foi publicado no Marketplace.'); }
     catch(e) { fail(e,'Não foi possível publicar o produto.'); } finally { setLoading(false); }
