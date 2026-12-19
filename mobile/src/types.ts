@@ -16,6 +16,12 @@ export interface AppProfile {
   skills?: string[] | null;
   availability?: string | null;
   cv_url?: string | null;
+  cover_url?: string | null;
+  experience_years?: number | null;
+  languages?: string[] | null;
+  gender?: string | null;
+  experiences?: any[] | null;
+  educations?: any[] | null;
 }
 
 export interface JobItem {
