@@ -49,7 +49,8 @@ export default function App() {
     if (!p) {
       const {data} = await supabase.auth.getUser();
       const fullName = data.user?.user_metadata?.full_name || data.user?.email?.split('@')[0] || 'Utilizador';
-      const {error} = await supabase.from('profiles').upsert({id,full_name:fullName,role:'candidato',municipio:'Ondjiva'},{onConflict:'id'});
+      const metadataRole = data.user?.user_metadata?.role === 'empresa' ? 'empresa' : 'candidato';
+      const {error} = await supabase.from('profiles').upsert({id,full_name:fullName,role:metadataRole,municipio:'Ondjiva'},{onConflict:'id'});
       if (error) throw error;
       p = await api.getProfile(id);
     }
