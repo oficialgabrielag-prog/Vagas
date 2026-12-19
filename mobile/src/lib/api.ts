@@ -200,12 +200,12 @@ export async function markNotificationRead(id: string) {
 }
 
 export async function getCommunityPosts() {
-  const { data, error } = await supabase.from('community_posts').select('id,author_id,author_type,author_name,author_avatar,content,image_url,category,likes_count,comments_count,created_at').order('created_at', { ascending: false }).limit(60);
+  const { data, error } = await supabase.from('community_posts').select('id,author_id,author_type,author_name,author_avatar,content,image_url,video_url,link_url,category,likes_count,comments_count,created_at,poll').order('created_at', { ascending: false }).limit(60);
   if (error) throw error;
   return data || [];
 }
 
-export async function createCommunityPost(user: AppProfile, content: string, category: string, imageUrl?: string | null) {
+export async function createCommunityPost(user: AppProfile, content: string, category: string, imageUrl?: string | null, linkUrl?: string | null) {
   const { error } = await supabase.from('community_posts').insert({
     author_id: user.id,
     author_type: user.role === 'empresa' ? 'empresa' : 'candidato',
@@ -214,6 +214,7 @@ export async function createCommunityPost(user: AppProfile, content: string, cat
     content: content.trim(),
     category,
     image_url: imageUrl || null,
+    link_url: linkUrl || null,
   });
   if (error) throw error;
 }
@@ -241,5 +242,179 @@ export async function getCompanyApplications(userId: string) {
 }
 export async function updateApplicationStatus(applicationId: string, status: string) {
   const { error } = await supabase.from('applications').update({ status }).eq('id', applicationId);
+  if (error) throw error;
+}
+
+
+// Community interactions — backed by the existing RLS-protected tables.
+export async function getLikedPostIds(userId: string): Promise<string[]> {
+  const { data, error } = await supabase.from('post_likes').select('post_id').eq('user_id', userId);
+  if (error) throw error;
+  return (data || []).map((row: any) => String(row.post_id));
+}
+
+export async function togglePostLike(postId: string, userId: string): Promise<boolean> {
+  const { data, error } = await supabase.from('post_likes').select('post_id').eq('post_id', postId).eq('user_id', userId).maybeSingle();
+  if (error) throw error;
+  if (data) {
+    const { error: removeError } = await supabase.from('post_likes').delete().eq('post_id', postId).eq('user_id', userId);
+    if (removeError) throw removeError;
+    return false;
+  }
+  const { error: addError } = await supabase.from('post_likes').insert({ post_id: postId, user_id: userId });
+  if (addError) throw addError;
+  return true;
+}
+
+export async function getPostComments(postId: string) {
+  const { data, error } = await supabase.from('post_comments')
+    .select('id,post_id,author_id,author_name,content,created_at,parent_comment_id')
+    .eq('post_id', postId).order('created_at', { ascending: true }).limit(100);
+  if (error) throw error;
+  return data || [];
+}
+
+export async function addPostComment(postId: string, user: AppProfile, content: string) {
+  const clean = content.trim();
+  if (!clean) throw new Error('Escreve um comentário antes de enviar.');
+  const { error } = await supabase.from('post_comments').insert({
+    post_id: postId, author_id: user.id, author_name: user.full_name, content: clean,
+  });
+  if (error) throw error;
+}
+
+export async function getMarketplacePlans() {
+  const { data, error } = await supabase.from('marketplace_plan_catalog')
+    .select('code,name,description,amount,currency,duration_days,benefit_type,is_active,sort_order')
+    .eq('is_active', true).order('sort_order', { ascending: true });
+  if (error) throw error;
+  return data || [];
+}
+
+export async function getMarketplacePaymentSettings() {
+  const { data, error } = await supabase.from('marketplace_payment_settings')
+    .select('payment_details,payment_instructions').eq('id', true).maybeSingle();
+  if (error) throw error;
+  return data || { payment_details: '', payment_instructions: '' };
+}
+
+export async function getMyMarketplaceRequests(userId: string) {
+  const { data, error } = await supabase.from('marketplace_plan_requests')
+    .select('id,plan_code,plan_name,amount,currency,duration_days,target_product_id,payment_method,transaction_reference,proof_url,customer_note,status,admin_note,submitted_at,reviewed_at,activated_at,expires_at')
+    .eq('user_id', userId).order('submitted_at', { ascending: false }).limit(50);
+  if (error) throw error;
+  return data || [];
+}
+
+export async function createMarketplacePlanRequest(input: {
+  userId: string; plan: any; targetProductId?: string | null; paymentMethod: string;
+  payerName: string; transactionReference: string; proofUrl: string; customerNote?: string;
+}) {
+  if (!input.plan?.code || !input.payerName.trim() || !input.transactionReference.trim() || !input.proofUrl) {
+    throw new Error('Preenche os dados do pagamento e anexa o comprovativo.');
+  }
+  const { data, error } = await supabase.from('marketplace_plan_requests').insert({
+    user_id: input.userId,
+    plan_code: input.plan.code,
+    plan_name: input.plan.name,
+    amount: input.plan.amount,
+    currency: input.plan.currency || 'AOA',
+    duration_days: input.plan.duration_days,
+    target_product_id: input.targetProductId || null,
+    payment_method: input.paymentMethod,
+    payer_name: input.payerName.trim(),
+    transaction_reference: input.transactionReference.trim(),
+    proof_url: input.proofUrl,
+    customer_note: input.customerNote?.trim() || '',
+    status: 'pending',
+  }).select('id,status,submitted_at').single();
+  if (error) throw error;
+  return data;
+}
+
+export async function getUserSettings(userId: string) {
+  const { data, error } = await supabase.from('user_settings').select('*').eq('user_id', userId).maybeSingle();
+  if (error) throw error;
+  return data || {
+    user_id: userId, email_notifications: true, push_notifications: true,
+    application_updates: true, marketing_messages: false,
+    profile_visibility: 'public', active_mode: 'candidato',
+  };
+}
+
+export async function saveUserSettings(userId: string, values: Record<string, unknown>) {
+  const allowed = ['email_notifications','push_notifications','application_updates','marketing_messages','profile_visibility','active_mode'];
+  const payload: Record<string, unknown> = { user_id: userId, updated_at: new Date().toISOString() };
+  for (const key of allowed) if (values[key] !== undefined) payload[key] = values[key];
+  const { data, error } = await supabase.from('user_settings').upsert(payload, { onConflict: 'user_id' }).select('*').single();
+  if (error) throw error;
+  return data;
+}
+
+export async function getSavedJobItems(userId: string) {
+  const ids = await getSavedJobs(userId);
+  if (!ids.length) return [];
+  const { data, error } = await supabase.from('jobs').select('*').in('id', ids).order('created_at', { ascending: false });
+  if (error) throw error;
+  return (data || []) as JobItem[];
+}
+
+export async function getCompanyExams(userId: string) {
+  const { data, error } = await supabase.from('recruitment_exams')
+    .select('id,title,description,duration_minutes,passing_score,max_attempts,job_id,status,created_at')
+    .eq('company_id', userId).order('created_at', { ascending: false });
+  if (error) throw error;
+  return data || [];
+}
+
+export async function createCompanyExam(userId: string, input: {
+  jobId?: string | null; title: string; description: string; durationMinutes: number;
+  passingScore: number; maxAttempts: number;
+  questions: { question_text: string; options: string[]; correct_option: number; points: number }[];
+}) {
+  if (input.questions.length < 1) throw new Error('Adiciona pelo menos uma pergunta.');
+  const { data, error } = await supabase.rpc('create_recruitment_exam', {
+    p_company_id: userId,
+    p_job_id: input.jobId || null,
+    p_title: input.title.trim(),
+    p_description: input.description.trim(),
+    p_duration_minutes: input.durationMinutes,
+    p_passing_score: input.passingScore,
+    p_max_attempts: input.maxAttempts,
+    p_questions: input.questions,
+  });
+  if (error) throw error;
+  return data as string;
+}
+
+export async function publishCompanyExam(examId: string, userId: string) {
+  const { data, error } = await supabase.from('recruitment_exams')
+    .update({ status: 'published', updated_at: new Date().toISOString() })
+    .eq('id', examId).eq('company_id', userId).select('id,status').single();
+  if (error) throw error;
+  return data;
+}
+
+export async function getCompanyRatings(companyId: string) {
+  const { data, error } = await supabase.from('company_ratings')
+    .select('company_id,user_id,stars,comment,created_at').eq('company_id', companyId)
+    .order('created_at', { ascending: false }).limit(100);
+  if (error) throw error;
+  return data || [];
+}
+
+export async function saveCompanyRating(companyId: string, userId: string, stars: number, comment: string) {
+  if (!Number.isInteger(stars) || stars < 1 || stars > 5) throw new Error('Selecciona uma classificação entre 1 e 5 estrelas.');
+  const { error } = await supabase.from('company_ratings').upsert({
+    company_id: companyId, user_id: userId, stars, comment: comment.trim() || null,
+    updated_at: new Date().toISOString(),
+  }, { onConflict: 'company_id,user_id' });
+  if (error) throw error;
+}
+
+export async function trackMarketplaceInteraction(productId: string, userId: string, eventType: string) {
+  const { error } = await supabase.from('marketplace_interactions').insert({
+    marketplace_id: productId, user_id: userId, event_type: eventType,
+  });
   if (error) throw error;
 }
