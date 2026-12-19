@@ -102,6 +102,14 @@ export async function getMyJobs(userId: string): Promise<JobItem[]> {
   return (data || []) as JobItem[];
 }
 
+export async function updateCompanyJobStatus(jobId: string, userId: string, status: 'active' | 'paused' | 'closed') {
+  const { data, error } = await supabase.from('jobs')
+    .update({ status, updated_at: new Date().toISOString() })
+    .eq('id', jobId).eq('company_id', userId).select('id,status').single();
+  if (error) throw error;
+  return data;
+}
+
 export async function applyToJob(jobId: string, userId: string, coverLetter: string) {
   const { error: candidateError } = await supabase.from('candidates').upsert({ id: userId }, { onConflict: 'id' });
   if (candidateError) throw candidateError;
