@@ -27,3 +27,21 @@ O perfil EAS `preview` está configurado para APK e `production` para Android Ap
 ## Integração
 
 A aplicação usa o projecto Supabase existente e os dados reais de perfis, empresas, vagas, candidaturas, vagas guardadas, Marketplace, exames, comunidade, comentários, gostos, avaliações de empresas, preferências e notificações. As rotas incluem detalhe de vaga e empresa, avaliações, candidaturas, exames, perfil profissional e empresarial, Marketplace, pedidos de planos, notificações e definições. Os pedidos de pagamento continuam sujeitos a validação manual; a app não activa planos automaticamente. Não são criadas tabelas nem executadas migrações por esta aplicação.
+
+
+## Fluxos adicionais Android
+
+A versão Android também inclui:
+- Gestão do perfil empresarial, logótipo, capa e contactos.
+- Detalhe público da empresa e avaliações com validação de propriedade.
+- Gestão de exames ligados a vagas, com escolha múltipla, verdadeiro/falso e resposta escrita.
+- Revisão manual das respostas escritas e publicação do resultado final.
+- Gostos e comentários da comunidade, links externos clicáveis e histórico de vagas guardadas.
+- Detalhe do produto, contacto do vendedor e pedidos de planos com comprovativo para validação manual.
+- Preferências de conta, privacidade e modo candidato/empresa.
+
+A migration `supabase/migrations/202612190001_fix_exam_review_notifications.sql` alinha a função de revisão de exames com o schema actual de notificações. Foi aplicada no projecto Supabase ligado e guardada no repositório para versionamento.
+
+## Limites de integração conhecidos
+
+A preferência de notificações push pode ser guardada, mas o projecto Supabase actual não tem uma tabela de registo de tokens/dispositivos nem um serviço de entrega push configurado. Por isso, a app não declara que envia notificações push automáticas. Os pedidos de planos do Marketplace continuam sujeitos à confirmação manual do pagamento. O upload Cloudinary está implementado no cliente, mas precisa de validação funcional na app compilada com o preset configurado.
