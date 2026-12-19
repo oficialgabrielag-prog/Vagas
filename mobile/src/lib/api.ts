@@ -417,6 +417,13 @@ export async function createMarketplacePlanRequest(input: {
   return data;
 }
 
+export async function setAccountRole(userId: string, role: 'candidato' | 'empresa') {
+  const { error } = await supabase.from('profiles').update({
+    role, updated_at: new Date().toISOString(),
+  }).eq('id', userId);
+  if (error) throw error;
+}
+
 export async function getUserSettings(userId: string) {
   const { data, error } = await supabase.from('user_settings').select('*').eq('user_id', userId).maybeSingle();
   if (error) throw error;
