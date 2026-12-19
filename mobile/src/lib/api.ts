@@ -1,6 +1,49 @@
 import { supabase } from './supabase';
 import type { AppProfile, ExamItem, JobItem, ProductItem } from '../types';
 
+/**
+ * Converts Angolan/user-entered amounts to a number without confusing
+ * decimal points with thousands separators.
+ * Examples: 1.200,50 -> 1200.5; 1200.50 -> 1200.5; 1 200 -> 1200.
+ */
+export function parseAngolanAmount(value: string | number | null | undefined): number {
+  if (typeof value === 'number') return Number.isFinite(value) ? value : NaN;
+  if (value == null) return NaN;
+  let raw = String(value).trim().replace(/\s+/g, '').replace(/[^0-9.,-]/g, '');
+  if (!raw || raw.startsWith('-') || raw.includes('-')) return NaN;
+
+  const lastDot = raw.lastIndexOf('.');
+  const lastComma = raw.lastIndexOf(',');
+  const decimalIndex = Math.max(lastDot, lastComma);
+  const separators = (raw.match(/[.,]/g) || []).length;
+  let normalized: string;
+
+  if (separators === 0) {
+    normalized = raw;
+  } else {
+    const fractionLength = raw.length - decimalIndex - 1;
+    const hasBothSeparators = lastDot >= 0 && lastComma >= 0;
+    const isDecimal = fractionLength > 0 && fractionLength <= 2;
+    if (hasBothSeparators) {
+      normalized = isDecimal
+        ? raw.slice(0, decimalIndex).replace(/[.,]/g, '') + '.' + raw.slice(decimalIndex + 1)
+        : raw.replace(/[.,]/g, '');
+    } else if (separators > 1) {
+      normalized = isDecimal
+        ? raw.slice(0, decimalIndex).replace(/[.,]/g, '') + '.' + raw.slice(decimalIndex + 1)
+        : raw.replace(/[.,]/g, '');
+    } else if (isDecimal) {
+      normalized = raw.replace(',', '.');
+    } else if (fractionLength === 3) {
+      normalized = raw.replace(/[.,]/g, '');
+    } else {
+      normalized = raw.replace(',', '.');
+    }
+  }
+  const parsed = Number(normalized);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : NaN;
+}
+
 export async function getProfile(userId: string): Promise<AppProfile | null> {
   const { data, error } = await supabase.from('profiles').select('*').eq('id', userId).maybeSingle();
   if (error) throw error;
@@ -189,7 +232,7 @@ export async function updateCompanyProfile(userId: string, input: { name: string
 }
 
 export async function createJob(userId: string, input: { title: string; description: string; municipality: string; category: string; contract: string; salary: string; requirements: string; whatsapp: string; companyName: string }) {
-  const salary = input.salary.trim() ? Number(input.salary.replace(/[^0-9,.-]/g, '').replace(',', '.')) : null;
+  const salary = input.salary.trim() ? parseAngolanAmount(input.salary) : null;
   const { error } = await supabase.from('jobs').insert({
     company_id: userId,
     titulo: input.title.trim(),
