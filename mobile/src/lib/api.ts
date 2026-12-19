@@ -448,6 +448,42 @@ export async function createCompanyExam(userId: string, input: {
   return data as string;
 }
 
+export async function getCompanyExamReviews(examIds: string[]) {
+  if (!examIds.length) return [];
+  const { data: attempts, error: attemptsError } = await supabase.from('recruitment_exam_attempts')
+    .select('id,exam_id,candidate_id,status,submitted_at,answers,score,max_score,percentage,review_status,manual_scores,reviewer_note')
+    .in('exam_id', examIds).eq('status', 'submitted').order('submitted_at', { ascending: false });
+  if (attemptsError) throw attemptsError;
+  const pending = (attempts || []).filter((row: any) => row.review_status === 'pending_manual_review');
+  if (!pending.length) return [];
+  const { data: questions, error: questionsError } = await supabase.from('recruitment_exam_questions')
+    .select('id,exam_id,question_text,question_type,points,position')
+    .in('exam_id', examIds).eq('question_type', 'short_answer').order('position', { ascending: true });
+  if (questionsError) throw questionsError;
+  const candidateIds = [...new Set(pending.map((row: any) => row.candidate_id).filter(Boolean))];
+  const { data: candidates, error: candidatesError } = candidateIds.length
+    ? await supabase.from('profiles').select('id,full_name,avatar_url,profession').in('id', candidateIds)
+    : { data: [], error: null };
+  if (candidatesError) throw candidatesError;
+  const candidateMap: Record<string, any> = {};
+  (candidates || []).forEach((candidate: any) => { candidateMap[candidate.id] = candidate; });
+  return pending.map((attempt: any) => ({
+    ...attempt,
+    candidate: candidateMap[attempt.candidate_id] || null,
+    questions: (questions || []).filter((question: any) => question.exam_id === attempt.exam_id),
+  })).filter((attempt: any) => attempt.questions.length > 0);
+}
+
+export async function reviewCompanyExamAttempt(attemptId: string, manualScores: Record<string, number>, note: string) {
+  const { data, error } = await supabase.rpc('review_recruitment_exam_attempt', {
+    p_attempt_id: attemptId,
+    p_manual_scores: manualScores,
+    p_note: note.trim() || null,
+  });
+  if (error) throw error;
+  return data;
+}
+
 export async function publishCompanyExam(examId: string, userId: string) {
   const { data, error } = await supabase.from('recruitment_exams')
     .update({ status: 'published', updated_at: new Date().toISOString() })
