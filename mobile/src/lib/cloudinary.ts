@@ -18,7 +18,7 @@ async function upload(asset: UploadAsset, resource: 'image' | 'auto', folder: st
   return { url: result.secure_url, name };
 }
 
-export async function uploadImage(asset: UploadAsset, folder: 'avatars' | 'community' | 'marketplace' | 'payments') {
+export async function uploadImage(asset: UploadAsset, folder: 'avatars' | 'community' | 'marketplace' | 'payments' | 'company') {
   return upload(asset, 'image', `cunenevagas/${folder}`);
 }
 
