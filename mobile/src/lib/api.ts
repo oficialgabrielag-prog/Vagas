@@ -227,9 +227,14 @@ export async function getCompanyApplications(userId: string) {
   if (!ids.length) return [];
   const { data, error } = await supabase.from('applications').select('id,job_id,candidate_id,status,created_at,cover_letter').in('job_id', ids).order('created_at', { ascending: false });
   if (error) throw error;
-  return data || [];
+  const candidateIds = [...new Set((data || []).map((item: any) => item.candidate_id).filter(Boolean))];
+  const candidateResult = candidateIds.length ? await supabase.from('profiles').select('id,full_name,avatar_url,phone,whatsapp,profession,municipio').in('id', candidateIds) : { data: [] };
+  const candidateMap: Record<string, any> = {};
+  (candidateResult.data || []).forEach((candidate: any) => { candidateMap[candidate.id] = candidate; });
+  const jobMap: Record<string, any> = {};
+  (jobs || []).forEach((item: any) => { jobMap[item.id] = item; });
+  return (data || []).map((item: any) => ({ ...item, candidate: candidateMap[item.candidate_id] || null, job: jobMap[item.job_id] || null }));
 }
-
 export async function updateApplicationStatus(applicationId: string, status: string) {
   const { error } = await supabase.from('applications').update({ status }).eq('id', applicationId);
   if (error) throw error;
