@@ -164,7 +164,7 @@ export async function getProducts(): Promise<ProductItem[]> {
 
 export async function createProduct(userId: string, input: { title: string; description: string; price: number; category: string; condition: string; phone: string; imageUrl?: string | null }) {
   const { error } = await supabase.from('marketplace').insert({
-    company_id: companyId,
+    company_id: userId,
     titulo: input.title.trim(),
     descricao: input.description.trim(),
     preco: input.price,
@@ -255,7 +255,7 @@ export async function createJob(userId: string, input: { title: string; descript
   const companyId = await resolveCompanyId(userId);
   const salary = input.salary.trim() ? parseAngolanAmount(input.salary) : null;
   const { error } = await supabase.from('jobs').insert({
-    company_id: userId,
+    company_id: companyId,
     titulo: input.title.trim(),
     descricao: input.description.trim(),
     salario: Number.isFinite(salary as number) ? salary : null,
