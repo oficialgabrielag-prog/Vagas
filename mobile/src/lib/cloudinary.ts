@@ -1,15 +1,11 @@
-import * as FileSystem from 'expo-file-system/legacy';
-
 const CLOUD_NAME = process.env.EXPO_PUBLIC_CLOUDINARY_CLOUD_NAME || 'jbj12sj2';
 const UPLOAD_PRESET = process.env.EXPO_PUBLIC_CLOUDINARY_UPLOAD_PRESET || 'vagas_emprego_marketplace';
 
-type UploadAsset = { uri: string; name?: string; mimeType?: string; type?: string };
+type UploadAsset = { uri: string; name?: string; mimeType?: string; type?: string; size?: number };
 
 async function upload(asset: UploadAsset, resource: 'image' | 'auto', folder: string): Promise<{url:string;name:string}> {
-  const info = await FileSystem.getInfoAsync(asset.uri);
-  if (!info.exists) throw new Error('O ficheiro seleccionado já não está disponível.');
   const maxBytes = resource === 'image' ? 10 * 1024 * 1024 : 20 * 1024 * 1024;
-  if (typeof info.size === 'number' && info.size > maxBytes) throw new Error(resource === 'image' ? 'A imagem excede o limite de 10 MB.' : 'O documento excede o limite de 20 MB.');
+  if (typeof asset.size === 'number' && asset.size > maxBytes) throw new Error(resource === 'image' ? 'A imagem excede o limite de 10 MB.' : 'O documento excede o limite de 20 MB.');
   const name = asset.name || asset.uri.split('/').pop() || (resource === 'image' ? 'imagem.jpg' : 'curriculo.pdf');
   const mime = asset.mimeType || asset.type || (name.toLowerCase().endsWith('.pdf') ? 'application/pdf' : resource === 'image' ? 'image/jpeg' : 'application/octet-stream');
   const body = new FormData();
