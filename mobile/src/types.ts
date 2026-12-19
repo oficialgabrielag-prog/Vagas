@@ -1,0 +1,74 @@
+export type AppRole = 'candidato' | 'empresa' | 'admin';
+
+export interface AppProfile {
+  id: string;
+  full_name: string;
+  role: AppRole;
+  municipio?: string | null;
+  whatsapp?: string | null;
+  phone?: string | null;
+  avatar_url?: string | null;
+  headline?: string | null;
+  bio?: string | null;
+  profession?: string | null;
+  education?: string | null;
+  skills?: string[] | null;
+  availability?: string | null;
+  cv_url?: string | null;
+}
+
+export interface JobItem {
+  id: string;
+  company_id?: string | null;
+  titulo: string;
+  descricao?: string | null;
+  salario?: number | string | null;
+  municipio?: string | null;
+  tipo_contrato?: string | null;
+  requisitos?: string | null;
+  whatsapp_contato?: string | null;
+  categoria?: string | null;
+  status?: string | null;
+  destaque?: boolean;
+  created_at?: string;
+  company_name?: string | null;
+  company_logo?: string | null;
+  data_limite?: string | null;
+}
+
+export interface ProductItem {
+  id: string;
+  company_id?: string | null;
+  titulo: string;
+  descricao?: string | null;
+  preco?: number | null;
+  imagem_url?: string | null;
+  categoria?: string | null;
+  condicao?: string | null;
+  stock?: number;
+  whatsapp_contact?: string | null;
+  status?: string | null;
+  created_at?: string;
+}
+
+export interface ExamQuestionItem {
+  id: string;
+  exam_id: string;
+  question_text: string;
+  question_type: 'multiple_choice' | 'true_false' | 'short_answer' | string;
+  options: string[];
+  points: number;
+  position: number;
+}
+
+export interface ExamItem {
+  id: string;
+  title: string;
+  description?: string | null;
+  duration_minutes: number;
+  passing_score: number;
+  max_attempts: number;
+  job_id?: string | null;
+  exam_scope?: string | null;
+  questions: ExamQuestionItem[];
+}
