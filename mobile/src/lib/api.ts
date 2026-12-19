@@ -19,7 +19,7 @@ export async function getProfile(userId: string): Promise<AppProfile | null> {
 
 export async function saveProfile(userId: string, values: Partial<AppProfile> & { cv_file_name?: string | null }) {
   const payload: Record<string, unknown> = {};
-  const allowed = ['full_name', 'whatsapp', 'phone', 'municipio', 'avatar_url', 'headline', 'bio', 'profession', 'education', 'skills', 'availability'];
+  const allowed = ['full_name', 'whatsapp', 'phone', 'municipio', 'avatar_url', 'cover_url', 'headline', 'bio', 'profession', 'education', 'skills', 'languages', 'availability', 'experience_years', 'gender', 'experiences', 'educations'];
   for (const key of allowed) if (values[key as keyof AppProfile] !== undefined) payload[key] = values[key as keyof AppProfile];
   const { data, error } = await supabase.from('profiles').update(payload).eq('id', userId).select('*').single();
   if (error) throw error;
@@ -155,7 +155,7 @@ export async function getMyExamAttempts(userId: string) {
   return data || [];
 }
 
-export async function createCompany(userId: string, profile: AppProfile, input: { name: string; industry: string; description: string; phone: string; municipality: string }) {
+export async function createCompany(userId: string, profile: AppProfile, input: { name: string; industry: string; description: string; phone: string; municipality: string; nif?: string; email?: string; website?: string; address?: string; slogan?: string; services?: string[]; logo_url?: string | null; cover_url?: string | null }) {
   const { error } = await supabase.from('companies').upsert({
     id: userId,
     user_id: userId,
@@ -166,7 +166,25 @@ export async function createCompany(userId: string, profile: AppProfile, input: 
     phone: input.phone.trim(),
     whatsapp: input.phone.trim(),
     municipality: input.municipality.trim() || profile.municipio || 'Ondjiva',
+    nif: input.nif?.trim() || null, email: input.email?.trim() || null,
+    website: input.website?.trim() || null, address: input.address?.trim() || null,
+    slogan: input.slogan?.trim() || null, services: input.services || [],
+    logo_url: input.logo_url || null, cover_url: input.cover_url || null,
   }, { onConflict: 'id' });
+  if (error) throw error;
+  const { error: roleError } = await supabase.from('profiles').update({ role: 'empresa' }).eq('id', userId);
+  if (roleError) throw roleError;
+}
+
+export async function updateCompanyProfile(userId: string, input: { name: string; industry: string; description: string; phone: string; municipality: string; nif?: string; email?: string; website?: string; address?: string; slogan?: string; services?: string[]; logo_url?: string | null; cover_url?: string | null }) {
+  const { error } = await supabase.from('companies').update({
+    name: input.name.trim(), industry: input.industry.trim(), setor: input.industry.trim(),
+    descricao: input.description.trim(), phone: input.phone.trim(), whatsapp: input.phone.trim(),
+    municipality: input.municipality.trim(), nif: input.nif?.trim() || null,
+    email: input.email?.trim() || null, website: input.website?.trim() || null,
+    address: input.address?.trim() || null, slogan: input.slogan?.trim() || null,
+    services: input.services || [], logo_url: input.logo_url || null, cover_url: input.cover_url || null,
+  }).eq('id', userId);
   if (error) throw error;
 }
 
