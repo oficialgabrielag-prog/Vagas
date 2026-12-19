@@ -1,126 +1,232 @@
-import React, { useMemo, useState } from "react";
-import { SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ActivityIndicator, Alert, BackHandler, KeyboardAvoidingView, Platform, Pressable, RefreshControl, ScrollView, StatusBar, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { supabase } from './src/lib/supabase';
+import * as api from './src/lib/api';
+import type { AppProfile, ExamItem, JobItem, ProductItem } from './src/types';
 
-type Tab = "Início" | "Vagas" | "Marketplace" | "Exames" | "Perfil";
+type Screen = 'home' | 'jobs' | 'community' | 'exams' | 'profile' | 'applications' | 'marketplace' | 'company' | 'notifications' | 'job-detail' | 'exam-detail' | 'create-job' | 'create-product';
+const BLUE = '#1877F2', INK = '#172B4D', MUTED = '#64748B', BG = '#F4F7FB';
 
-const BLUE = "#0866FF";
-const jobs = [
-  { title: "Assistente Administrativo", company: "Oportunidade de exemplo", location: "Ondjiva · Cunene", type: "Tempo inteiro" },
-  { title: "Técnico de Informática", company: "Empresa de exemplo", location: "Cunene · Angola", type: "Tempo inteiro" },
-  { title: "Atendimento ao Cliente", company: "Anúncio demonstrativo", location: "Remoto · Angola", type: "Part-time" }
-];
-
-function JobCard({ item }: { item: typeof jobs[number] }) {
-  return <View style={styles.card}>
-    <View style={styles.rowBetween}>
-      <Text style={styles.tag}>VAGA</Text>
-      <Text style={styles.muted}>{item.type}</Text>
-    </View>
-    <Text style={styles.cardTitle}>{item.title}</Text>
-    <Text style={styles.body}>{item.company}</Text>
-    <Text style={styles.muted}>📍 {item.location}</Text>
-    <TouchableOpacity style={styles.outlineButton} accessibilityRole="button" onPress={() => {}}>
-      <Text style={styles.outlineText}>Ver oportunidade</Text>
-    </TouchableOpacity>
-  </View>;
+function Field({label,value,onChangeText,placeholder,multiline,keyboardType,secureTextEntry}:any) {
+  return <View style={st.fieldWrap}><Text style={st.fieldLabel}>{label}</Text><TextInput value={value} onChangeText={onChangeText} placeholder={placeholder || label} placeholderTextColor="#94A3B8" multiline={multiline} keyboardType={keyboardType || 'default'} secureTextEntry={secureTextEntry} textAlignVertical={multiline ? 'top' : 'center'} style={[st.input,multiline && st.multiline]} /></View>;
+}
+function Button({title,onPress,secondary,disabled,icon}:any) {
+  return <Pressable onPress={onPress} disabled={disabled} style={[st.button,secondary && st.buttonSecondary,disabled && {opacity:.5}]}>{icon ? <Ionicons name={icon} size={18} color={secondary ? BLUE : '#fff'} /> : null}<Text style={[st.buttonText,secondary && st.buttonTextSecondary]}>{title}</Text></Pressable>;
+}
+function Empty({title,detail,icon='file-tray-outline'}:any) {
+  return <View style={st.empty}><Ionicons name={icon} size={30} color="#94A3B8" /><Text style={st.emptyTitle}>{title}</Text><Text style={st.emptyText}>{detail}</Text></View>;
+}
+function JobCard({job,onPress,saved,onSave}:any) {
+  return <Pressable onPress={onPress} style={st.card}><View style={st.row}><View style={st.mark}><Ionicons name="briefcase-outline" size={20} color={BLUE}/></View><View style={{flex:1}}><Text style={st.cardTitle}>{job.titulo}</Text><Text style={st.muted}>{job.company_name || 'Empresa anunciante'}</Text></View><Pressable onPress={onSave} hitSlop={8}><Ionicons name={saved ? 'bookmark' : 'bookmark-outline'} size={21} color={saved ? BLUE : MUTED}/></Pressable></View><Text style={st.meta}>{job.municipio || 'Angola'} · {job.tipo_contrato || 'Não especificado'}</Text>{job.salario ? <Text style={st.salary}>{String(job.salario)} Kz</Text> : null}<Text style={st.description} numberOfLines={2}>{job.descricao}</Text><Text style={st.link}>Ver oportunidade →</Text></Pressable>;
+}
+function ProductCard({item,onPress}:any) {
+  return <Pressable onPress={onPress} style={st.card}><View style={st.mark}><Ionicons name="pricetag-outline" size={20} color={BLUE}/></View><Text style={st.cardTitle}>{item.titulo}</Text><Text style={st.muted}>{item.categoria || 'Marketplace'}</Text><Text style={st.salary}>{Number(item.preco || 0).toLocaleString('pt-AO')} Kz</Text><Text style={st.description}>{item.descricao}</Text></Pressable>;
+}
+function Header({title,subtitle,onBack,onNotifications}:any) {
+  return <View style={st.header}>{onBack ? <Pressable onPress={onBack} style={st.back}><Ionicons name="arrow-back" size={22} color={INK}/></Pressable> : <View style={st.logo}><Text style={st.logoText}>C</Text></View>}<View style={{flex:1}}><Text style={st.headerTitle}>{title}</Text>{subtitle ? <Text style={st.headerSub}>{subtitle}</Text> : null}</View>{onNotifications ? <Pressable onPress={onNotifications} style={st.headerAction}><Ionicons name="notifications-outline" size={21} color={BLUE}/></Pressable> : null}</View>;
 }
 
 export default function App() {
-  const [tab, setTab] = useState<Tab>("Início");
-  const [query, setQuery] = useState("");
-  const filteredJobs = useMemo(() => jobs.filter(j => (j.title + j.company + j.location).toLowerCase().includes(query.toLowerCase())), [query]);
+  const [user,setUser] = useState<any>(null), [profile,setProfile] = useState<AppProfile|null>(null);
+  const [authLoading,setAuthLoading] = useState(true), [authBusy,setAuthBusy] = useState(false);
+  const [authMode,setAuthMode] = useState<'login'|'register'|'forgot'>('login');
+  const [email,setEmail] = useState(''), [password,setPassword] = useState(''), [name,setName] = useState('');
+  const [role,setRole] = useState<'candidato'|'empresa'>('candidato');
+  const [screen,setScreen] = useState<Screen>('home'), [loading,setLoading] = useState(false), [refreshing,setRefreshing] = useState(false);
+  const [jobs,setJobs] = useState<JobItem[]>([]), [products,setProducts] = useState<ProductItem[]>([]);
+  const [exams,setExams] = useState<ExamItem[]>([]), [posts,setPosts] = useState<any[]>([]);
+  const [applications,setApplications] = useState<any[]>([]), [notifications,setNotifications] = useState<any[]>([]);
+  const [saved,setSaved] = useState<string[]>([]), [search,setSearch] = useState('');
+  const [job,setJob] = useState<JobItem|null>(null), [exam,setExam] = useState<ExamItem|null>(null);
+  const [answers,setAnswers] = useState<Record<string,string>>({}), [form,setForm] = useState<Record<string,string>>({});
+  const put = (key:string,value:string) => setForm(old => ({...old,[key]:value}));
+  const fail = (e:any,msg='Não foi possível concluir a operação.') => Alert.alert('Atenção',e?.message || msg);
 
-  return <SafeAreaView style={styles.safe}>
-    <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
-    <View style={styles.header}>
-      <View style={styles.brandMark}><Text style={styles.brandLetter}>C</Text></View>
-      <View style={{ flex: 1 }}>
-        <Text style={styles.brand}>CuneneVagas</Text>
-        <Text style={styles.brandSub}>Oportunidades para crescer</Text>
-      </View>
-      <TouchableOpacity style={styles.iconButton} accessibilityLabel="Notificações"><Text style={styles.icon}>♧</Text></TouchableOpacity>
-    </View>
-    <ScrollView contentContainerStyle={styles.content}>
-      {tab === "Início" && <>
-        <View style={styles.hero}>
-          <Text style={styles.heroEyebrow}>OPORTUNIDADES EM ANGOLA</Text>
-          <Text style={styles.heroTitle}>O próximo passo da tua carreira começa aqui.</Text>
-          <Text style={styles.heroText}>Encontra vagas, empresas, formação e oportunidades de negócio.</Text>
-          <TouchableOpacity style={styles.primaryButton} onPress={() => setTab("Vagas")}><Text style={styles.primaryText}>Explorar vagas</Text></TouchableOpacity>
-        </View>
-        <Text style={styles.sectionTitle}>Explora a plataforma</Text>
-        <View style={styles.quickGrid}>
-          {(["Vagas","Marketplace","Exames","Perfil"] as Tab[]).map((name, i) => <TouchableOpacity key={name} style={styles.quickCard} onPress={() => setTab(name)}>
-            <Text style={styles.quickIcon}>{["💼","🛍️","📝","👤"][i]}</Text><Text style={styles.quickTitle}>{name}</Text><Text style={styles.muted}>Aceder</Text>
-          </TouchableOpacity>)}
-        </View>
-        <Text style={styles.sectionTitle}>Oportunidades recentes</Text>
-        {jobs.slice(0,2).map((job) => <JobCard key={job.title} item={job} />)}
-      </>}
-      {tab === "Vagas" && <>
-        <Text style={styles.pageTitle}>Encontrar vagas</Text>
-        <Text style={styles.pageIntro}>Pesquisa oportunidades e acompanha as tuas candidaturas.</Text>
-        <TextInput value={query} onChangeText={setQuery} placeholder="Cargo, empresa ou localização" placeholderTextColor="#64748B" style={styles.search} accessibilityLabel="Pesquisar vagas" />
-        {filteredJobs.map(job => <JobCard key={job.title} item={job} />)}
-        {filteredJobs.length === 0 && <Text style={styles.empty}>Não encontrámos vagas com essa pesquisa.</Text>}
-      </>}
-      {tab === "Marketplace" && <Placeholder title="Marketplace" description="Descobre produtos, vendedores e lojas. A ligação ao catálogo real será ativada com o Supabase existente." icon="🛍️" />}
-      {tab === "Exames" && <Placeholder title="Exames" description="Consulta exames disponíveis, realiza provas e acompanha os resultados." icon="📝" />}
-      {tab === "Perfil" && <Placeholder title="O teu perfil" description="Acede aos teus dados, currículo, candidaturas, loja e definições da conta." icon="👤" />}
-    </ScrollView>
-    <View style={styles.bottomNav}>
-      {(["Início","Vagas","Marketplace","Exames","Perfil"] as Tab[]).map((name, i) => <TouchableOpacity key={name} onPress={() => setTab(name)} style={styles.navItem} accessibilityRole="button" accessibilityState={{ selected: tab === name }}>
-        <Text style={[styles.navIcon, tab === name && styles.navActive]}>{["⌂","⌕","▦","▤","◉"][i]}</Text>
-        <Text style={[styles.navLabel, tab === name && styles.navActive]}>{name}</Text>
-      </TouchableOpacity>)}
-    </View>
-  </SafeAreaView>;
+  const loadProfile = useCallback(async (id:string) => {
+    let p = await api.getProfile(id);
+    if (!p) {
+      const {data} = await supabase.auth.getUser();
+      const fullName = data.user?.user_metadata?.full_name || data.user?.email?.split('@')[0] || 'Utilizador';
+      const {error} = await supabase.from('profiles').upsert({id,full_name:fullName,role:'candidato',municipio:'Ondjiva'},{onConflict:'id'});
+      if (error) throw error;
+      p = await api.getProfile(id);
+    }
+    setProfile(p);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    supabase.auth.getSession().then(async ({data}) => {
+      if (active && data.session?.user) { setUser(data.session.user); try { await loadProfile(data.session.user.id); } catch(e) { fail(e); } }
+      if (active) setAuthLoading(false);
+    });
+    const {data:listener} = supabase.auth.onAuthStateChange((_event,session) => {
+      setUser(session?.user || null);
+      if (!session?.user) { setProfile(null); setScreen('home'); }
+      else setTimeout(() => { void loadProfile(session.user.id).catch(fail); },0);
+    });
+    return () => { active=false; listener.subscription.unsubscribe(); };
+  },[loadProfile]);
+
+  const refresh = useCallback(async () => {
+    if (!user) return;
+    setRefreshing(true);
+    try {
+      const [j,p,e,feed,n,s] = await Promise.all([api.getJobs(),api.getProducts(),api.getPublishedExams(),api.getCommunityPosts(),api.getNotifications(user.id),api.getSavedJobs(user.id)]);
+      setJobs(j); setProducts(p); setExams(e); setPosts(feed); setNotifications(n); setSaved(s);
+      if (profile?.role === 'candidato') setApplications(await api.getMyApplications(user.id));
+    } catch(e) { fail(e,'Não foi possível actualizar os conteúdos.'); }
+    finally { setRefreshing(false); }
+  },[user,profile?.role]);
+  useEffect(() => { if (user && profile) void refresh(); },[user,profile?.id,refresh]);
+
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress',() => {
+      if (screen==='job-detail') setScreen('jobs');
+      else if (screen==='exam-detail') setScreen('exams');
+      else if (screen==='create-job') setScreen('company');
+      else if (screen==='create-product') setScreen('marketplace');
+      else if (screen!=='home') setScreen('home');
+      else return false;
+      return true;
+    });
+    return () => sub.remove();
+  },[screen]);
+
+  const signIn = async () => {
+    if (!email.trim() || !password) return Alert.alert('Dados em falta','Introduz o email e a palavra-passe.');
+    setAuthBusy(true); const {error} = await supabase.auth.signInWithPassword({email:email.trim().toLowerCase(),password}); setAuthBusy(false);
+    if (error) fail(error,'Não foi possível iniciar sessão.');
+  };
+  const signUp = async () => {
+    if (!name.trim() || !email.trim() || password.length<8) return Alert.alert('Verifica os dados','Preenche o nome, email e uma palavra-passe com pelo menos 8 caracteres.');
+    setAuthBusy(true);
+    const {data,error} = await supabase.auth.signUp({email:email.trim().toLowerCase(),password,options:{data:{full_name:name.trim(),role}}});
+    if (!error && data.user && data.session) {
+      const result = await supabase.from('profiles').upsert({id:data.user.id,full_name:name.trim(),role,municipio:'Ondjiva'},{onConflict:'id'});
+      if (result.error) Alert.alert('Conta criada','O perfil precisa de ser confirmado. Inicia sessão depois de confirmares o email.');
+    }
+    setAuthBusy(false);
+    if (error) fail(error,'Não foi possível criar a conta.');
+    else if (!data.session) Alert.alert('Confirma o teu email','Enviámos uma mensagem de confirmação. Confirma o email antes de iniciar sessão.');
+  };
+  const forgot = async () => {
+    if (!email.trim()) return Alert.alert('Email necessário','Introduz o email da tua conta.');
+    setAuthBusy(true); const {error} = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase()); setAuthBusy(false);
+    if (error) fail(error); else Alert.alert('Pedido enviado','Se o email estiver registado, receberás instruções para recuperar a conta.');
+  };
+  const logout = async () => { const {error} = await supabase.auth.signOut(); if(error) fail(error); };
+
+  const filtered = useMemo(() => jobs.filter(j => [j.titulo,j.company_name,j.municipio,j.categoria].join(' ').toLowerCase().includes(search.toLowerCase())),[jobs,search]);
+  const saveJob = async (item:JobItem) => { if(!user) return; try { const added = await api.toggleSavedJob(user.id,item.id); setSaved(old => added ? [...old,item.id] : old.filter(id=>id!==item.id)); } catch(e) { fail(e); } };
+  const apply = async () => {
+    if(!job || !user) return;
+    setLoading(true); try { await api.applyToJob(job.id,user.id,form.coverLetter || ''); setApplications(await api.getMyApplications(user.id)); setForm({}); setScreen('applications'); Alert.alert('Candidatura enviada','A tua candidatura foi registada.'); }
+    catch(e) { fail(e,'Não foi possível enviar a candidatura.'); } finally { setLoading(false); }
+  };
+  const startExam = async (item:ExamItem) => {
+    setLoading(true); try { await api.startExam(item.id); setExam(item); setAnswers({}); setScreen('exam-detail'); } catch(e) { fail(e,'Não foi possível iniciar o exame.'); } finally { setLoading(false); }
+  };
+  const submitExam = async () => {
+    if(!exam) return;
+    const payload:Record<string,unknown> = {};
+    for(const q of exam.questions) {
+      const answer = answers[q.id];
+      if(!answer) return Alert.alert('Respostas em falta','Responde a todas as perguntas antes de submeter.');
+      if(q.question_type==='short_answer') payload[q.id]=answer;
+      else { const index=q.options.findIndex(option=>option===answer); payload[q.id]=index>=0?index:answer; }
+    }
+    setLoading(true); try { const result=await api.submitExam(exam.id,payload,0); Alert.alert('Exame submetido','A tua prova foi recebida. Estado: '+(result?.review_status || result?.status || 'em validação')+'.'); setScreen('exams'); }
+    catch(e) { fail(e,'Não foi possível submeter o exame.'); } finally { setLoading(false); }
+  };
+  const post = async () => {
+    if(!profile || !form.post?.trim()) return Alert.alert('Publicação vazia','Escreve alguma coisa antes de publicar.');
+    setLoading(true); try { await api.createCommunityPost(profile,form.post,form.postCategory || 'Geral'); setForm({}); setPosts(await api.getCommunityPosts()); }
+    catch(e) { fail(e,'Não foi possível publicar.'); } finally { setLoading(false); }
+  };
+  const saveProfile = async () => {
+    if(!profile) return;
+    setLoading(true); try { const p=await api.saveProfile(profile.id,{full_name:form.name ?? profile.full_name,whatsapp:form.whatsapp ?? profile.whatsapp,municipio:form.municipio ?? profile.municipio,profession:form.profession ?? profile.profession,headline:form.headline ?? profile.headline,bio:form.bio ?? profile.bio,education:form.education ?? profile.education,cv_url:form.cv ?? profile.cv_url} as any); setProfile({...profile,...p}); setForm({}); Alert.alert('Perfil actualizado','Os teus dados foram guardados.'); }
+    catch(e) { fail(e,'Não foi possível guardar o perfil.'); } finally { setLoading(false); }
+  };
+  const createCompany = async () => {
+    if(!user || !profile || !form.companyName?.trim() || !form.industry?.trim()) return Alert.alert('Dados em falta','Indica o nome da empresa e o sector.');
+    setLoading(true); try { await api.createCompany(user.id,profile,{name:form.companyName,industry:form.industry,description:form.companyDescription || '',phone:form.companyPhone || '',municipality:form.companyMunicipality || profile.municipio || 'Ondjiva'}); setProfile({...profile,role:'empresa'}); setForm({}); Alert.alert('Empresa criada','O perfil da empresa foi guardado.'); }
+    catch(e) { fail(e,'Não foi possível criar a empresa.'); } finally { setLoading(false); }
+  };
+  const createJob = async () => {
+    if(!user || !form.jobTitle?.trim() || !form.jobDescription?.trim() || !form.jobMunicipality?.trim()) return Alert.alert('Dados em falta','Preenche o título, descrição e município.');
+    setLoading(true); try { const company=await api.getCompanyProfile(user.id); if(!company) throw new Error('Primeiro configura o perfil da empresa.'); await api.createJob(user.id,{title:form.jobTitle,description:form.jobDescription,municipality:form.jobMunicipality,category:form.jobCategory || 'Outros',contract:form.jobContract || 'Tempo inteiro',salary:form.jobSalary || '',requirements:form.jobRequirements || '',whatsapp:form.jobWhatsapp || company.whatsapp || '',companyName:company.name || profile?.full_name || 'Empresa'}); setForm({}); await refresh(); setScreen('company'); Alert.alert('Vaga publicada','A oportunidade foi publicada.'); }
+    catch(e) { fail(e,'Não foi possível publicar a vaga.'); } finally { setLoading(false); }
+  };
+  const createProduct = async () => {
+    if(!user || !form.productTitle?.trim() || !form.productDescription?.trim() || !form.productPrice?.trim()) return Alert.alert('Dados em falta','Preenche nome, descrição e preço.');
+    setLoading(true); try { await api.createProduct(user.id,{title:form.productTitle,description:form.productDescription,price:Number(form.productPrice.replace(',','.')),category:form.productCategory || 'Outros',condition:form.productCondition || 'Novo',phone:form.productPhone || profile?.whatsapp || ''}); setForm({}); await refresh(); setScreen('marketplace'); Alert.alert('Produto publicado','O produto foi publicado no Marketplace.'); }
+    catch(e) { fail(e,'Não foi possível publicar o produto.'); } finally { setLoading(false); }
+  };
+
+  const tabItems = [{id:'home',label:'Início',icon:'home-outline'},{id:'jobs',label:'Vagas',icon:'briefcase-outline'},{id:'community',label:'Comunidade',icon:'people-outline'},{id:'exams',label:'Exames',icon:'document-text-outline'},{id:'profile',label:'Perfil',icon:'person-outline'}] as const;
+  const showTabs = ['home','jobs','community','exams','profile'].includes(screen);
+  const active = screen==='job-detail'?'jobs':screen==='exam-detail'?'exams':(['home','jobs','community','exams','profile'].includes(screen)?screen:'profile');
+
+  if(authLoading) return <View style={st.center}><ActivityIndicator size="large" color={BLUE}/><Text style={st.muted}>A preparar o CuneneVagas…</Text></View>;
+  if(!user || !profile) return <SafeAreaView style={st.safe}><StatusBar barStyle="dark-content" backgroundColor="#fff"/><KeyboardAvoidingView style={{flex:1}} behavior={Platform.OS==='ios'?'padding':undefined}><ScrollView contentContainerStyle={st.authPage} keyboardShouldPersistTaps="handled"><View style={st.authLogo}><Text style={st.logoText}>C</Text></View><Text style={st.brand}>CuneneVagas</Text><Text style={st.authSub}>Oportunidades para crescer.</Text><View style={st.authCard}><Text style={st.title}>{authMode==='login'?'Bem-vindo de volta':authMode==='register'?'Criar conta':'Recuperar acesso'}</Text><Text style={st.muted}>{authMode==='login'?'Entra para continuares a tua jornada profissional.':'Acede às oportunidades e ferramentas do CuneneVagas.'}</Text>{authMode==='register'?<><Field label="Nome completo" value={name} onChangeText={setName}/><Text style={st.fieldLabel}>Tipo de conta</Text><View style={st.row}><Pressable onPress={()=>setRole('candidato')} style={[st.choice,role==='candidato'&&st.choiceOn]}><Text style={st.choiceText}>Candidato</Text></Pressable><Pressable onPress={()=>setRole('empresa')} style={[st.choice,role==='empresa'&&st.choiceOn]}><Text style={st.choiceText}>Empresa</Text></Pressable></View></>:null}<Field label="Email" value={email} onChangeText={setEmail} keyboardType="email-address"/>{authMode!=='forgot'?<Field label="Palavra-passe" value={password} onChangeText={setPassword} secureTextEntry/>:null}<Button title={authBusy?'Aguarda…':authMode==='login'?'Entrar':authMode==='register'?'Criar conta':'Enviar recuperação'} onPress={authMode==='login'?signIn:authMode==='register'?signUp:forgot} disabled={authBusy}/><Pressable onPress={()=>setAuthMode(authMode==='login'?'forgot':'login')}><Text style={st.authLink}>{authMode==='login'?'Esqueceste a palavra-passe?':'Voltar ao início de sessão'}</Text></Pressable><Pressable onPress={()=>setAuthMode('register')}><Text style={st.authLink}>Ainda não tens conta? Criar conta</Text></Pressable></View><Text style={st.legal}>Ao continuar, aceitas os termos e a política de privacidade do CuneneVagas.</Text></ScrollView></KeyboardAvoidingView></SafeAreaView>;
+
+  const openJob = (item:JobItem) => { setJob(item); setForm({}); setScreen('job-detail'); };
+  const screenHeader = () => {
+    const labels:Record<string,string> = {'job-detail':'Detalhes da vaga','exam-detail':'Realizar exame','applications':'Candidaturas','marketplace':'Marketplace','company':'Modo empresa','notifications':'Notificações','create-job':'Publicar vaga','create-product':'Novo produto'};
+    if(!labels[screen]) return <Header title="CuneneVagas" subtitle="Ideias e oportunidades para crescer" onNotifications={()=>setScreen('notifications')}/>;
+    const back:Record<string,Screen> = {'job-detail':'jobs','exam-detail':'exams','applications':'profile','marketplace':'home','company':'profile','notifications':'profile','create-job':'company','create-product':'marketplace'};
+    return <Header title={labels[screen]} subtitle="CuneneVagas" onBack={()=>setScreen(back[screen] || 'home')} />;
+  };
+
+  const body = () => {
+    if(screen==='home') return <>
+      <View style={st.hero}><Text style={st.eyebrow}>OPORTUNIDADES EM ANGOLA</Text><Text style={st.heroTitle}>O teu próximo passo começa aqui.</Text><Text style={st.heroText}>Vagas, empresas, formação e oportunidades de negócio num só lugar.</Text><Button title="Explorar vagas" onPress={()=>setScreen('jobs')} icon="search-outline"/></View>
+      <Text style={st.welcome}>Olá, {profile.full_name.split(' ')[0]} 👋</Text><Text style={st.muted}>Encontra oportunidades que combinam contigo.</Text>
+      <View style={st.stats}><View style={st.stat}><Text style={st.statNumber}>{jobs.length}</Text><Text style={st.statLabel}>Vagas activas</Text></View><View style={st.stat}><Text style={st.statNumber}>{products.length}</Text><Text style={st.statLabel}>Produtos</Text></View><View style={st.stat}><Text style={st.statNumber}>{exams.length}</Text><Text style={st.statLabel}>Exames</Text></View></View>
+      <Text style={st.section}>Acesso rápido</Text><View style={st.quickGrid}>{[['Marketplace','storefront-outline','marketplace'],['Candidaturas','document-attach-outline','applications'],['Modo empresa','business-outline','company'],['Notificações','notifications-outline','notifications']].map(([label,icon,target])=><Pressable key={label} style={st.quick} onPress={()=>setScreen(target as Screen)}><Ionicons name={icon as any} size={21} color={BLUE}/><Text style={st.quickText}>{label}</Text></Pressable>)}</View>
+      <View style={st.sectionRow}><Text style={st.section}>Vagas recentes</Text><Pressable onPress={()=>setScreen('jobs')}><Text style={st.link}>Ver todas</Text></Pressable></View>{jobs.slice(0,3).map(j=><JobCard key={j.id} job={j} onPress={()=>openJob(j)} saved={saved.includes(j.id)} onSave={()=>saveJob(j)}/>)}{!jobs.length?<Empty title="Ainda sem vagas publicadas" detail="As oportunidades reais serão apresentadas aqui." icon="briefcase-outline"/>:null}
+    </>;
+    if(screen==='jobs') return <><View style={st.search}><Ionicons name="search" size={19} color={MUTED}/><TextInput value={search} onChangeText={setSearch} placeholder="Cargo, empresa ou município" placeholderTextColor="#94A3B8" style={st.searchInput}/></View><Text style={st.muted}>{filtered.length} oportunidade(s) encontrada(s)</Text>{filtered.map(j=><JobCard key={j.id} job={j} onPress={()=>openJob(j)} saved={saved.includes(j.id)} onSave={()=>saveJob(j)}/>)}{!filtered.length?<Empty title="Nenhuma vaga encontrada" detail="Experimenta outra pesquisa ou volta mais tarde." icon="search-outline"/>:null}</>;
+    if(screen==='job-detail') return job?<><View style={st.card}><View style={st.mark}><Ionicons name="briefcase-outline" size={25} color={BLUE}/></View><Text style={st.title}>{job.titulo}</Text><Text style={st.muted}>{job.company_name || 'Empresa anunciante'}</Text><Text style={st.meta}>{job.municipio || 'Angola'} · {job.tipo_contrato || 'Não especificado'}</Text>{job.salario?<Text style={st.salary}>{String(job.salario)} Kz</Text>:null}<Text style={st.section}>Descrição</Text><Text style={st.description}>{job.descricao || 'Sem descrição adicional.'}</Text><Text style={st.section}>Requisitos</Text><Text style={st.description}>{job.requisitos || 'Consulta os requisitos com a empresa.'}</Text>{job.whatsapp_contato?<Text style={st.meta}>WhatsApp: {job.whatsapp_contato}</Text>:null}</View><View style={st.card}><Text style={st.section}>Candidatar-me</Text><Field label="Mensagem de apresentação (opcional)" value={form.coverLetter || ''} onChangeText={v=>put('coverLetter',v)} multiline/><Button title={loading?'A enviar…':'Enviar candidatura'} onPress={apply} disabled={loading}/><Button title="Guardar vaga" secondary onPress={()=>saveJob(job)}/></View></>:<Empty title="Vaga indisponível" detail="Esta oportunidade não está disponível." />;
+    if(screen==='applications') return <><Text style={st.title}>As minhas candidaturas</Text>{applications.map(a=><View key={a.id} style={st.card}><Text style={st.cardTitle}>{a.jobs?.titulo || a.jobs?.title || 'Oportunidade'}</Text><Text style={st.meta}>{a.jobs?.municipio || a.jobs?.location || 'Angola'}</Text><Text style={st.status}>{a.status || 'Pendente'}</Text><Text style={st.muted}>{new Date(a.created_at).toLocaleDateString('pt-AO')}</Text></View>)}{!applications.length?<Empty title="Ainda não tens candidaturas" detail="As candidaturas enviadas aparecerão aqui." icon="document-text-outline"/>:null}</>;
+    if(screen==='community') return <><View style={st.card}><Text style={st.section}>Partilhar com a comunidade</Text><Field label="O que queres partilhar?" value={form.post || ''} onChangeText={v=>put('post',v)} multiline/><Field label="Categoria" value={form.postCategory || 'Geral'} onChangeText={v=>put('postCategory',v)}/><Button title={loading?'A publicar…':'Publicar'} onPress={post} disabled={loading} icon="send-outline"/></View><Text style={st.section}>Publicações recentes</Text>{posts.map(p=><View key={p.id} style={st.card}><Text style={st.cardTitle}>{p.author_name || 'Membro'}</Text><Text style={st.meta}>{p.category || 'Comunidade'} · {new Date(p.created_at).toLocaleDateString('pt-AO')}</Text><Text style={st.description}>{p.content}</Text><Text style={st.meta}>{p.likes_count || 0} gostos · {p.comments_count || 0} comentários</Text></View>)}{!posts.length?<Empty title="Sem publicações" detail="As publicações reais da comunidade aparecerão aqui." icon="people-outline"/>:null}</>;
+    if(screen==='exams') return <><Text style={st.title}>Exames e avaliações</Text><Text style={st.muted}>Provas publicadas pela plataforma e pelas empresas.</Text>{exams.map(e=><View key={e.id} style={st.card}><Text style={st.cardTitle}>{e.title}</Text><Text style={st.description}>{e.description}</Text><Text style={st.meta}>{e.questions.length} perguntas · {e.duration_minutes} minutos · Nota mínima {e.passing_score}%</Text><Button title="Iniciar exame" onPress={()=>startExam(e)}/></View>)}{!exams.length?<Empty title="Não existem exames publicados" detail="Os exames disponíveis serão apresentados aqui." icon="document-text-outline"/>:null}</>;
+    if(screen==='exam-detail' && exam) return <><Text style={st.title}>{exam.title}</Text><Text style={st.muted}>{exam.duration_minutes} minutos · {exam.questions.length} perguntas</Text>{exam.questions.map((q,i)=><View key={q.id} style={st.card}><Text style={st.questionNumber}>PERGUNTA {i+1}</Text><Text style={st.question}>{q.question_text}</Text>{q.question_type==='short_answer'?<Field label="A tua resposta" value={answers[q.id] || ''} onChangeText={v=>setAnswers(old=>({...old,[q.id]:v}))} multiline/>:(q.options.length?q.options:['Verdadeiro','Falso']).map(option=><Pressable key={option} onPress={()=>setAnswers(old=>({...old,[q.id]:option}))} style={[st.option,answers[q.id]===option&&st.optionOn]}><Ionicons name={answers[q.id]===option?'radio-button-on':'radio-button-off'} size={18} color={answers[q.id]===option?BLUE:MUTED}/><Text style={st.optionText}>{option}</Text></Pressable>)}</View>)}<Button title={loading?'A submeter…':'Submeter exame'} onPress={submitExam} disabled={loading}/></>;
+    if(screen==='marketplace') return <><Text style={st.title}>Marketplace</Text><Text style={st.muted}>Produtos e serviços publicados por membros e empresas.</Text><Button title="Publicar produto" onPress={()=>{setForm({});setScreen('create-product');}} icon="add"/>{products.map(p=><ProductCard key={p.id} item={p} onPress={()=>Alert.alert(p.titulo,p.descricao || 'Sem descrição.')}/>)}{!products.length?<Empty title="Marketplace sem produtos" detail="Ainda não existem produtos activos." icon="storefront-outline"/>:null}</>;
+    if(screen==='create-product') return <View style={st.card}><Field label="Nome do produto" value={form.productTitle || ''} onChangeText={v=>put('productTitle',v)}/><Field label="Descrição" value={form.productDescription || ''} onChangeText={v=>put('productDescription',v)} multiline/><Field label="Preço em Kz" value={form.productPrice || ''} onChangeText={v=>put('productPrice',v)} keyboardType="decimal-pad"/><Field label="Categoria" value={form.productCategory || ''} onChangeText={v=>put('productCategory',v)}/><Field label="Condição" value={form.productCondition || 'Novo'} onChangeText={v=>put('productCondition',v)}/><Field label="WhatsApp" value={form.productPhone || profile.whatsapp || ''} onChangeText={v=>put('productPhone',v)} keyboardType="phone-pad"/><Button title={loading?'A publicar…':'Publicar produto'} onPress={createProduct} disabled={loading}/></View>;
+    if(screen==='company') return <CompanyScreen userId={user.id} profile={profile} onCreate={()=>setForm({companyName:profile.full_name,companyMunicipality:profile.municipio || 'Ondjiva',companyPhone:profile.whatsapp || ''})} onCreateJob={()=>{setForm({jobMunicipality:profile.municipio || 'Ondjiva'});setScreen('create-job');}} />;
+    if(screen==='create-job') return <View style={st.card}><Field label="Título da vaga" value={form.jobTitle || ''} onChangeText={v=>put('jobTitle',v)}/><Field label="Descrição" value={form.jobDescription || ''} onChangeText={v=>put('jobDescription',v)} multiline/><Field label="Município" value={form.jobMunicipality || ''} onChangeText={v=>put('jobMunicipality',v)}/><Field label="Categoria" value={form.jobCategory || ''} onChangeText={v=>put('jobCategory',v)}/><Field label="Tipo de contrato" value={form.jobContract || 'Tempo inteiro'} onChangeText={v=>put('jobContract',v)}/><Field label="Salário em Kz" value={form.jobSalary || ''} onChangeText={v=>put('jobSalary',v)} keyboardType="decimal-pad"/><Field label="Requisitos" value={form.jobRequirements || ''} onChangeText={v=>put('jobRequirements',v)} multiline/><Field label="WhatsApp de contacto" value={form.jobWhatsapp || profile.whatsapp || ''} onChangeText={v=>put('jobWhatsapp',v)}/><Button title={loading?'A publicar…':'Publicar oportunidade'} onPress={createJob} disabled={loading}/></View>;
+    if(screen==='notifications') return <><Text style={st.title}>Notificações</Text>{notifications.map(n=><Pressable key={n.id} style={[st.card,!n.read_at&&st.unread]} onPress={async()=>{try{await api.markNotificationRead(n.id);setNotifications(old=>old.map(x=>x.id===n.id?{...x,read_at:new Date().toISOString()}:x));}catch(e){fail(e);}}}><Text style={st.cardTitle}>{n.title || 'Notificação'}</Text><Text style={st.description}>{n.message}</Text><Text style={st.meta}>{new Date(n.created_at).toLocaleString('pt-AO')}</Text></Pressable>)}{!notifications.length?<Empty title="Sem notificações" detail="As novidades da tua conta aparecerão aqui." icon="notifications-outline"/>:null}</>;
+    if(screen==='profile') return <><View style={st.profile}><View style={st.avatar}><Text style={st.avatarText}>{profile.full_name.slice(0,1).toUpperCase()}</Text></View><Text style={st.title}>{profile.full_name}</Text><Text style={st.muted}>{user.email}</Text><Text style={st.role}>{profile.role==='empresa'?'Conta de empresa':'Perfil profissional'}</Text></View><View style={st.card}><Text style={st.section}>Dados profissionais</Text><Field label="Nome completo" value={form.name ?? profile.full_name} onChangeText={v=>put('name',v)}/><Field label="WhatsApp" value={form.whatsapp ?? profile.whatsapp ?? ''} onChangeText={v=>put('whatsapp',v)}/><Field label="Município" value={form.municipio ?? profile.municipio ?? ''} onChangeText={v=>put('municipio',v)}/><Field label="Profissão" value={form.profession ?? profile.profession ?? ''} onChangeText={v=>put('profession',v)}/><Field label="Título profissional" value={form.headline ?? profile.headline ?? ''} onChangeText={v=>put('headline',v)}/><Field label="Formação" value={form.education ?? profile.education ?? ''} onChangeText={v=>put('education',v)}/><Field label="Sobre mim" value={form.bio ?? profile.bio ?? ''} onChangeText={v=>put('bio',v)} multiline/><Field label="Link do currículo (CV)" value={form.cv ?? profile.cv_url ?? ''} onChangeText={v=>put('cv',v)}/><Button title={loading?'A guardar…':'Guardar perfil'} onPress={saveProfile} disabled={loading}/></View><View style={st.card}><Menu label="As minhas candidaturas" icon="document-attach-outline" onPress={()=>setScreen('applications')}/><Menu label="Marketplace" icon="storefront-outline" onPress={()=>setScreen('marketplace')}/><Menu label="Modo empresa" icon="business-outline" onPress={()=>setScreen('company')}/><Menu label="Notificações" icon="notifications-outline" onPress={()=>setScreen('notifications')}/></View><Button title="Terminar sessão" secondary onPress={logout} icon="log-out-outline"/></>;
+    return <Empty title="Área não encontrada" detail="Volta ao início para continuar." />;
+  };
+
+  return <SafeAreaView style={st.safe}><StatusBar barStyle="dark-content" backgroundColor="#fff"/>{screenHeader()}<ScrollView contentContainerStyle={st.content} keyboardShouldPersistTaps="handled" refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={BLUE}/>}>{body()}</ScrollView>{showTabs?<View style={st.bottom}>{tabItems.map(t=><Pressable key={t.id} onPress={()=>{setScreen(t.id);setSearch('');}} style={st.tab}><Ionicons name={t.icon as any} size={21} color={active===t.id?BLUE:MUTED}/><Text style={[st.tabText,active===t.id&&{color:BLUE}]}>{t.label}</Text></Pressable>)}</View>:null}</SafeAreaView>;
 }
 
-function Placeholder({ title, description, icon }: { title: string; description: string; icon: string }) {
-  return <View style={styles.placeholder}><Text style={styles.placeholderIcon}>{icon}</Text><Text style={styles.pageTitle}>{title}</Text><Text style={styles.pageIntro}>{description}</Text><View style={styles.notice}><Text style={styles.noticeText}>Área inicial da aplicação. A integração de dados será feita após validar as tabelas e permissões já existentes, sem alterações destrutivas.</Text></View></View>;
+function Menu({label,icon,onPress}:any){return <Pressable onPress={onPress} style={st.menu}><Ionicons name={icon} size={20} color={BLUE}/><Text style={st.menuText}>{label}</Text><Ionicons name="chevron-forward" size={18} color={MUTED}/></Pressable>;}
+function CompanyScreen({userId,profile,onCreate,onCreateJob}:any){
+  const [company,setCompany]=useState<any>(null),[jobs,setJobs]=useState<JobItem[]>([]),[apps,setApps]=useState<any[]>([]),[busy,setBusy]=useState(true),[name,setName]=useState(profile.full_name),[industry,setIndustry]=useState(''),[description,setDescription]=useState(''),[phone,setPhone]=useState(profile.whatsapp || ''),[municipality,setMunicipality]=useState(profile.municipio || 'Ondjiva');
+  const load=useCallback(async()=>{try{const [c,j,a]=await Promise.all([api.getCompanyProfile(userId),api.getMyJobs(userId),api.getCompanyApplications(userId)]);setCompany(c);setJobs(j);setApps(a);}catch(e){console.warn(e);}finally{setBusy(false);}},[userId]);
+  useEffect(()=>{void load();},[load]);
+  const create=async()=>{if(!name.trim()||!industry.trim())return Alert.alert('Dados em falta','Indica o nome e o sector da empresa.');setBusy(true);try{await api.createCompany(userId,profile,{name,industry,description,phone,municipality});await load();Alert.alert('Empresa criada','O perfil da empresa foi guardado.');}catch(e:any){Alert.alert('Erro',e?.message || 'Não foi possível criar a empresa.');}finally{setBusy(false);}};
+  if(busy)return <View style={st.card}><ActivityIndicator color={BLUE}/></View>;
+  return <><Text style={st.title}>Modo empresa</Text><Text style={st.muted}>Gere a organização, oportunidades e candidaturas.</Text>{!company?<View style={st.card}><Text style={st.section}>Configurar empresa</Text><Field label="Nome da empresa" value={name} onChangeText={setName}/><Field label="Sector" value={industry} onChangeText={setIndustry}/><Field label="Descrição" value={description} onChangeText={setDescription} multiline/><Field label="Telefone / WhatsApp" value={phone} onChangeText={setPhone}/><Field label="Município" value={municipality} onChangeText={setMunicipality}/><Button title="Guardar empresa" onPress={create}/></View>:<View style={st.card}><Text style={st.cardTitle}>{company.name || profile.full_name}</Text><Text style={st.muted}>{company.industry || company.setor}</Text><Text style={st.description}>{company.descricao || 'Perfil da empresa'}</Text></View>}<Button title="Publicar nova vaga" onPress={onCreateJob} icon="add"/><Text style={st.section}>As minhas vagas</Text>{jobs.map(j=><View key={j.id} style={st.card}><Text style={st.cardTitle}>{j.titulo || j.title}</Text><Text style={st.meta}>{j.municipio || j.location} · {j.status}</Text></View>)}{!jobs.length?<Empty title="Ainda sem vagas" detail="As vagas publicadas pela empresa aparecerão aqui."/>:null}<Text style={st.section}>Candidaturas recebidas</Text>{apps.map(a=><View key={a.id} style={st.card}><Text style={st.cardTitle}>Candidatura recebida</Text><Text style={st.meta}>Estado: {a.status} · Vaga: {a.job_id}</Text></View>)}{!apps.length?<Empty title="Sem candidaturas recebidas" detail="As candidaturas às tuas vagas aparecerão aqui." icon="people-outline"/>:null}</>;
 }
 
-const styles = StyleSheet.create({
-  safe:{flex:1,backgroundColor:"#F7F9FC"},
-  header:{height:68,backgroundColor:"#FFFFFF",paddingHorizontal:18,flexDirection:"row",alignItems:"center",borderBottomWidth:1,borderBottomColor:"#E5EAF2",gap:11},
-  brandMark:{width:42,height:42,borderRadius:13,backgroundColor:BLUE,alignItems:"center",justifyContent:"center"},
-  brandLetter:{color:"#FFFFFF",fontSize:24,fontWeight:"900"},
-  brand:{fontSize:18,fontWeight:"800",color:"#172B4D"},
-  brandSub:{fontSize:11,color:"#64748B",marginTop:2},
-  iconButton:{width:42,height:42,borderRadius:21,backgroundColor:"#EEF4FF",alignItems:"center",justifyContent:"center"},
-  icon:{fontSize:22,color:BLUE},
-  content:{padding:16,paddingBottom:28},
-  hero:{backgroundColor:BLUE,borderRadius:22,padding:22,marginBottom:24},
-  heroEyebrow:{color:"#DCE9FF",fontSize:10,fontWeight:"800",letterSpacing:1.2,marginBottom:12},
-  heroTitle:{color:"#FFFFFF",fontSize:27,lineHeight:33,fontWeight:"900",maxWidth:310},
-  heroText:{color:"#EAF2FF",fontSize:14,lineHeight:21,marginTop:10},
-  primaryButton:{marginTop:20,backgroundColor:"#FFFFFF",paddingVertical:13,paddingHorizontal:17,borderRadius:12,alignSelf:"flex-start",minHeight:46,justifyContent:"center"},
-  primaryText:{color:BLUE,fontWeight:"800",fontSize:14},
-  sectionTitle:{fontSize:19,fontWeight:"800",color:"#172B4D",marginBottom:12,marginTop:4},
-  quickGrid:{flexDirection:"row",flexWrap:"wrap",gap:10,marginBottom:24},
-  quickCard:{width:"48%",flexGrow:1,backgroundColor:"#FFFFFF",borderRadius:16,padding:15,borderWidth:1,borderColor:"#E5EAF2",minHeight:112},
-  quickIcon:{fontSize:23,marginBottom:8},
-  quickTitle:{fontSize:14,fontWeight:"800",color:"#172B4D",marginBottom:3},
-  card:{backgroundColor:"#FFFFFF",borderRadius:16,padding:16,marginBottom:12,borderWidth:1,borderColor:"#E5EAF2"},
-  rowBetween:{flexDirection:"row",justifyContent:"space-between",alignItems:"center",marginBottom:10},
-  tag:{color:BLUE,fontSize:10,fontWeight:"900",letterSpacing:1},
-  cardTitle:{fontSize:17,fontWeight:"800",color:"#172B4D",marginBottom:5},
-  body:{fontSize:13,color:"#475569",marginBottom:8},
-  muted:{fontSize:12,color:"#64748B"},
-  outlineButton:{borderWidth:1,borderColor:BLUE,borderRadius:10,alignItems:"center",justifyContent:"center",minHeight:44,marginTop:13},
-  outlineText:{color:BLUE,fontSize:13,fontWeight:"800"},
-  pageTitle:{fontSize:25,fontWeight:"900",color:"#172B4D",marginBottom:8},
-  pageIntro:{fontSize:14,color:"#475569",lineHeight:21,marginBottom:18},
-  search:{backgroundColor:"#FFFFFF",borderWidth:1,borderColor:"#CBD5E1",borderRadius:12,paddingHorizontal:14,minHeight:48,fontSize:14,color:"#172B4D",marginBottom:16},
-  empty:{color:"#64748B",textAlign:"center",padding:24},
-  placeholder:{paddingTop:28,alignItems:"flex-start"},
-  placeholderIcon:{fontSize:42,marginBottom:18},
-  notice:{backgroundColor:"#EAF2FF",borderRadius:14,padding:15,borderWidth:1,borderColor:"#CFE0FF"},
-  noticeText:{fontSize:13,color:"#24446F",lineHeight:20},
-  bottomNav:{height:68,backgroundColor:"#FFFFFF",borderTopWidth:1,borderTopColor:"#E5EAF2",flexDirection:"row",justifyContent:"space-around",alignItems:"center",paddingHorizontal:4},
-  navItem:{flex:1,alignItems:"center",justifyContent:"center",minHeight:54,gap:3},
-  navIcon:{fontSize:20,color:"#64748B"},
-  navLabel:{fontSize:10,color:"#64748B",fontWeight:"600"},
-  navActive:{color:BLUE,fontWeight:"900"}
+const st=StyleSheet.create({
+ safe:{flex:1,backgroundColor:BG},center:{flex:1,alignItems:'center',justifyContent:'center',gap:12,backgroundColor:'#fff'},content:{padding:16,paddingBottom:24},
+ header:{height:65,backgroundColor:'#fff',paddingHorizontal:16,flexDirection:'row',alignItems:'center',gap:10,borderBottomWidth:1,borderBottomColor:'#E8EDF4'},logo:{width:40,height:40,borderRadius:12,backgroundColor:BLUE,alignItems:'center',justifyContent:'center'},logoText:{fontSize:24,fontWeight:'900',color:'#fff'},headerTitle:{fontSize:17,fontWeight:'900',color:INK},headerSub:{fontSize:10,color:MUTED,marginTop:2},headerAction:{width:39,height:39,borderRadius:20,backgroundColor:'#EFF6FF',alignItems:'center',justifyContent:'center'},back:{width:32,justifyContent:'center'},
+ hero:{backgroundColor:BLUE,borderRadius:21,padding:20,marginBottom:18},eyebrow:{fontSize:10,fontWeight:'900',letterSpacing:1,color:'#DCEAFF',marginBottom:9},heroTitle:{fontSize:26,lineHeight:32,fontWeight:'900',color:'#fff'},heroText:{fontSize:13,lineHeight:20,color:'#EAF2FF',marginVertical:12},welcome:{fontSize:20,fontWeight:'900',color:INK,marginBottom:3},stats:{flexDirection:'row',gap:8,marginVertical:17},stat:{flex:1,backgroundColor:'#fff',borderWidth:1,borderColor:'#E6ECF4',borderRadius:13,padding:11},statNumber:{fontSize:20,fontWeight:'900',color:BLUE},statLabel:{fontSize:10,color:MUTED,marginTop:3},section:{fontSize:17,fontWeight:'900',color:INK,marginTop:13,marginBottom:10},sectionRow:{flexDirection:'row',justifyContent:'space-between',alignItems:'center'},link:{fontSize:12,fontWeight:'900',color:BLUE},quickGrid:{flexDirection:'row',flexWrap:'wrap',gap:8,marginBottom:10},quick:{width:'48%',flexGrow:1,backgroundColor:'#fff',borderWidth:1,borderColor:'#E6ECF4',borderRadius:13,padding:13,flexDirection:'row',alignItems:'center',gap:9},quickText:{fontSize:12,fontWeight:'800',color:INK},
+ card:{backgroundColor:'#fff',borderRadius:15,borderWidth:1,borderColor:'#E6ECF4',padding:15,marginBottom:10},row:{flexDirection:'row',alignItems:'center',gap:10,marginBottom:9},mark:{width:42,height:42,borderRadius:12,backgroundColor:'#EFF6FF',alignItems:'center',justifyContent:'center',marginBottom:8},cardTitle:{fontSize:15,fontWeight:'900',color:INK},muted:{fontSize:11,color:MUTED,marginTop:3},meta:{fontSize:11,color:MUTED,marginTop:7},salary:{fontSize:14,fontWeight:'900',color:'#0F766E',marginTop:8},description:{fontSize:12,lineHeight:19,color:'#475569',marginTop:8},search:{height:47,backgroundColor:'#fff',borderRadius:12,borderWidth:1,borderColor:'#DCE4EF',paddingHorizontal:12,flexDirection:'row',alignItems:'center',gap:8,marginBottom:12},searchInput:{flex:1,color:INK,fontSize:13},
+ button:{minHeight:45,backgroundColor:BLUE,borderRadius:11,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:8,paddingHorizontal:14,marginTop:9},buttonText:{fontSize:13,fontWeight:'900',color:'#fff'},buttonSecondary:{backgroundColor:'#EFF6FF',borderWidth:1,borderColor:'#CFE1FF'},buttonTextSecondary:{color:BLUE},
+ fieldWrap:{marginBottom:11},fieldLabel:{fontSize:12,fontWeight:'800',color:'#334155',marginBottom:5},input:{minHeight:45,borderWidth:1,borderColor:'#DCE4EF',backgroundColor:'#fff',borderRadius:10,paddingHorizontal:11,color:INK,fontSize:13},multiline:{minHeight:85,paddingTop:10},
+ empty:{backgroundColor:'#fff',borderWidth:1,borderColor:'#E6ECF4',borderStyle:'dashed',borderRadius:15,padding:22,alignItems:'center',marginVertical:12},emptyTitle:{fontSize:14,fontWeight:'900',color:INK,marginTop:8},emptyText:{fontSize:12,lineHeight:18,color:MUTED,textAlign:'center',marginTop:5},
+ title:{fontSize:23,fontWeight:'900',color:INK,marginBottom:5},status:{alignSelf:'flex-start',backgroundColor:'#EFF6FF',color:BLUE,borderRadius:20,overflow:'hidden',paddingHorizontal:10,paddingVertical:5,fontSize:11,fontWeight:'800',marginVertical:8},questionNumber:{fontSize:10,fontWeight:'900',letterSpacing:1,color:BLUE,marginBottom:8},question:{fontSize:15,fontWeight:'800',color:INK,lineHeight:22,marginBottom:12},option:{flexDirection:'row',alignItems:'center',gap:9,padding:12,borderWidth:1,borderColor:'#E6ECF4',borderRadius:10,marginBottom:8},optionOn:{borderColor:BLUE,backgroundColor:'#EFF6FF'},optionText:{fontSize:13,color:INK,flex:1},unread:{borderColor:'#93C5FD',backgroundColor:'#F8FBFF'},
+ profile:{alignItems:'center',backgroundColor:'#fff',borderWidth:1,borderColor:'#E6ECF4',borderRadius:16,padding:18,marginBottom:12},avatar:{width:65,height:65,borderRadius:33,backgroundColor:'#DBEAFE',alignItems:'center',justifyContent:'center',marginBottom:9},avatarText:{fontSize:27,fontWeight:'900',color:BLUE},role:{fontSize:11,fontWeight:'900',color:BLUE,marginTop:6},menu:{minHeight:48,flexDirection:'row',alignItems:'center',gap:10,borderBottomWidth:1,borderBottomColor:'#F0F3F7'},menuText:{flex:1,fontSize:13,fontWeight:'800',color:INK},
+ bottom:{height:65,backgroundColor:'#fff',borderTopWidth:1,borderTopColor:'#E6ECF4',flexDirection:'row',alignItems:'center',justifyContent:'space-around'},tab:{flex:1,alignItems:'center',justifyContent:'center',gap:3},tabText:{fontSize:10,fontWeight:'700',color:MUTED},
+ authPage:{flexGrow:1,alignItems:'center',justifyContent:'center',padding:20},authLogo:{width:58,height:58,borderRadius:18,backgroundColor:BLUE,alignItems:'center',justifyContent:'center'},brand:{fontSize:23,fontWeight:'900',color:INK,marginTop:10},authSub:{fontSize:13,color:MUTED,marginTop:3,marginBottom:20},authCard:{width:'100%',maxWidth:440,backgroundColor:'#fff',borderWidth:1,borderColor:'#E6ECF4',borderRadius:18,padding:18},authLink:{fontSize:12,fontWeight:'800',color:BLUE,textAlign:'center',marginTop:13},legal:{fontSize:10,color:MUTED,textAlign:'center',marginTop:15},choice:{flex:1,borderWidth:1,borderColor:'#DCE4EF',borderRadius:10,padding:10,alignItems:'center'},choiceOn:{borderColor:BLUE,backgroundColor:'#EFF6FF'},choiceText:{fontSize:12,fontWeight:'800',color:BLUE}
 });
