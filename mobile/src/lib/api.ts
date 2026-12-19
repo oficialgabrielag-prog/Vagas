@@ -267,38 +267,20 @@ export async function togglePostLike(postId: string, userId: string): Promise<bo
 }
 
 export async function getPostComments(postId: string) {
-  // The production schema stores comments as JSONB on community_posts; there is no post_comments table.
-  const { data, error } = await supabase.from('community_posts')
-    .select('comments').eq('id', postId).maybeSingle();
+  const { data, error } = await supabase.from('post_comments')
+    .select('id,post_id,author_id,author_name,content,created_at,parent_comment_id')
+    .eq('post_id', postId).order('created_at', { ascending: true }).limit(100);
   if (error) throw error;
-  const rows = Array.isArray(data?.comments) ? data.comments : [];
-  return rows.slice().sort((a: any, b: any) =>
-    String(a.created_at || '').localeCompare(String(b.created_at || ''))
-  ).slice(-100);
+  return data || [];
 }
 
 export async function addPostComment(postId: string, user: AppProfile, content: string) {
   const clean = content.trim();
   if (!clean) throw new Error('Escreve um comentário antes de enviar.');
-  const { data: post, error: readError } = await supabase.from('community_posts')
-    .select('comments').eq('id', postId).maybeSingle();
-  if (readError) throw readError;
-  if (!post) throw new Error('Esta publicação já não está disponível.');
-  const current = Array.isArray(post.comments) ? post.comments : [];
-  const comment = {
-    id: `comment-${Date.now()}-${user.id}`,
-    post_id: postId,
-    author_id: user.id,
-    author_name: user.full_name,
-    content: clean,
-    created_at: new Date().toISOString(),
-    parent_comment_id: null,
-  };
-  const next = [...current, comment];
-  const { error: updateError } = await supabase.from('community_posts')
-    .update({ comments: next, comments_count: next.length, updated_at: new Date().toISOString() })
-    .eq('id', postId).eq('author_id', post.author_id);
-  if (updateError) throw updateError;
+  const { error } = await supabase.from('post_comments').insert({
+    post_id: postId, author_id: user.id, author_name: user.full_name, content: clean,
+  });
+  if (error) throw error;
 }
 
 export async function getMarketplacePlans() {
