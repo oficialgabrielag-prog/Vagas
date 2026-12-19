@@ -114,9 +114,10 @@ export async function getMyJobs(userId: string): Promise<JobItem[]> {
 }
 
 export async function updateCompanyJobStatus(jobId: string, userId: string, status: 'active' | 'paused' | 'closed') {
+  const companyId = await resolveCompanyId(userId);
   const { data, error } = await supabase.from('jobs')
     .update({ status, updated_at: new Date().toISOString() })
-    .eq('id', jobId).eq('company_id', userId).select('id,status').single();
+    .eq('id', jobId).eq('company_id', companyId).select('id,status').single();
   if (error) throw error;
   return data;
 }
