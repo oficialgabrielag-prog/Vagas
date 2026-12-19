@@ -40,6 +40,7 @@ export default function App() {
   const [saved,setSaved] = useState<string[]>([]), [search,setSearch] = useState('');
   const [job,setJob] = useState<JobItem|null>(null), [exam,setExam] = useState<ExamItem|null>(null);
   const [answers,setAnswers] = useState<Record<string,string>>({}), [form,setForm] = useState<Record<string,string>>({});
+  const [examStartedAt,setExamStartedAt] = useState<number>(Date.now());
   const put = (key:string,value:string) => setForm(old => ({...old,[key]:value}));
   const fail = (e:any,msg='Não foi possível concluir a operação.') => Alert.alert('Atenção',e?.message || msg);
 
@@ -126,7 +127,7 @@ export default function App() {
     catch(e) { fail(e,'Não foi possível enviar a candidatura.'); } finally { setLoading(false); }
   };
   const startExam = async (item:ExamItem) => {
-    setLoading(true); try { await api.startExam(item.id); setExam(item); setAnswers({}); setScreen('exam-detail'); } catch(e) { fail(e,'Não foi possível iniciar o exame.'); } finally { setLoading(false); }
+    setLoading(true); try { const attempt = await api.startExam(item.id); const started = Date.parse(attempt?.started_at || ''); setExamStartedAt(Number.isFinite(started) ? started : Date.now()); setExam(item); setAnswers({}); setScreen('exam-detail'); } catch(e) { fail(e,'Não foi possível iniciar o exame.'); } finally { setLoading(false); }
   };
   const submitExam = async () => {
     if(!exam) return;
@@ -137,7 +138,7 @@ export default function App() {
       if(q.question_type==='short_answer') payload[q.id]=answer;
       else { const index=q.options.findIndex(option=>option===answer); payload[q.id]=index>=0?index:answer; }
     }
-    setLoading(true); try { const result=await api.submitExam(exam.id,payload,0); Alert.alert('Exame submetido','A tua prova foi recebida. Estado: '+(result?.review_status || result?.status || 'em validação')+'.'); setScreen('exams'); }
+    setLoading(true); try { const elapsedSeconds=Math.max(0,Math.floor((Date.now()-examStartedAt)/1000)); const result=await api.submitExam(exam.id,payload,elapsedSeconds); Alert.alert('Exame submetido','A tua prova foi recebida. Estado: '+(result?.review_status || result?.status || 'em validação')+'.'); setScreen('exams'); }
     catch(e) { fail(e,'Não foi possível submeter o exame.'); } finally { setLoading(false); }
   };
   const post = async () => {
