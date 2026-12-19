@@ -155,7 +155,7 @@ export default function App() {
       setLoading(true);
       const asset = result.assets[0];
       const folder = target==='avatar'?'avatars':target==='post'?'community':'marketplace';
-      const uploaded = await uploadImage({uri:asset.uri,name:asset.fileName || undefined,mimeType:asset.mimeType || undefined},folder);
+      const uploaded = await uploadImage({uri:asset.uri,name:asset.fileName || undefined,mimeType:asset.mimeType || undefined,size:asset.fileSize || undefined},folder);
       if (target==='avatar' && profile) {
         const updated = await api.saveProfile(profile.id,{avatar_url:uploaded.url});
         setProfile({...profile,...updated});
@@ -170,7 +170,7 @@ export default function App() {
       if (result.canceled || !result.assets?.[0]) return;
       setLoading(true);
       const asset = result.assets[0];
-      const uploaded = await uploadCv({uri:asset.uri,name:asset.name,mimeType:asset.mimeType || undefined});
+      const uploaded = await uploadCv({uri:asset.uri,name:asset.name,mimeType:asset.mimeType || undefined,size:asset.size || undefined});
       put('cv',uploaded.url); put('cvName',uploaded.name);
       Alert.alert('Currículo enviado','O ficheiro foi carregado para o Cloudinary. Guarda o perfil para associá-lo à tua conta.');
     } catch(e:any) { fail(e,'Não foi possível enviar o currículo.'); }
