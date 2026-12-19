@@ -1,26 +1,27 @@
-# CuneneVagas Mobile
+# CuneneVagas Android
 
-Aplicação Android/iOS construída com Expo, React Native e TypeScript.
+Aplicação nativa Android construída com Expo, React Native e TypeScript. O site continua dedicado à consulta de vagas e informação; as operações avançadas ficam na aplicação.
 
-## Desenvolvimento
+## Configuração
+
 ```bash
 cd mobile
 npm install
+cp .env.example .env
+```
+
+Preenche as variáveis públicas do Supabase no ficheiro `.env`. Usa apenas a chave publishable/anon no cliente. Nunca colocar `service_role` ou chaves secretas na aplicação.
+
+## Desenvolvimento
+
+```bash
 npx expo start
 ```
 
-## Web preview / Vercel
-```bash
-npm install
-npm run build:web
-```
-O diretório estático de saída é `dist`.
-
 ## Android
-Para gerar APK/AAB, configurar EAS Build e executar:
-```bash
-npx eas build --platform android
-```
 
-## Integração Supabase
-A aplicação está preparada para integração via variáveis públicas de ambiente Expo. Não colocar service-role keys no cliente. Antes de ligar operações de escrita, validar as tabelas, políticas RLS e fluxos atuais. Nenhuma migração ou alteração de dados é necessária para esta base visual.
+O perfil EAS `preview` está configurado para APK e `production` para Android App Bundle. Nenhuma compilação é iniciada automaticamente.
+
+## Integração
+
+A aplicação usa o projecto Supabase existente e as tabelas reais `profiles`, `candidates`, `companies`, `jobs`, `applications`, `saved_jobs`, `marketplace`, `recruitment_exams`, `recruitment_exam_questions`, `recruitment_exam_attempts`, `community_posts` e `notifications`. Não são criadas tabelas nem executadas migrações por esta aplicação.
