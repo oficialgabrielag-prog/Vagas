@@ -16,14 +16,14 @@ export async function getProfile(userId: string): Promise<AppProfile | null> {
   } as AppProfile;
 }
 
-export async function saveProfile(userId: string, values: Partial<AppProfile>) {
+export async function saveProfile(userId: string, values: Partial<AppProfile> & { cv_file_name?: string | null }) {
   const payload: Record<string, unknown> = {};
   const allowed = ['full_name', 'whatsapp', 'phone', 'municipio', 'avatar_url', 'headline', 'bio', 'profession', 'education', 'skills', 'availability'];
   for (const key of allowed) if (values[key as keyof AppProfile] !== undefined) payload[key] = values[key as keyof AppProfile];
   const { data, error } = await supabase.from('profiles').update(payload).eq('id', userId).select('*').single();
   if (error) throw error;
-  if (values.cv_url !== undefined) {
-    const { error: cvError } = await supabase.from('candidates').upsert({ id: userId, cv_url: values.cv_url || null, cv_updated_at: new Date().toISOString() }, { onConflict: 'id' });
+  if (values.cv_url !== undefined || values.cv_file_name !== undefined) {
+    const { error: cvError } = await supabase.from('candidates').upsert({ id: userId, ...(values.cv_url !== undefined ? { cv_url: values.cv_url || null } : {}), ...(values.cv_file_name !== undefined ? { cv_file_name: values.cv_file_name || null } : {}), cv_updated_at: new Date().toISOString() }, { onConflict: 'id' });
     if (cvError) throw cvError;
   }
   return { ...data, cv_url: values.cv_url } as AppProfile;
@@ -98,7 +98,7 @@ export async function getProducts(): Promise<ProductItem[]> {
   return (data || []) as ProductItem[];
 }
 
-export async function createProduct(userId: string, input: { title: string; description: string; price: number; category: string; condition: string; phone: string }) {
+export async function createProduct(userId: string, input: { title: string; description: string; price: number; category: string; condition: string; phone: string; imageUrl?: string | null }) {
   const { error } = await supabase.from('marketplace').insert({
     company_id: userId,
     titulo: input.title.trim(),
@@ -107,6 +107,7 @@ export async function createProduct(userId: string, input: { title: string; desc
     categoria: input.category,
     condicao: input.condition,
     whatsapp_contact: input.phone.trim(),
+    imagem_url: input.imageUrl || null,
     status: 'active',
     stock: 1,
   });
@@ -202,7 +203,7 @@ export async function getCommunityPosts() {
   return data || [];
 }
 
-export async function createCommunityPost(user: AppProfile, content: string, category: string) {
+export async function createCommunityPost(user: AppProfile, content: string, category: string, imageUrl?: string | null) {
   const { error } = await supabase.from('community_posts').insert({
     author_id: user.id,
     author_type: user.role === 'empresa' ? 'empresa' : 'candidato',
@@ -210,6 +211,7 @@ export async function createCommunityPost(user: AppProfile, content: string, cat
     author_avatar: user.avatar_url || null,
     content: content.trim(),
     category,
+    image_url: imageUrl || null,
   });
   if (error) throw error;
 }
