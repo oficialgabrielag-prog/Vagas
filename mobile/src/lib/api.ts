@@ -5,8 +5,12 @@ export async function getProfile(userId: string): Promise<AppProfile | null> {
   const { data, error } = await supabase.from('profiles').select('*').eq('id', userId).maybeSingle();
   if (error) throw error;
   if (!data) return null;
+  let cvUrl: string | null = null;
+  const { data: candidate } = await supabase.from('candidates').select('cv_url').eq('id', userId).maybeSingle();
+  cvUrl = candidate?.cv_url || null;
   return {
     ...data,
+    cv_url: cvUrl,
     role: data.role === 'empresa' || data.role === 'employer' ? 'empresa' : data.role === 'admin' ? 'admin' : 'candidato',
     municipio: data.municipio || 'Ondjiva',
   } as AppProfile;
