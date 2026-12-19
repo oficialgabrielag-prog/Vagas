@@ -8,6 +8,7 @@ export interface AppProfile {
   whatsapp?: string | null;
   phone?: string | null;
   avatar_url?: string | null;
+  cv_file_name?: string | null;
   headline?: string | null;
   bio?: string | null;
   profession?: string | null;
