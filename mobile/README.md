@@ -10,7 +10,9 @@ npm install
 cp .env.example .env
 ```
 
-Preenche as variáveis públicas do Supabase no ficheiro `.env`. Usa apenas a chave publishable/anon no cliente. Nunca colocar `service_role` ou chaves secretas na aplicação.
+Preenche as variáveis públicas do Supabase e do Cloudinary no ficheiro `.env`. Usa apenas a chave publishable/anon do Supabase no cliente. Nunca colocar `service_role` ou chaves secretas na aplicação.
+
+O upload de fotografias e currículos é feito directamente para o Cloudinary, usando o cloud `jbj12sj2` e o preset público `vagas_emprego_marketplace` já utilizado pelo website. O Supabase guarda apenas os URLs e metadados associados ao perfil, às publicações e aos produtos. Os ficheiros são organizados em `cunenevagas/avatars`, `cunenevagas/community`, `cunenevagas/marketplace` e `cunenevagas/cv`.
 
 ## Desenvolvimento
 
