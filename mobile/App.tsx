@@ -261,7 +261,7 @@ export default function App() {
   const pickImage = async (target: 'avatar' | 'profile-cover' | 'post' | 'product' | 'proof' | 'company-logo' | 'company-cover'): Promise<string | undefined> => {
     try {
       const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-      if (!permission.granted) return Alert.alert('Permissão necessária','Permite o acesso à galeria para escolher uma fotografia.');
+      if (!permission.granted) { Alert.alert('Permissão necessária','Permite o acesso à galeria para escolher uma fotografia.'); return; }
       const result = await ImagePicker.launchImageLibraryAsync({mediaTypes:['images'],quality:0.82,allowsEditing:target==='avatar' || target==='company-logo',aspect:target==='avatar' || target==='company-logo'?[1,1]:undefined});
       if (result.canceled || !result.assets?.[0]) return;
       setLoading(true);
