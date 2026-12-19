@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, BackHandler, Image, KeyboardAvoidingView, Platform, Pressable, RefreshControl, ScrollView, StatusBar, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, BackHandler, Image, KeyboardAvoidingView, Linking, Platform, Pressable, RefreshControl, ScrollView, StatusBar, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import * as DocumentPicker from 'expo-document-picker';
@@ -8,7 +8,7 @@ import { supabase } from './src/lib/supabase';
 import * as api from './src/lib/api';
 import type { AppProfile, ExamItem, JobItem, ProductItem } from './src/types';
 
-type Screen = 'home' | 'jobs' | 'community' | 'exams' | 'profile' | 'applications' | 'marketplace' | 'company' | 'notifications' | 'job-detail' | 'exam-detail' | 'create-job' | 'create-product';
+type Screen = 'home' | 'jobs' | 'community' | 'exams' | 'profile' | 'applications' | 'saved-jobs' | 'marketplace' | 'product-detail' | 'payments' | 'payment-request' | 'company' | 'notifications' | 'settings' | 'post-comments' | 'job-detail' | 'exam-detail' | 'create-job' | 'create-product' | 'create-exam';
 const BLUE = '#1877F2', INK = '#172B4D', MUTED = '#64748B', BG = '#F4F7FB';
 
 function Field({label,value,onChangeText,placeholder,multiline,keyboardType,secureTextEntry}:any) {
@@ -44,6 +44,13 @@ export default function App() {
   const [job,setJob] = useState<JobItem|null>(null), [exam,setExam] = useState<ExamItem|null>(null);
   const [answers,setAnswers] = useState<Record<string,string>>({}), [form,setForm] = useState<Record<string,string>>({});
   const [examStartedAt,setExamStartedAt] = useState<number>(Date.now());
+  const [likedPostIds,setLikedPostIds] = useState<string[]>([]);
+  const [selectedPost,setSelectedPost] = useState<any>(null), [comments,setComments] = useState<any[]>([]);
+  const [selectedProduct,setSelectedProduct] = useState<ProductItem|null>(null);
+  const [plans,setPlans] = useState<any[]>([]), [paymentSettings,setPaymentSettings] = useState<any>({payment_details:'',payment_instructions:''});
+  const [planRequests,setPlanRequests] = useState<any[]>([]), [selectedPlan,setSelectedPlan] = useState<any>(null);
+  const [userSettings,setUserSettings] = useState<any>(null), [companyExams,setCompanyExams] = useState<any[]>([]);
+
   const put = (key:string,value:string) => setForm(old => ({...old,[key]:value}));
   const fail = (e:any,msg='Não foi possível concluir a operação.') => Alert.alert('Atenção',e?.message || msg);
 
@@ -78,8 +85,8 @@ export default function App() {
     if (!user) return;
     setRefreshing(true);
     try {
-      const [j,p,e,feed,n,s,attempts] = await Promise.all([api.getJobs(),api.getProducts(),api.getPublishedExams(),api.getCommunityPosts(),api.getNotifications(user.id),api.getSavedJobs(user.id),api.getMyExamAttempts(user.id)]);
-      setJobs(j); setProducts(p); setExams(e); setPosts(feed); setNotifications(n); setSaved(s); setExamAttempts(attempts);
+      const [j,p,e,feed,n,s,attempts,liked,planRows,paymentCfg,requests,settingsRows] = await Promise.all([api.getJobs(),api.getProducts(),api.getPublishedExams(),api.getCommunityPosts(),api.getNotifications(user.id),api.getSavedJobs(user.id),api.getMyExamAttempts(user.id),api.getLikedPostIds(user.id),api.getMarketplacePlans(),api.getMarketplacePaymentSettings(),api.getMyMarketplaceRequests(user.id),api.getUserSettings(user.id)]);
+      setJobs(j); setProducts(p); setExams(e); setPosts(feed); setNotifications(n); setSaved(s); setExamAttempts(attempts); setLikedPostIds(liked); setPlans(planRows); setPaymentSettings(paymentCfg); setPlanRequests(requests); setUserSettings(settingsRows); if (profile?.role === 'empresa') setCompanyExams(await api.getCompanyExams(user.id));
       if (profile?.role === 'candidato') setApplications(await api.getMyApplications(user.id));
     } catch(e) { fail(e,'Não foi possível actualizar os conteúdos.'); }
     finally { setRefreshing(false); }
@@ -92,6 +99,12 @@ export default function App() {
       else if (screen==='exam-detail') setScreen('exams');
       else if (screen==='create-job') setScreen('company');
       else if (screen==='create-product') setScreen('marketplace');
+      else if (screen==='product-detail') setScreen('marketplace');
+      else if (screen==='payment-request') setScreen('payments');
+      else if (screen==='post-comments') setScreen('community');
+      else if (screen==='create-exam') setScreen('company');
+      else if (screen==='saved-jobs' || screen==='settings') setScreen('profile');
+      else if (screen==='payments') setScreen('marketplace');
       else if (screen!=='home') setScreen('home');
       else return false;
       return true;
@@ -125,6 +138,71 @@ export default function App() {
 
   const filtered = useMemo(() => jobs.filter(j => [j.titulo,j.company_name,j.municipio,j.categoria].join(' ').toLowerCase().includes(search.toLowerCase())),[jobs,search]);
   const saveJob = async (item:JobItem) => { if(!user) return; try { const added = await api.toggleSavedJob(user.id,item.id); setSaved(old => added ? [...old,item.id] : old.filter(id=>id!==item.id)); } catch(e) { fail(e); } };
+  const openComments = async (item:any) => {
+    setSelectedPost(item);
+    try { setComments(await api.getPostComments(item.id)); setScreen('post-comments'); }
+    catch(e) { fail(e,'Não foi possível carregar os comentários.'); }
+  };
+  const toggleLike = async (item:any) => {
+    if(!user) return;
+    try {
+      const likedNow = await api.togglePostLike(item.id,user.id);
+      setLikedPostIds(old => likedNow ? [...old,item.id] : old.filter(id=>id!==item.id));
+      setPosts(old => old.map(p => p.id===item.id ? {...p,likes_count:Math.max(0,Number(p.likes_count||0)+(likedNow?1:-1))} : p));
+    } catch(e) { fail(e,'Não foi possível actualizar o gosto.'); }
+  };
+  const openProduct = async (item:ProductItem) => {
+    setSelectedProduct(item); setScreen('product-detail');
+    if(user) { try { await api.trackMarketplaceInteraction(item.id,user.id,'view'); } catch {} }
+  };
+  const choosePlan = (plan:any) => {
+    if(plan.benefit_type==='product_feature' && !selectedProduct) return Alert.alert('Produto necessário','Abre primeiro um produto para solicitar o destaque individual.');
+    setSelectedPlan(plan); setScreen('payment-request');
+  };
+  const submitPlanRequest = async () => {
+    if(!user || !selectedPlan) return;
+    setLoading(true);
+    try {
+      await api.createMarketplacePlanRequest({
+        userId:user.id, plan:selectedPlan, targetProductId:selectedProduct?.id || null,
+        paymentMethod:form.paymentMethod || 'Transferência bancária',
+        payerName:form.payerName || profile?.full_name || '',
+        transactionReference:form.transactionReference || '',
+        proofUrl:form.proofUrl || '', customerNote:form.paymentNote || '',
+      });
+      setPlanRequests(await api.getMyMarketplaceRequests(user.id));
+      setForm({}); setScreen('payments');
+      Alert.alert('Pedido enviado','O comprovativo foi recebido. A activação só ocorre depois da confirmação manual do pagamento.');
+    } catch(e) { fail(e,'Não foi possível enviar o pedido de pagamento.'); }
+    finally { setLoading(false); }
+  };
+  const changeSetting = async (key:string,value:any) => {
+    if(!user) return;
+    const previous=userSettings;
+    setUserSettings(old=>({...old,[key]:value}));
+    try { const savedSettings=await api.saveUserSettings(user.id,{[key]:value}); setUserSettings(savedSettings); }
+    catch(e) { setUserSettings(previous); fail(e,'Não foi possível guardar esta preferência.'); }
+  };
+  const createExam = async (payload:any) => {
+    if(!user) return;
+    setLoading(true);
+    try { await api.createCompanyExam(user.id,payload); setCompanyExams(await api.getCompanyExams(user.id)); setScreen('company'); Alert.alert('Exame criado','O exame foi guardado como rascunho. Revê e publica quando estiver pronto.'); }
+    catch(e) { fail(e,'Não foi possível criar o exame.'); }
+    finally { setLoading(false); }
+  };
+  const publishExam = async (examId:string) => {
+    if(!user) return;
+    try { await api.publishCompanyExam(examId,user.id); setCompanyExams(await api.getCompanyExams(user.id)); Alert.alert('Exame publicado','O exame está disponível conforme as regras de acesso da vaga.'); }
+    catch(e) { fail(e,'Não foi possível publicar o exame.'); }
+  };
+  const addComment = async () => {
+    if(!selectedPost || !profile || !form.comment?.trim()) return Alert.alert('Comentário vazio','Escreve uma mensagem antes de enviar.');
+    setLoading(true);
+    try { await api.addPostComment(selectedPost.id,profile,form.comment); setComments(await api.getPostComments(selectedPost.id)); setForm(old=>({...old,comment:''})); setPosts(old=>old.map(p=>p.id===selectedPost.id?{...p,comments_count:Number(p.comments_count||0)+1}:p)); }
+    catch(e) { fail(e,'Não foi possível publicar o comentário.'); }
+    finally { setLoading(false); }
+  };
+
   const apply = async () => {
     if(!job || !user) return;
     setLoading(true); try { await api.applyToJob(job.id,user.id,form.coverLetter || ''); setApplications(await api.getMyApplications(user.id)); setForm({}); setScreen('applications'); Alert.alert('Candidatura enviada','A tua candidatura foi registada.'); }
@@ -146,7 +224,7 @@ export default function App() {
     catch(e) { fail(e,'Não foi possível submeter o exame.'); } finally { setLoading(false); }
   };
 
-  const pickImage = async (target: 'avatar' | 'post' | 'product') => {
+  const pickImage = async (target: 'avatar' | 'post' | 'product' | 'proof') => {
     try {
       const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
       if (!permission.granted) return Alert.alert('Permissão necessária','Permite o acesso à galeria para escolher uma fotografia.');
@@ -154,13 +232,13 @@ export default function App() {
       if (result.canceled || !result.assets?.[0]) return;
       setLoading(true);
       const asset = result.assets[0];
-      const folder = target==='avatar'?'avatars':target==='post'?'community':'marketplace';
+      const folder = target==='avatar'?'avatars':target==='post'?'community':target==='proof'?'payments':'marketplace';
       const uploaded = await uploadImage({uri:asset.uri,name:asset.fileName || undefined,mimeType:asset.mimeType || undefined,size:asset.fileSize || undefined},folder);
       if (target==='avatar' && profile) {
         const updated = await api.saveProfile(profile.id,{avatar_url:uploaded.url});
         setProfile({...profile,...updated});
         Alert.alert('Fotografia actualizada','A fotografia do perfil foi guardada.');
-      } else put(target==='post'?'postImage':'productImage',uploaded.url);
+      } else put(target==='post'?'postImage':target==='proof'?'proofUrl':'productImage',uploaded.url);
     } catch(e:any) { fail(e,'Não foi possível enviar a fotografia para o Cloudinary.'); }
     finally { setLoading(false); }
   };
@@ -179,7 +257,7 @@ export default function App() {
 
   const post = async () => {
     if(!profile || !form.post?.trim()) return Alert.alert('Publicação vazia','Escreve alguma coisa antes de publicar.');
-    setLoading(true); try { await api.createCommunityPost(profile,form.post,form.postCategory || 'Geral',form.postImage || null); setForm({}); setPosts(await api.getCommunityPosts()); }
+    setLoading(true); try { await api.createCommunityPost(profile,form.post,form.postCategory || 'Geral',form.postImage || null,form.postLink || null); setForm({}); setPosts(await api.getCommunityPosts()); }
     catch(e) { fail(e,'Não foi possível publicar.'); } finally { setLoading(false); }
   };
   const saveProfile = async () => {
