@@ -18,7 +18,11 @@ export async function saveProfile(userId: string, values: Partial<AppProfile>) {
   for (const key of allowed) if (values[key as keyof AppProfile] !== undefined) payload[key] = values[key as keyof AppProfile];
   const { data, error } = await supabase.from('profiles').update(payload).eq('id', userId).select('*').single();
   if (error) throw error;
-  return data as AppProfile;
+  if (values.cv_url !== undefined) {
+    const { error: cvError } = await supabase.from('candidates').upsert({ id: userId, cv_url: values.cv_url || null, cv_updated_at: new Date().toISOString() }, { onConflict: 'id' });
+    if (cvError) throw cvError;
+  }
+  return { ...data, cv_url: values.cv_url } as AppProfile;
 }
 
 export async function getJobs(): Promise<JobItem[]> {
@@ -152,7 +156,6 @@ export async function createCompany(userId: string, profile: AppProfile, input: 
     industry: input.industry.trim() || 'Comércio e Serviços',
     setor: input.industry.trim() || 'Comércio e Serviços',
     descricao: input.description.trim(),
-    description: input.description.trim(),
     phone: input.phone.trim(),
     whatsapp: input.phone.trim(),
     municipality: input.municipality.trim() || profile.municipio || 'Ondjiva',
@@ -198,7 +201,7 @@ export async function getCommunityPosts() {
 export async function createCommunityPost(user: AppProfile, content: string, category: string) {
   const { error } = await supabase.from('community_posts').insert({
     author_id: user.id,
-    author_type: user.role,
+    author_type: user.role === 'empresa' ? 'empresa' : 'candidato',
     author_name: user.full_name,
     author_avatar: user.avatar_url || null,
     content: content.trim(),
