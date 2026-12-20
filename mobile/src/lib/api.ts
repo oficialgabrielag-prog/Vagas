@@ -54,6 +54,64 @@ export function parseAngolanAmount(value: string | number | null | undefined): n
   return Number.isFinite(parsed) && parsed > 0 ? parsed : NaN;
 }
 
+
+export type PublicMember = {
+  id: string; full_name: string; role: 'candidato' | 'empresa' | 'admin';
+  avatar_url?: string | null; profession?: string | null; headline?: string | null;
+  municipio?: string | null; bio?: string | null;
+};
+
+export function parseVaga(raw = ''): { meta: Record<string, unknown>; description: string } {
+  const marker = /<!--META:([\\s\\S]*?)-->/;
+  const match = raw.match(marker);
+  let meta: Record<string, unknown> = {};
+  if (match) {
+    try {
+      const parsed: unknown = JSON.parse(match[1]);
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) meta = parsed as Record<string, unknown>;
+    } catch { /* metadata inválida não deve impedir a apresentação da vaga */ }
+  }
+  const description = raw.replace(marker, '').replace(/<!--META:[\\s\\S]*$/, '').trim();
+  return { meta, description };
+}
+
+export async function getPublicMembers(): Promise<PublicMember[]> {
+  const { data, error } = await supabase.from('profiles')
+    .select('id,full_name,role,avatar_url,profession,headline,municipio,bio')
+    .order('created_at', { ascending: false }).limit(100);
+  if (error) throw error;
+  return (data || []).map((row: any) => ({
+    id: String(row.id),
+    full_name: row.full_name || 'Membro CuneneVagas',
+    role: row.role === 'empresa' ? 'empresa' : row.role === 'admin' ? 'admin' : 'candidato',
+    avatar_url: row.avatar_url || null,
+    profession: row.profession || null,
+    headline: row.headline || null,
+    municipio: row.municipio || null,
+    bio: row.bio || null,
+  }));
+}
+
+export async function getFeaturedProducts() {
+  const now = new Date().toISOString();
+  const { data: promotions, error: promotionError } = await supabase.from('marketplace_product_promotions')
+    .select('product_id,expires_at').eq('status', 'active').gt('expires_at', now)
+    .order('created_at', { ascending: false }).limit(100);
+  if (promotionError) throw promotionError;
+  const ids = [...new Set((promotions || []).map((row: any) => row.product_id).filter(Boolean))];
+  if (!ids.length) return [];
+  const { data: products, error } = await supabase.from('marketplace')
+    .select('id,titulo,descricao,preco,imagem_url,categoria,company_id,status')
+    .in('id', ids).eq('status', 'active');
+  if (error) throw error;
+  const byId = new Map((products || []).map((row: any) => [String(row.id), row]));
+  return ids.map(id => byId.get(String(id))).filter(Boolean).map((row: any) => ({
+    id: String(row.id), titulo: row.titulo || 'Produto em destaque',
+    subtitulo: row.categoria || 'Marketplace', imagem: row.imagem_url || undefined,
+    preco: row.preco == null ? undefined : Number(row.preco).toLocaleString('pt-AO') + ' Kz',
+  }));
+}
+
 export async function getProfile(userId: string): Promise<AppProfile | null> {
   const { data, error } = await supabase.from('profiles').select('*').eq('id', userId).maybeSingle();
   if (error) throw error;
