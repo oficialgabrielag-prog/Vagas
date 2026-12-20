@@ -253,7 +253,20 @@ export function cleanProductDescription(raw = ''): string {
 export async function getProducts(): Promise<ProductItem[]> {
   const { data, error } = await supabase.from('marketplace').select('*').eq('status', 'active').order('created_at', { ascending: false }).limit(100);
   if (error) throw error;
-  return (data || []) as ProductItem[];
+  const rows = data || [];
+  const sellerIds = [...new Set(rows.map((row: any) => String(row.company_id || '')).filter(Boolean))];
+  const { data: sellers, error: sellerError } = sellerIds.length
+    ? await supabase.from('companies').select('user_id,name,business_type,business_category').in('user_id', sellerIds)
+    : { data: [], error: null };
+  if (sellerError) throw sellerError;
+  const sellerMap: Record<string, any> = {};
+  (sellers || []).forEach((seller: any) => { sellerMap[String(seller.user_id)] = seller; });
+  return rows.map((row: any) => ({
+    ...row,
+    company_name: sellerMap[String(row.company_id)]?.name || 'Fornecedor CuneneVagas',
+    seller_type: sellerMap[String(row.company_id)]?.business_type || 'empresa',
+    seller_category: sellerMap[String(row.company_id)]?.business_category || null,
+  })) as ProductItem[];
 }
 
 export async function createProduct(userId: string, input: { title: string; description: string; price: number; category: string; condition: string; phone: string; imageUrl?: string | null; minimumOrderQuantity?: number; wholesalePrice?: number | null; supplyCapacity?: string; deliveryTerms?: string }) {
