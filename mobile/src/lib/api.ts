@@ -278,7 +278,12 @@ export async function getPublishedExams(): Promise<ExamItem[]> {
 export async function startExam(examId: string, applicationId?: string) {
   const { data, error } = await supabase.rpc('start_recruitment_exam_attempt', { p_exam_id: examId, p_application_id: applicationId || null });
   if (error) throw error;
-  return typeof data === 'string' ? JSON.parse(data) : data;
+  const attempt = typeof data === 'string' ? JSON.parse(data) : data;
+  if (!attempt?.id) throw new Error('O servidor não devolveu a tentativa do exame.');
+  const { data: savedAttempt, error: attemptError } = await supabase.from('recruitment_exam_attempts')
+    .select('answers').eq('id', attempt.id).maybeSingle();
+  if (attemptError) throw attemptError;
+  return { ...attempt, answers: savedAttempt?.answers && typeof savedAttempt.answers === 'object' ? savedAttempt.answers : {} };
 }
 
 export async function submitExam(examId: string, answers: Record<string, unknown>, seconds: number, applicationId?: string) {
