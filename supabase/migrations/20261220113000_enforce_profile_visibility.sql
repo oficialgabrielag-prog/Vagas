@@ -15,7 +15,7 @@ returns setof uuid language sql stable security definer set search_path=public a
 $$;
 revoke all on function public.is_profile_visible(uuid) from public;
 revoke all on function public.get_public_profile_ids() from public;
-grant execute on function public.is_profile_visible(uuid) to authenticated;
+grant execute on function public.is_profile_visible(uuid) to anon, authenticated;
 grant execute on function public.get_public_profile_ids() to authenticated;
 drop policy if exists profiles_public_read on public.profiles;
 create policy profiles_public_read on public.profiles for select to anon,authenticated using (id=auth.uid() or public.is_profile_visible(id));
