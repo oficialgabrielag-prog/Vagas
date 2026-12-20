@@ -12,22 +12,22 @@ import type { AppProfile, ExamItem, JobItem, ProductItem } from './src/types';
 type Screen = 'home' | 'jobs' | 'community' | 'exams' | 'profile' | 'applications' | 'saved-jobs' | 'marketplace' | 'product-detail' | 'payments' | 'payment-request' | 'company' | 'notifications' | 'settings' | 'post-comments' | 'company-detail' | 'job-detail' | 'exam-detail' | 'create-job' | 'create-product' | 'create-exam';
 const BLUE = '#1877F2', INK = '#172B4D', MUTED = '#64748B', BG = '#F4F7FB';
 
-function Field({label,value,onChangeText,placeholder,multiline,keyboardType,secureTextEntry}:any) {
+function Field({label,value,onChangeText,placeholder,multiline,keyboardType,secureTextEntry}:{label:string;value:string;onChangeText:(value:string)=>void;placeholder?:string;multiline?:boolean;keyboardType?:any;secureTextEntry?:boolean}) {
   return <View style={st.fieldWrap}><Text style={st.fieldLabel}>{label}</Text><TextInput value={value} onChangeText={onChangeText} placeholder={placeholder || label} placeholderTextColor="#94A3B8" multiline={multiline} keyboardType={keyboardType || 'default'} secureTextEntry={secureTextEntry} textAlignVertical={multiline ? 'top' : 'center'} style={[st.input,multiline && st.multiline]} /></View>;
 }
-function Button({title,onPress,secondary,disabled,icon}:any) {
+function Button({title,onPress,secondary,disabled,icon}:{title:string;onPress:()=>void;secondary?:boolean;disabled?:boolean;icon?:any}) {
   return <Pressable onPress={onPress} disabled={disabled} style={[st.button,secondary && st.buttonSecondary,disabled && {opacity:.5}]}>{icon ? <Ionicons name={icon} size={18} color={secondary ? BLUE : '#fff'} /> : null}<Text style={[st.buttonText,secondary && st.buttonTextSecondary]}>{title}</Text></Pressable>;
 }
-function Empty({title,detail,icon='file-tray-outline'}:any) {
+function Empty({title,detail,icon='file-tray-outline'}:{title:string;detail:string;icon?:any}) {
   return <View style={st.empty}><Ionicons name={icon} size={30} color="#94A3B8" /><Text style={st.emptyTitle}>{title}</Text><Text style={st.emptyText}>{detail}</Text></View>;
 }
-function JobCard({job,onPress,saved,onSave}:any) {
+function JobCard({job,onPress,saved,onSave}:{job:JobItem;onPress:()=>void;saved?:boolean;onSave:()=>void}) {
   return <Pressable onPress={onPress} style={st.card}><View style={st.row}><View style={st.mark}><Ionicons name="briefcase-outline" size={20} color={BLUE}/></View><View style={{flex:1}}><Text style={st.cardTitle}>{job.titulo}</Text><Text style={st.muted}>{job.company_name || 'Empresa anunciante'}</Text></View><Pressable onPress={onSave} hitSlop={8}><Ionicons name={saved ? 'bookmark' : 'bookmark-outline'} size={21} color={saved ? BLUE : MUTED}/></Pressable></View><Text style={st.meta}>{job.municipio || 'Angola'} · {job.tipo_contrato || 'Não especificado'}</Text>{job.salario ? <Text style={st.salary}>{String(job.salario)} Kz</Text> : null}<Text style={st.description} numberOfLines={2}>{job.descricao}</Text><Text style={st.link}>Ver oportunidade →</Text></Pressable>;
 }
-function ProductCard({item,onPress}:any) {
+function ProductCard({item,onPress}:{item:ProductItem;onPress:()=>void}) {
   return <Pressable onPress={onPress} style={st.card}>{item.imagem_url ? <Image source={{uri:item.imagem_url}} style={{width:'100%',height:180,borderRadius:12,marginBottom:10}} resizeMode="cover"/> : <View style={st.mark}><Ionicons name="pricetag-outline" size={20} color={BLUE}/></View>}<Text style={st.cardTitle}>{item.titulo}</Text><Text style={st.muted}>{item.categoria || 'Marketplace'}</Text><Text style={st.salary}>{Number(item.preco || 0).toLocaleString('pt-AO')} Kz</Text><Text style={st.description}>{item.descricao}</Text></Pressable>;
 }
-function Header({title,subtitle,onBack,onNotifications}:any) {
+function Header({title,subtitle,onBack,onNotifications}:{title:string;subtitle?:string;onBack?:()=>void;onNotifications?:()=>void}) {
   return <View style={st.header}>{onBack ? <Pressable onPress={onBack} style={st.back}><Ionicons name="arrow-back" size={22} color={INK}/></Pressable> : <View style={st.logo}><Text style={st.logoText}>C</Text></View>}<View style={{flex:1}}><Text style={st.headerTitle}>{title}</Text>{subtitle ? <Text style={st.headerSub}>{subtitle}</Text> : null}</View>{onNotifications ? <Pressable onPress={onNotifications} style={st.headerAction}><Ionicons name="notifications-outline" size={21} color={BLUE}/></Pressable> : null}</View>;
 }
 
@@ -119,7 +119,6 @@ export default function App() {
       else if (screen==='payment-request') setScreen('payments');
       else if (screen==='post-comments') setScreen('community');
       else if (screen==='create-exam') setScreen('company');
-      else if (screen==='saved-jobs' || screen==='settings') setScreen('profile');
       else if (screen==='payments') setScreen(selectedProduct?'product-detail':'marketplace');
       else if (screen!=='home') setScreen('home');
       else return false;
@@ -216,12 +215,12 @@ export default function App() {
         }
       } catch(e) { fail(e,'Não foi possível verificar o perfil da empresa.'); return; }
     }
-    setUserSettings(old=>({...old,[key]:value}));
+    setUserSettings((old:any)=>({...old,[key]:value}));
     try {
       if(key==='active_mode') await api.setAccountRole(user.id,value as 'candidato'|'empresa');
       const savedSettings=await api.saveUserSettings(user.id,{[key]:value});
       setUserSettings(savedSettings);
-      if(key==='active_mode') setProfile(old=>old?{...old,role:value as 'candidato'|'empresa'}:old);
+      if(key==='active_mode') setProfile((old:AppProfile|null)=>old?{...old,role:value as 'candidato'|'empresa'}:old);
     } catch(e) {
       setUserSettings(previous);
       if(key==='active_mode' && previousRole && previousRole!=='admin') {
@@ -369,7 +368,7 @@ export default function App() {
     ];
     const slide=slides[welcomeIndex];
     const finishWelcome=async()=>{try{await AsyncStorage.setItem('@cunenevagas/welcome-seen','yes');}catch{}setWelcomeSeen(true);setAuthMode('login');};
-    return <SafeAreaView style={st.welcomeSafe}><StatusBar barStyle="dark-content" backgroundColor="#fff"/><View style={st.welcomeTop}><View style={st.welcomeBrandMark}><Text style={st.welcomeBrandLetter}>C</Text></View><Text style={st.welcomeBrand}>CuneneVagas</Text><Pressable onPress={finishWelcome} hitSlop={12}><Text style={st.welcomeSkip}>Saltar</Text></Pressable></View><View style={st.welcomeMain}><View style={st.welcomeVisual}><View style={st.welcomeGlow}/><View style={st.welcomeIconCircle}><Ionicons name={slide.icon as any} size={76} color={BLUE}/></View><View style={st.welcomeMiniOne}><Ionicons name={slide.accent as any} size={25} color={BLUE}/></View><View style={st.welcomeMiniTwo}><Ionicons name="checkmark-circle" size={25} color="#16A36A"/></View><View style={st.welcomeMiniThree}><Ionicons name="sparkles-outline" size={22} color="#F59E0B"/></View></View><Text style={st.welcomeEyebrow}>{slide.eyebrow}</Text><Text style={st.welcomeTitle}>{slide.title}</Text><Text style={st.welcomeDescription}>{slide.description}</Text></View><View style={st.welcomeBottom}><View style={st.welcomeDots}>{slides.map((item,index)=><View key={item.title} style={[st.welcomeDot,index===welcomeIndex&&st.welcomeDotActive]}/>)}</View><Pressable style={st.welcomePrimary} onPress={welcomeIndex===slides.length-1?finishWelcome:()=>setWelcomeIndex(index=>Math.min(index+1,slides.length-1))}><Text style={st.welcomePrimaryText}>{welcomeIndex===slides.length-1?'Começar agora':'Continuar'}</Text><Ionicons name="arrow-forward" size={19} color="#fff"/></Pressable><Pressable style={st.welcomeLogin} onPress={finishWelcome}><Text style={st.welcomeLoginText}>Já tenho uma conta · Entrar</Text></Pressable></View></SafeAreaView>;
+    return <SafeAreaView style={st.welcomeSafe}><StatusBar barStyle="dark-content"/><View style={st.welcomeTop}><View style={st.welcomeBrandMark}><Text style={st.welcomeBrandLetter}>C</Text></View><Text style={st.welcomeBrand}>CuneneVagas</Text><Pressable onPress={finishWelcome} hitSlop={12}><Text style={st.welcomeSkip}>Saltar</Text></Pressable></View><View style={st.welcomeMain}><View style={st.welcomeVisual}><View style={st.welcomeGlow}/><View style={st.welcomeIconCircle}><Ionicons name={slide.icon as any} size={76} color={BLUE}/></View><View style={st.welcomeMiniOne}><Ionicons name={slide.accent as any} size={25} color={BLUE}/></View><View style={st.welcomeMiniTwo}><Ionicons name="checkmark-circle" size={25} color="#16A36A"/></View><View style={st.welcomeMiniThree}><Ionicons name="sparkles-outline" size={22} color="#F59E0B"/></View></View><Text style={st.welcomeEyebrow}>{slide.eyebrow}</Text><Text style={st.welcomeTitle}>{slide.title}</Text><Text style={st.welcomeDescription}>{slide.description}</Text></View><View style={st.welcomeBottom}><View style={st.welcomeDots}>{slides.map((item,index)=><View key={item.title} style={[st.welcomeDot,index===welcomeIndex&&st.welcomeDotActive]}/>)}</View><Pressable style={st.welcomePrimary} onPress={welcomeIndex===slides.length-1?finishWelcome:()=>setWelcomeIndex(index=>Math.min(index+1,slides.length-1))}><Text style={st.welcomePrimaryText}>{welcomeIndex===slides.length-1?'Começar agora':'Continuar'}</Text><Ionicons name="arrow-forward" size={19} color="#fff"/></Pressable><Pressable style={st.welcomeLogin} onPress={finishWelcome}><Text style={st.welcomeLoginText}>Já tenho uma conta · Entrar</Text></Pressable></View></SafeAreaView>;
   }
   if(!user || !profile) return <SafeAreaView style={st.safe}><StatusBar barStyle="dark-content" backgroundColor="#fff"/><KeyboardAvoidingView style={{flex:1}} behavior={Platform.OS==='ios'?'padding':undefined}><ScrollView contentContainerStyle={st.authPage} keyboardShouldPersistTaps="handled"><View style={st.authLogo}><Text style={st.logoText}>C</Text></View><Text style={st.brand}>CuneneVagas</Text><Text style={st.authSub}>Oportunidades para crescer.</Text><View style={st.authCard}><Text style={st.title}>{authMode==='login'?'Bem-vindo de volta':authMode==='register'?'Criar conta':'Recuperar acesso'}</Text><Text style={st.muted}>{authMode==='login'?'Entra para continuares a tua jornada profissional.':'Acede às oportunidades e ferramentas do CuneneVagas.'}</Text>{authMode==='register'?<><Field label="Nome completo" value={name} onChangeText={setName}/><Text style={st.fieldLabel}>Tipo de conta</Text><View style={st.row}><Pressable onPress={()=>setRole('candidato')} style={[st.choice,role==='candidato'&&st.choiceOn]}><Text style={st.choiceText}>Candidato</Text></Pressable><Pressable onPress={()=>setRole('empresa')} style={[st.choice,role==='empresa'&&st.choiceOn]}><Text style={st.choiceText}>Empresa</Text></Pressable></View></>:null}<Field label="Email" value={email} onChangeText={setEmail} keyboardType="email-address"/>{authMode!=='forgot'?<Field label="Palavra-passe" value={password} onChangeText={setPassword} secureTextEntry/>:null}<Button title={authBusy?'Aguarda…':authMode==='login'?'Entrar':authMode==='register'?'Criar conta':'Enviar recuperação'} onPress={authMode==='login'?signIn:authMode==='register'?signUp:forgot} disabled={authBusy}/><Pressable onPress={()=>setAuthMode(authMode==='login'?'forgot':'login')}><Text style={st.authLink}>{authMode==='login'?'Esqueceste a palavra-passe?':'Voltar ao início de sessão'}</Text></Pressable><Pressable onPress={()=>setAuthMode('register')}><Text style={st.authLink}>Ainda não tens conta? Criar conta</Text></Pressable></View><Text style={st.legal}>Ao continuar, aceitas os termos e a política de privacidade do CuneneVagas.</Text></ScrollView></KeyboardAvoidingView></SafeAreaView>;
 
