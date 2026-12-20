@@ -25,10 +25,14 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22.13
           cache: npm
           cache-dependency-path: mobile/package.json
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+      - name: Verify Expo dependency compatibility
+        run: npx expo install --check
+      - name: Expo Doctor
+        run: npx expo-doctor
       - name: TypeScript check
         run: npm run typecheck
