@@ -56,6 +56,11 @@ export interface ProductItem {
   condicao?: string | null;
   stock?: number;
   whatsapp_contact?: string | null;
+  minimum_order_quantity?: number | null;
+  wholesale_price?: number | null;
+  supply_capacity?: string | null;
+  delivery_terms?: string | null;
+  is_wholesale?: boolean;
   status?: string | null;
   created_at?: string;
 }
