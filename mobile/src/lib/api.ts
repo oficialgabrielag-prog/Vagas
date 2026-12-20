@@ -616,7 +616,7 @@ export async function getSavedJobItems(userId: string) {
 export async function getCompanyExams(userId: string) {
   const companyId = await resolveCompanyId(userId);
   const { data, error } = await supabase.from('recruitment_exams')
-    .select('id,title,description,duration_minutes,passing_score,max_attempts,job_id,status,created_at')
+    .select('id,title,description,duration_minutes,passing_score,max_attempts,job_id,status,approval_status,created_at')
     .eq('company_id', companyId).order('created_at', { ascending: false });
   if (error) throw error;
   return data || [];
