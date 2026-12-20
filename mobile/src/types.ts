@@ -27,6 +27,9 @@ export interface AppProfile {
 export interface JobItem {
   id: string;
   company_id?: string | null;
+  company_name?: string | null;
+  seller_type?: string | null;
+  seller_category?: string | null;
   titulo: string;
   title?: string | null;
   location?: string | null;
