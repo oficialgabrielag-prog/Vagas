@@ -147,6 +147,7 @@ export async function getJobs(): Promise<JobItem[]> {
   }
   return rows.map((row: any) => ({
     ...row,
+    is_pinned: !!row.is_pinned && (!row.pinned_until || new Date(row.pinned_until).getTime() > Date.now()),
     titulo: row.titulo || row.title || 'Oportunidade',
     descricao: row.descricao || row.description || '',
     municipio: row.municipio || row.location || 'Angola',
@@ -154,7 +155,7 @@ export async function getJobs(): Promise<JobItem[]> {
     tipo_contrato: row.tipo_contrato || row.contract_type || 'Não especificado',
     company_name: row.company_name || companies[row.company_id]?.name || 'Empresa anunciante',
     company_logo: companies[row.company_id]?.logo_url || null,
-  })) as JobItem[];
+  })).sort((a:any,b:any)=>Number(b.is_pinned)-Number(a.is_pinned)) as JobItem[];
 }
 
 export async function getMyJobs(userId: string): Promise<JobItem[]> {
@@ -270,10 +271,11 @@ export async function getProducts(): Promise<ProductItem[]> {
   (sellers || []).forEach((seller: any) => { sellerMap[String(seller.user_id)] = seller; });
   return rows.map((row: any) => ({
     ...row,
+    is_pinned: !!row.is_pinned && (!row.pinned_until || new Date(row.pinned_until).getTime() > Date.now()),
     company_name: sellerMap[String(row.company_id)]?.name || 'Fornecedor CuneneVagas',
     seller_type: sellerMap[String(row.company_id)]?.business_type || 'empresa',
     seller_category: sellerMap[String(row.company_id)]?.business_category || null,
-  })) as ProductItem[];
+  })).sort((a:any,b:any)=>Number(b.is_pinned)-Number(a.is_pinned)) as ProductItem[];
 }
 
 export async function createProduct(userId: string, input: { title: string; description: string; price: number; category: string; condition: string; phone: string; imageUrl?: string | null; minimumOrderQuantity?: number; wholesalePrice?: number | null; supplyCapacity?: string; deliveryTerms?: string }) {
@@ -442,7 +444,7 @@ export async function getCommunityPosts() {
   return rows.map((r:any)=>{const p:any=pm.get(String(r.author_id)),c:any=cm.get(String(r.author_id));return {...r,author_name:r.author_name||c?.name||p?.full_name||'Membro CuneneVagas',author_avatar:r.author_avatar||c?.logo_url||p?.avatar_url||null};});
 }
 export async function getPublicProfile(profileId:string,viewerId?:string){if(viewerId!==profileId){const {data:visible,error:visibilityError}=await supabase.rpc('is_profile_visible',{p_profile_id:profileId});if(visibilityError)throw visibilityError;if(visible!==true)return null;}const {data,error}=await supabase.from('profiles').select('*').eq('id',profileId).maybeSingle();if(error)throw error;if(!data)return null;const company=await getCompanyProfile(profileId);return {...data,role:company?'empresa':(data.role==='empresa'?'empresa':'candidato'),company};}
-export async function getPublicProfileContent(profileId:string){const [posts,jobs,products]=await Promise.all([supabase.from('community_posts').select('id,author_id,author_name,author_avatar,content,image_url,link_url,category,likes_count,comments_count,created_at,is_pinned,pinned_at').eq('author_id',profileId).order('is_pinned',{ascending:false}).order('created_at',{ascending:false}).limit(40),supabase.from('jobs').select('*').eq('company_id',profileId).eq('status','active').eq('approval_status','approved').order('is_pinned',{ascending:false}).order('created_at',{ascending:false}).limit(40),supabase.from('marketplace').select('*').eq('company_id',profileId).eq('status','active').eq('approval_status','approved').order('is_pinned',{ascending:false}).order('created_at',{ascending:false}).limit(60)]);for(const r of [posts,jobs,products])if(r.error)throw r.error;let postRows=posts.data||[];if(postRows.some((p:any)=>!p.author_avatar||!p.author_name)){const [{data:profile},{data:company}]=await Promise.all([supabase.from('profiles').select('full_name,avatar_url').eq('id',profileId).maybeSingle(),supabase.from('companies').select('name,logo_url').eq('user_id',profileId).maybeSingle()]);postRows=postRows.map((p:any)=>({...p,author_name:p.author_name||company?.name||profile?.full_name||'Membro',author_avatar:p.author_avatar||company?.logo_url||profile?.avatar_url||null}));}return {posts:postRows,jobs:jobs.data||[],products:products.data||[]};}
+export async function getPublicProfileContent(profileId:string){const [posts,jobs,products]=await Promise.all([supabase.from('community_posts').select('id,author_id,author_name,author_avatar,content,image_url,link_url,category,likes_count,comments_count,created_at,is_pinned,pinned_at,pinned_until').eq('author_id',profileId).order('is_pinned',{ascending:false}).order('created_at',{ascending:false}).limit(40),supabase.from('jobs').select('*').eq('company_id',profileId).eq('status','active').eq('approval_status','approved').order('is_pinned',{ascending:false}).order('created_at',{ascending:false}).limit(40),supabase.from('marketplace').select('*').eq('company_id',profileId).eq('status','active').eq('approval_status','approved').order('is_pinned',{ascending:false}).order('created_at',{ascending:false}).limit(60)]);for(const r of [posts,jobs,products])if(r.error)throw r.error;let postRows=posts.data||[];if(postRows.some((p:any)=>!p.author_avatar||!p.author_name)){const [{data:profile},{data:company}]=await Promise.all([supabase.from('profiles').select('full_name,avatar_url').eq('id',profileId).maybeSingle(),supabase.from('companies').select('name,logo_url').eq('user_id',profileId).maybeSingle()]);postRows=postRows.map((p:any)=>({...p,author_name:p.author_name||company?.name||profile?.full_name||'Membro',author_avatar:p.author_avatar||company?.logo_url||profile?.avatar_url||null}));}const activePosts=postRows.map((p:any)=>({...p,is_pinned:!!p.is_pinned&&(!p.pinned_until||new Date(p.pinned_until).getTime()>Date.now())})).sort((a:any,b:any)=>Number(b.is_pinned)-Number(a.is_pinned));const activeJobs=(jobs.data||[]).map((r:any)=>({...r,is_pinned:!!r.is_pinned&&(!r.pinned_until||new Date(r.pinned_until).getTime()>Date.now())})).sort((a:any,b:any)=>Number(b.is_pinned)-Number(a.is_pinned));const activeProducts=(products.data||[]).map((r:any)=>({...r,is_pinned:!!r.is_pinned&&(!r.pinned_until||new Date(r.pinned_until).getTime()>Date.now())})).sort((a:any,b:any)=>Number(b.is_pinned)-Number(a.is_pinned));return {posts:activePosts,jobs:activeJobs,products:activeProducts};}
 export async function recordProfileVisit(profileId:string){const {data,error}=await supabase.rpc('record_profile_visit',{p_profile_id:profileId});if(error)throw error;return Number(data||0);}
 
 export async function createCommunityPost(user: AppProfile, content: string, category: string, imageUrl?: string | null, linkUrl?: string | null) {
