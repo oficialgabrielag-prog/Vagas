@@ -8,7 +8,6 @@ async function upload(asset: UploadAsset, resource: 'image' | 'auto', folder: st
   if (typeof asset.size === 'number' && asset.size > maxBytes) throw new Error(resource === 'image' ? 'A imagem excede o limite de 10 MB.' : 'O documento excede o limite de 20 MB.');
   const name = asset.name || asset.uri.split('/').pop() || (resource === 'image' ? 'imagem.jpg' : 'curriculo.pdf');
   const mime = asset.mimeType || asset.type || (name.toLowerCase().endsWith('.pdf') ? 'application/pdf' : resource === 'image' ? 'image/jpeg' : 'application/octet-stream');
-  const body = new FormData();
   const endpoint = `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/${resource}/upload`;
   const send = async (includeFolder: boolean) => {
     const payload = new FormData();
