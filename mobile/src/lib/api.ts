@@ -82,21 +82,26 @@ export async function setCompanyFeatured(companyId:string,featured:boolean){cons
 
 export async function getFeaturedProducts() {
   const now = new Date().toISOString();
-  const { data: promotions, error: promotionError } = await supabase.from('marketplace_product_promotions')
-    .select('product_id,expires_at').eq('status', 'active').gt('expires_at', now)
-    .order('created_at', { ascending: false }).limit(100);
-  if (promotionError) throw promotionError;
-  const ids = [...new Set((promotions || []).map((row: any) => row.product_id).filter(Boolean))];
-  if (!ids.length) return [];
-  const { data: products, error } = await supabase.from('marketplace')
+  const [promotions, pinned] = await Promise.all([
+    supabase.from('marketplace_product_promotions').select('product_id,expires_at')
+      .eq('status','active').gt('expires_at',now).order('created_at',{ascending:false}).limit(100),
+    supabase.from('marketplace').select('id,titulo,descricao,preco,imagem_url,categoria,company_id,status')
+      .eq('status','active').eq('approval_status','approved').eq('is_pinned',true)
+      .or('pinned_until.is.null,pinned_until.gt.'+now).order('pinned_at',{ascending:false}).limit(40)
+  ]);
+  if (promotions.error) throw promotions.error;
+  if (pinned.error) throw pinned.error;
+  const ids=[...new Set([...(promotions.data||[]).map((row:any)=>String(row.product_id)),...(pinned.data||[]).map((row:any)=>String(row.id))])];
+  if(!ids.length)return [];
+  const {data:products,error}=await supabase.from('marketplace')
     .select('id,titulo,descricao,preco,imagem_url,categoria,company_id,status')
-    .in('id', ids).eq('status', 'active');
-  if (error) throw error;
-  const byId = new Map((products || []).map((row: any) => [String(row.id), row]));
-  return ids.map(id => byId.get(String(id))).filter(Boolean).map((row: any) => ({
-    id: String(row.id), titulo: row.titulo || 'Produto em destaque',
-    subtitulo: row.categoria || 'Marketplace', imagem: row.imagem_url || undefined,
-    preco: row.preco == null ? undefined : Number(row.preco).toLocaleString('pt-AO') + ' Kz',
+    .in('id',ids).eq('status','active').eq('approval_status','approved');
+  if(error)throw error;
+  const byId=new Map((products||[]).map((row:any)=>[String(row.id),row]));
+  return ids.map(id=>byId.get(id)).filter(Boolean).map((row:any)=>({
+    id:String(row.id),titulo:row.titulo||'Produto em destaque',
+    subtitulo:row.categoria||'Marketplace',imagem:row.imagem_url||undefined,
+    preco:row.preco==null?undefined:Number(row.preco).toLocaleString('pt-AO')+' Kz',
   }));
 }
 
