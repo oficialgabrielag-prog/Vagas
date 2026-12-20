@@ -215,13 +215,48 @@ export async function getSavedJobs(userId: string) {
   return (data || []).map((row: any) => row.job_id as string);
 }
 
+export async function isCuneneAdmin(): Promise<boolean> {
+  const { data, error } = await supabase.rpc('is_cunene_admin');
+  if (error) throw error;
+  return data === true;
+}
+
+export async function getCompaniesDirectory() {
+  const { data, error } = await supabase.from('companies')
+    .select('id,user_id,name,industry,setor,municipality,logo_url,cover_url,slogan,website,business_type,business_category')
+    .order('created_at', { ascending: false }).limit(200);
+  if (error) throw error;
+  return (data || []).map((row: any) => ({
+    ...row, business_type: row.business_type === 'loja' ? 'loja' : 'empresa',
+    industry: row.industry || row.setor || 'Comércio e serviços',
+    municipality: row.municipality || 'Angola',
+  }));
+}
+
+export async function getStoreNews() {
+  const { data, error } = await supabase.from('telecom_news')
+    .select('id,title,summary,image_url,badge,municipality,source_url,published_at')
+    .order('published_at', { ascending: false }).limit(40);
+  if (error) throw error;
+  return data || [];
+}
+
+export function cleanProductDescription(raw = ''): string {
+  return String(raw)
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/<\/?[a-z][^>]*>/gi, ' ')
+    .replace(/\b(?:c[oó]digo|sku|id interno|refer[eê]ncia interna)\s*[:#-]\s*[a-z0-9_-]{4,}/gi, ' ')
+    .replace(/\b[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\b/gi, ' ')
+    .replace(/[ \t]{2,}/g, ' ').trim();
+}
+
 export async function getProducts(): Promise<ProductItem[]> {
   const { data, error } = await supabase.from('marketplace').select('*').eq('status', 'active').order('created_at', { ascending: false }).limit(100);
   if (error) throw error;
   return (data || []) as ProductItem[];
 }
 
-export async function createProduct(userId: string, input: { title: string; description: string; price: number; category: string; condition: string; phone: string; imageUrl?: string | null }) {
+export async function createProduct(userId: string, input: { title: string; description: string; price: number; category: string; condition: string; phone: string; imageUrl?: string | null; minimumOrderQuantity?: number; wholesalePrice?: number | null; supplyCapacity?: string; deliveryTerms?: string }) {
   const { error } = await supabase.from('marketplace').insert({
     company_id: userId,
     titulo: input.title.trim(),
@@ -237,7 +272,7 @@ export async function createProduct(userId: string, input: { title: string; desc
   if (error) throw error;
 }
 
-export async function updateMarketplaceProduct(userId: string, productId: string, input: { title: string; description: string; price: number; category: string; condition: string; phone: string; imageUrl?: string | null }) {
+export async function updateMarketplaceProduct(userId: string, productId: string, input: { title: string; description: string; price: number; category: string; condition: string; phone: string; imageUrl?: string | null; minimumOrderQuantity?: number; wholesalePrice?: number | null; supplyCapacity?: string; deliveryTerms?: string }) {
   const { data, error } = await supabase.from('marketplace').update({
     titulo: input.title.trim(),
     descricao: input.description.trim(),
@@ -303,7 +338,7 @@ export async function getMyExamAttempts(userId: string) {
   return data || [];
 }
 
-export async function createCompany(userId: string, profile: AppProfile, input: { name: string; industry: string; description: string; phone: string; municipality: string; nif?: string; email?: string; website?: string; address?: string; slogan?: string; services?: string[]; logo_url?: string | null; cover_url?: string | null }) {
+export async function createCompany(userId: string, profile: AppProfile, input: { name: string; industry: string; description: string; phone: string; municipality: string; nif?: string; email?: string; website?: string; address?: string; slogan?: string; services?: string[]; logo_url?: string | null; cover_url?: string | null; business_type?: 'loja' | 'empresa'; business_category?: string }) {
   const { error } = await supabase.from('companies').upsert({
     id: userId,
     user_id: userId,
@@ -332,7 +367,7 @@ export async function updateCompanyProfile(userId: string, input: { name: string
     municipality: input.municipality.trim(), nif: input.nif?.trim() || null,
     email: input.email?.trim() || null, website: input.website?.trim() || null,
     address: input.address?.trim() || null, slogan: input.slogan?.trim() || null,
-    services: input.services || [], logo_url: input.logo_url || null, cover_url: input.cover_url || null,
+    services: input.services || [], business_type: input.business_type || 'empresa', business_category: input.business_category?.trim() || null, logo_url: input.logo_url || null, cover_url: input.cover_url || null,
   }).eq('id', companyId);
   if (error) throw error;
 }
