@@ -227,11 +227,18 @@ export async function getCompaniesDirectory() {
 }
 
 export async function getStoreNews() {
-  const { data: companyUpdates, error: updatesError } = await supabase.from('community_posts')
-    .select('id,author_id,author_name,author_avatar,content,image_url,category,created_at')
-    .eq('author_type', 'empresa').order('created_at', { ascending: false }).limit(40);
-  if (updatesError) throw updatesError;
-  if (companyUpdates?.length) return companyUpdates;
+  const { data: approvedCompanies, error: companiesError } = await supabase.from('companies')
+    .select('user_id').eq('approval_status', 'approved').limit(300);
+  if (companiesError) throw companiesError;
+  const ownerIds = (approvedCompanies || []).map((row: any) => String(row.user_id)).filter(Boolean);
+  const companyUpdatesResult = ownerIds.length
+    ? await supabase.from('community_posts')
+      .select('id,author_id,author_name,author_avatar,content,image_url,category,created_at')
+      .eq('author_type', 'empresa').in('author_id', ownerIds)
+      .order('created_at', { ascending: false }).limit(40)
+    : { data: [], error: null };
+  if (companyUpdatesResult.error) throw companyUpdatesResult.error;
+  if (companyUpdatesResult.data?.length) return companyUpdatesResult.data;
   const { data: platformNews, error: newsError } = await supabase.from('telecom_news')
     .select('id,title,summary,image_url,badge,municipality,source_url,published_at')
     .order('published_at', { ascending: false }).limit(40);
@@ -711,8 +718,8 @@ export async function reviewCompanyExamAttempt(attemptId: string, manualScores: 
 export async function publishCompanyExam(examId: string, userId: string) {
   const companyId = await resolveCompanyId(userId);
   const { data, error } = await supabase.from('recruitment_exams')
-    .update({ approval_status: 'pending_review', approval_requested_at: new Date().toISOString(), updated_at: new Date().toISOString() })
-    .eq('id', examId).eq('company_id', companyId).select('id,status').single();
+    .update({ status: 'pending_review', approval_status: 'pending_review', approval_requested_at: new Date().toISOString(), updated_at: new Date().toISOString() })
+    .eq('id', examId).eq('company_id', companyId).select('id,status,approval_status').single();
   if (error) throw error;
   return data;
 }
