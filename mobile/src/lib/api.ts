@@ -1,6 +1,8 @@
 import { supabase } from './supabase';
 import type { AppProfile, ExamItem, JobItem, ProductItem } from '../types';
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 async function resolveCompanyId(userId: string): Promise<string> {
   const { data: byUser, error: userError } = await supabase.from('companies').select('id').eq('user_id', userId).maybeSingle();
   if (userError) throw userError;
@@ -231,7 +233,13 @@ export async function getStoreNews() {
   const { data: approvedCompanies, error: companiesError } = await supabase.from('companies')
     .select('user_id').eq('approval_status', 'approved').limit(300);
   if (companiesError) throw companiesError;
-  const ownerIds = (approvedCompanies || []).map((row: any) => String(row.user_id)).filter(Boolean);
+  // companies.user_id is nullable TEXT; only pass actual UUIDs to community_posts.author_id.
+  const ownerIds = [...new Set((approvedCompanies || []).flatMap((row: any) => {
+    const value = row?.user_id;
+    if (typeof value !== 'string') return [];
+    const id = value.trim();
+    return UUID_RE.test(id) ? [id] : [];
+  }))];
   const companyUpdatesResult = ownerIds.length
     ? await supabase.from('community_posts')
       .select('id,author_id,author_name,author_avatar,content,image_url,category,created_at')
