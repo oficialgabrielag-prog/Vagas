@@ -92,7 +92,7 @@ const s = StyleSheet.create({
   link: { fontSize: 14, fontWeight: '700', color: '#1877F2' },
   card: { height: 176, borderRadius: 20, overflow: 'hidden', backgroundColor: '#1877F2', justifyContent: 'flex-end' },
   cardImg: { borderRadius: 20 },
-  shade: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(8,20,48,0.38)' },
+  shade: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(8,20,48,0.38)' },
   badge: { position: 'absolute', top: 14, left: 14, backgroundColor: '#1877F2', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
   badgeTxt: { fontSize: 12, fontWeight: '800', color: '#FFFFFF' },
   info: { padding: 16 },
