@@ -373,8 +373,8 @@ export async function createCompany(userId: string, profile: AppProfile, input: 
     logo_url: input.logo_url || null, cover_url: input.cover_url || null,
   }, { onConflict: 'id' });
   if (error) throw error;
-  const { error: roleError } = await supabase.from('profiles').update({ role: 'empresa' }).eq('id', userId);
-  if (roleError) throw roleError;
+  // A criação da empresa não altera o tipo original da conta. O modo activo
+  // é guardado separadamente em user_settings.active_mode.
 }
 
 export async function updateCompanyProfile(userId: string, input: { name: string; industry: string; description: string; phone: string; municipality: string; nif?: string; email?: string; website?: string; address?: string; slogan?: string; services?: string[]; logo_url?: string | null; cover_url?: string | null; business_type?: 'loja' | 'empresa'; business_category?: string }) {
