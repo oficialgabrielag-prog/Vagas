@@ -28,7 +28,7 @@ export default function AdminOperationsScreen(){
     ...(companies.data||[]).filter((r:any)=>r.approval_status==='pending_review').map((r:any)=>({id:r.id,title:r.name||'Loja / empresa',type:'company' as const,status:r.approval_status})),
     ...(jobs.data||[]).filter((r:any)=>r.approval_status==='pending_review').map((r:any)=>({id:r.id,title:r.titulo||'Vaga',type:'job' as const,status:r.approval_status})),
     ...(products.data||[]).filter((r:any)=>r.approval_status==='pending_review').map((r:any)=>({id:r.id,title:r.titulo||'Produto',type:'product' as const,status:r.approval_status})),
-    ...(exams.data||[]).filter((r:any)=>r.approval_status==='pending_review').map((r:any)=>({id:r.id,title:r.title||'Teste',type:'exam' as const,status:r.approval_status}))
+    ...(exams.data||[]).filter((r:any)=>r.approval_status==='pending_review'&&r.status==='pending_review').map((r:any)=>({id:r.id,title:r.title||'Teste',type:'exam' as const,status:r.approval_status}))
    ]);
    setPinRows([
     ...(companies.data||[]).filter((r:any)=>r.approval_status==='approved').map((r:any)=>({id:r.id,title:r.name||'Empresa',type:'company' as const,pinned:!!r.is_featured,until:r.featured_until})),
