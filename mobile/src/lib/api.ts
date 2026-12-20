@@ -268,6 +268,11 @@ export async function createProduct(userId: string, input: { title: string; desc
     imagem_url: input.imageUrl || null,
     status: 'active',
     stock: 1,
+    minimum_order_quantity: Math.max(1, Math.floor(input.minimumOrderQuantity || 1)),
+    wholesale_price: input.wholesalePrice || null,
+    supply_capacity: input.supplyCapacity?.trim() || null,
+    delivery_terms: input.deliveryTerms?.trim() || null,
+    is_wholesale: true,
   });
   if (error) throw error;
 }
@@ -281,6 +286,11 @@ export async function updateMarketplaceProduct(userId: string, productId: string
     condicao: input.condition.trim() || 'Novo',
     whatsapp_contact: input.phone.trim(),
     imagem_url: input.imageUrl || null,
+    minimum_order_quantity: Math.max(1, Math.floor(input.minimumOrderQuantity || 1)),
+    wholesale_price: input.wholesalePrice || null,
+    supply_capacity: input.supplyCapacity?.trim() || null,
+    delivery_terms: input.deliveryTerms?.trim() || null,
+    is_wholesale: true,
     updated_at: new Date().toISOString(),
   }).eq('id', productId).eq('company_id', userId).select('id').maybeSingle();
   if (error) throw error;
