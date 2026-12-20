@@ -60,7 +60,7 @@ export default function App() {
   const [likedPostIds,setLikedPostIds] = useState<string[]>([]);
   const [selectedPost,setSelectedPost] = useState<any>(null), [comments,setComments] = useState<any[]>([]);
   const [selectedProduct,setSelectedProduct] = useState<ProductItem|null>(null);
-  const [selectedCompany,setSelectedCompany] = useState<any>(null), [companyRatings,setCompanyRatings] = useState<any[]>([]);
+  const [selectedCompany,setSelectedCompany] = useState<any>(null), [companyRatings,setCompanyRatings] = useState<any[]>([]), [companyDetailBack,setCompanyDetailBack] = useState<Screen>('job-detail');
   const [ratingStars,setRatingStars] = useState(5), [ratingComment,setRatingComment] = useState('');
   const [plans,setPlans] = useState<any[]>([]), [paymentSettings,setPaymentSettings] = useState<any>({payment_details:'',payment_instructions:''});
   const [planRequests,setPlanRequests] = useState<any[]>([]), [selectedPlan,setSelectedPlan] = useState<any>(null);
@@ -118,7 +118,7 @@ export default function App() {
 
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress',() => {
-      if (screen==='company-detail') setScreen('job-detail');
+      if (screen==='company-detail') setScreen(companyDetailBack);
       else if (screen==='job-detail') setScreen('jobs');
       else if (screen==='exam-detail') setScreen('exams');
       else if (screen==='applications' || screen==='notifications' || screen==='saved-jobs' || screen==='settings') setScreen('profile');
@@ -137,7 +137,7 @@ export default function App() {
       return true;
     });
     return () => sub.remove();
-  },[screen]);
+  },[screen,companyDetailBack]);
 
   const signIn = async () => {
     if (!email.trim() || !password) return Alert.alert('Dados em falta','Introduz o email e a palavra-passe.');
@@ -407,14 +407,14 @@ export default function App() {
     const labels:Record<string,string> = {'users':'Utilizadores','featured':'Destaques','company-detail':'Perfil da empresa','job-detail':'Detalhes da vaga','exam-detail':'Realizar exame','applications':'Candidaturas','saved-jobs':'Vagas guardadas','marketplace':'Marketplace','product-detail':'Detalhes do produto','payments':'Planos e pagamentos','payment-request':'Solicitar plano','company':'Modo empresa','notifications':'Notificações','settings':'Definições','post-comments':'Comentários','create-job':'Publicar vaga','create-product':'Novo produto','create-exam':'Criar exame','stores':'Lojas e empresas','b2b':'Produtos e novidades','admin':'Painel de administrador','candidate-dashboard':'Painel do candidato'};
     if(!labels[screen]) return <Header title="CuneneVagas" subtitle="Ideias e oportunidades para crescer" onNotifications={()=>setScreen('notifications')}/>;
     const back:Record<string,Screen> = {'users':'home','featured':'home','company-detail':'job-detail','job-detail':'jobs','exam-detail':'exams','applications':'profile','saved-jobs':'profile','marketplace':'home','product-detail':'marketplace','payments':'marketplace','payment-request':'payments','company':'profile','notifications':'profile','settings':'profile','post-comments':'community','create-job':'company','create-product':'marketplace','create-exam':'company','stores':'home','b2b':'home','admin':'home','candidate-dashboard':'profile'};
-    return <Header title={labels[screen]} subtitle="CuneneVagas" onBack={()=>setScreen(back[screen] || 'home')} />;
+    return <Header title={labels[screen]} subtitle="CuneneVagas" onBack={()=>setScreen(screen==='company-detail'?companyDetailBack:(back[screen] || 'home'))} />;
   };
 
   const body = () => {
     if(screen==='users') return <View style={{flex:1}}><Text style={st.muted}>{publicMembers.length} membros públicos da plataforma</Text>{publicMembers.map(member=><Pressable key={member.id} style={[st.card,st.row]} onPress={()=>Alert.alert(member.full_name, [member.profession || member.headline || (member.role==='empresa'?'Empresa':'Candidato'),member.municipio].filter(Boolean).join(' · ') || 'Membro CuneneVagas')}><View style={{width:48,height:48,borderRadius:24,backgroundColor:'#EAF2FF',overflow:'hidden',alignItems:'center',justifyContent:'center'}}>{member.avatar_url?<Image source={{uri:member.avatar_url}} style={{width:48,height:48}}/>:<Ionicons name={member.role==='empresa'?'business-outline':'person-outline'} size={22} color={BLUE}/>}</View><View style={{flex:1,marginLeft:12}}><Text style={st.cardTitle}>{member.full_name}</Text><Text style={st.muted}>{member.profession || member.headline || (member.role==='empresa'?'Empresa':'Candidato')}</Text><Text style={st.meta}>{member.municipio || 'Angola'}</Text></View><Ionicons name="chevron-forward" size={18} color={MUTED}/></Pressable>)}{!publicMembers.length?<Empty title="Ainda não há membros visíveis" detail="Os perfis públicos aparecerão aqui depois de serem carregados." icon="people-outline"/>:null}</View>;
     if(screen==='featured') return <DestaquesScreen fetchDestaques={api.getFeaturedProducts} onPressItem={(item)=>{const product=products.find(p=>p.id===item.id);if(product)void openProduct(product);}} />;
     if(screen==='admin') return adminAccess ? <AdminDashboardScreen/> : <Empty title="Acesso reservado" detail="Esta área só está disponível para a conta administrativa autorizada." icon="shield-checkmark-outline"/>;
-    if(screen==='stores') return <StoresDirectoryScreen companies={companiesDirectory} onOpen={(item)=>{setSelectedCompany(item);setCompanyRatings([]);setScreen('company-detail');}}/>;
+    if(screen==='stores') return <StoresDirectoryScreen companies={companiesDirectory} onOpen={(item)=>{setSelectedCompany(item);setCompanyRatings([]);setCompanyDetailBack('stores');setScreen('company-detail');}}/>;
     if(screen==='b2b') return <B2BMarketScreen products={products} news={storeNews} onOpenProduct={openProduct} onOpenMedia={setFullscreenMediaUrl}/>;
     if(screen==='candidate-dashboard') return <><View style={st.hero}><Text style={st.eyebrow}>ÁREA DO CANDIDATO</Text><Text style={st.heroTitle}>O teu percurso profissional.</Text><Text style={st.heroText}>Acompanha candidaturas, vagas guardadas e avaliações.</Text></View><View style={st.stats}><View style={st.stat}><Text style={st.statNumber}>{applications.length}</Text><Text style={st.statLabel}>Candidaturas</Text></View><View style={st.stat}><Text style={st.statNumber}>{savedJobItems.length}</Text><Text style={st.statLabel}>Guardadas</Text></View><View style={st.stat}><Text style={st.statNumber}>{examAttempts.length}</Text><Text style={st.statLabel}>Exames</Text></View></View><Button title="Ver candidaturas" onPress={()=>setScreen('applications')}/><Button title="Ver vagas guardadas" secondary onPress={()=>setScreen('saved-jobs')}/><Button title="Ver exames" secondary onPress={()=>setScreen('exams')}/><Button title="Editar perfil profissional" secondary onPress={()=>setScreen('profile')}/></>;
 
