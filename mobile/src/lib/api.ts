@@ -179,6 +179,28 @@ export async function createProduct(userId: string, input: { title: string; desc
   if (error) throw error;
 }
 
+export async function updateMarketplaceProduct(userId: string, productId: string, input: { title: string; description: string; price: number; category: string; condition: string; phone: string; imageUrl?: string | null }) {
+  const { data, error } = await supabase.from('marketplace').update({
+    titulo: input.title.trim(),
+    descricao: input.description.trim(),
+    preco: input.price,
+    categoria: input.category.trim() || 'Outros',
+    condicao: input.condition.trim() || 'Novo',
+    whatsapp_contact: input.phone.trim(),
+    imagem_url: input.imageUrl || null,
+    updated_at: new Date().toISOString(),
+  }).eq('id', productId).eq('company_id', userId).select('id').maybeSingle();
+  if (error) throw error;
+  if (!data) throw new Error('Não foi possível editar este produto. Confirma se pertence à tua conta.');
+}
+
+export async function deleteMarketplaceProduct(userId: string, productId: string) {
+  const { data, error } = await supabase.from('marketplace').delete()
+    .eq('id', productId).eq('company_id', userId).select('id').maybeSingle();
+  if (error) throw error;
+  if (!data) throw new Error('Não foi possível remover este produto. Confirma se pertence à tua conta.');
+}
+
 export async function getPublishedExams(): Promise<ExamItem[]> {
   const { data, error } = await supabase.from('recruitment_exams').select('id,title,description,duration_minutes,passing_score,max_attempts,job_id,exam_scope').eq('status', 'published').order('created_at', { ascending: false });
   if (error) throw error;
