@@ -369,7 +369,7 @@ export async function createCompany(userId: string, profile: AppProfile, input: 
   if (roleError) throw roleError;
 }
 
-export async function updateCompanyProfile(userId: string, input: { name: string; industry: string; description: string; phone: string; municipality: string; nif?: string; email?: string; website?: string; address?: string; slogan?: string; services?: string[]; logo_url?: string | null; cover_url?: string | null }) {
+export async function updateCompanyProfile(userId: string, input: { name: string; industry: string; description: string; phone: string; municipality: string; nif?: string; email?: string; website?: string; address?: string; slogan?: string; services?: string[]; logo_url?: string | null; cover_url?: string | null; business_type?: 'loja' | 'empresa'; business_category?: string }) {
   const companyId = await resolveCompanyId(userId);
   const { error } = await supabase.from('companies').update({
     name: input.name.trim(), industry: input.industry.trim(), setor: input.industry.trim(),
