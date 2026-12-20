@@ -234,11 +234,16 @@ export async function getCompaniesDirectory() {
 }
 
 export async function getStoreNews() {
-  const { data, error } = await supabase.from('community_posts')
+  const { data: companyUpdates, error: updatesError } = await supabase.from('community_posts')
     .select('id,author_id,author_name,author_avatar,content,image_url,category,created_at')
     .eq('author_type', 'empresa').order('created_at', { ascending: false }).limit(40);
-  if (error) throw error;
-  return data || [];
+  if (updatesError) throw updatesError;
+  if (companyUpdates?.length) return companyUpdates;
+  const { data: platformNews, error: newsError } = await supabase.from('telecom_news')
+    .select('id,title,summary,image_url,badge,municipality,source_url,published_at')
+    .order('published_at', { ascending: false }).limit(40);
+  if (newsError) throw newsError;
+  return platformNews || [];
 }
 
 export function cleanProductDescription(raw = ''): string {
