@@ -243,9 +243,11 @@ export async function getStoreNews() {
 
 export function cleanProductDescription(raw = ''): string {
   return String(raw)
+    .replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ')
     .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/`[^`]+`/g, ' ')
     .replace(/<\/?[a-z][^>]*>/gi, ' ')
-    .replace(/\b(?:c[oó]digo|sku|id interno|refer[eê]ncia interna)\s*[:#-]\s*[a-z0-9_-]{4,}/gi, ' ')
+    .replace(/\b(?:c[oó]digo|sku|id interno|id|refer[eê]ncia interna|ref)\s*[:#-]\s*[a-z0-9_-]{3,}/gi, ' ')
     .replace(/\b[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\b/gi, ' ')
     .replace(/[ \t]{2,}/g, ' ').trim();
 }
