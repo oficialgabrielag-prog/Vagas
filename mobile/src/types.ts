@@ -28,6 +28,8 @@ export interface JobItem {
   id: string;
   company_id?: string | null;
   titulo: string;
+  title?: string | null;
+  location?: string | null;
   descricao?: string | null;
   salario?: number | string | null;
   municipio?: string | null;
