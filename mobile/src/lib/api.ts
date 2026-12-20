@@ -439,12 +439,20 @@ export async function getPublicProfileContent(profileId:string){const [posts,job
 export async function recordProfileVisit(profileId:string){const {data,error}=await supabase.rpc('record_profile_visit',{p_profile_id:profileId});if(error)throw error;return Number(data||0);}
 
 export async function createCommunityPost(user: AppProfile, content: string, category: string, imageUrl?: string | null, linkUrl?: string | null) {
+  if (user.role === 'empresa') {
+    const company = await getCompanyProfile(user.id);
+    if (!company || company.approval_status !== 'approved') {
+      throw new Error('A loja/empresa precisa de aprovação do administrador antes de publicar novidades.');
+    }
+  }
+  const cleanContent = content.trim();
+  if (!cleanContent) throw new Error('A publicação não pode estar vazia.');
   const { error } = await supabase.from('community_posts').insert({
     author_id: user.id,
     author_type: user.role === 'empresa' ? 'empresa' : 'candidato',
     author_name: user.full_name,
     author_avatar: user.avatar_url || null,
-    content: content.trim(),
+    content: cleanContent,
     category,
     image_url: imageUrl || null,
     link_url: linkUrl || null,
