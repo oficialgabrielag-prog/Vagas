@@ -38,3 +38,37 @@ jobs:
         run: npm run typecheck
       - name: Android bundle export
         run: npx expo export --platform android --output-dir dist-android
+  build-apk:
+    needs: typecheck
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.13
+      - name: Check Expo access token
+        id: expo_token
+        shell: bash
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          if [ -n "$EXPO_TOKEN" ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "EXPO_TOKEN is not configured in GitHub Actions secrets; EAS build will be skipped."
+          fi
+      - name: Initialize or link EAS project
+        if: steps.expo_token.outputs.available == 'true'
+        working-directory: mobile
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: npx --yes eas-cli@latest init --account gabrielvdn --force --non-interactive
+      - name: Build Android preview APK
+        if: steps.expo_token.outputs.available == 'true'
+        working-directory: mobile
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: npx --yes eas-cli@latest build --platform android --profile preview --non-interactive --wait
