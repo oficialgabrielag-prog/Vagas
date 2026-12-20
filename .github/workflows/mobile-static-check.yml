@@ -1,4 +1,4 @@
-name: Android app static validation
+name: Android app static validation and APK
 
 on:
   push:
@@ -12,6 +12,9 @@ on:
       - "mobile/**"
       - ".github/workflows/mobile-static-check.yml"
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   typecheck:
@@ -38,6 +41,7 @@ jobs:
         run: npm run typecheck
       - name: Android bundle export
         run: npx expo export --platform android --output-dir dist-android
+
   build-apk:
     needs: typecheck
     runs-on: ubuntu-latest
@@ -46,31 +50,28 @@ jobs:
         uses: actions/checkout@v4
       - name: Setup Node.js
         uses: actions/setup-node@v4
-      - name: Check Expo access token
-        id: expo_token
-        shell: bash
-        env:
-          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-        run: |
-          if [ -n "$EXPO_TOKEN" ]; then
-            echo "available=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "available=false" >> "$GITHUB_OUTPUT"
-            echo "EXPO_TOKEN is not configured in GitHub Actions secrets; EAS build will be skipped."
-          fi
-      - name: Install dependencies and generate EAS lockfile
-        if: steps.expo_token.outputs.available == 'true'
+        with:
+          node-version: 22.13
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Install mobile dependencies
         working-directory: mobile
         run: npm install --no-audit --no-fund
-      - name: Initialize or link EAS project
-        if: steps.expo_token.outputs.available == 'true'
+      - name: Generate native Android project
         working-directory: mobile
-        env:
-          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-        run: npx --yes eas-cli@latest init --account cunenevagas --force --no-icon --non-interactive
-      - name: Build Android preview APK
-        if: steps.expo_token.outputs.available == 'true'
-        working-directory: mobile
-        env:
-          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-        run: npx --yes eas-cli@latest build --platform android --profile preview --non-interactive --wait
+        run: npx expo prebuild --platform android --non-interactive
+      - name: Build debug APK with Gradle
+        working-directory: mobile/android
+        run: |
+          chmod +x ./gradlew
+          ./gradlew --no-daemon assembleDebug
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: cunenevagas-android-debug-apk
+          path: mobile/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
