@@ -60,12 +60,16 @@ jobs:
             echo "available=false" >> "$GITHUB_OUTPUT"
             echo "EXPO_TOKEN is not configured in GitHub Actions secrets; EAS build will be skipped."
           fi
+      - name: Install dependencies and generate EAS lockfile
+        if: steps.expo_token.outputs.available == 'true'
+        working-directory: mobile
+        run: npm install --no-audit --no-fund
       - name: Initialize or link EAS project
         if: steps.expo_token.outputs.available == 'true'
         working-directory: mobile
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-        run: npx --yes eas-cli@latest init --account gabrielvdn --force --non-interactive
+        run: npx --yes eas-cli@latest init --account gabrielvdn --force --no-icon --non-interactive
       - name: Build Android preview APK
         if: steps.expo_token.outputs.available == 'true'
         working-directory: mobile
