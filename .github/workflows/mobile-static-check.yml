@@ -75,3 +75,26 @@ jobs:
           path: mobile/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
+
+  eas-preview:
+    needs: typecheck
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.13
+      - name: Install mobile dependencies
+        run: npm install --no-audit --no-fund
+      - name: Create or link EAS project under gabriel8
+        run: npx eas-cli@latest init --account gabriel8 --non-interactive
+      - name: Start Android preview APK build
+        run: npx eas-cli@latest build --platform android --profile preview --non-interactive --wait
