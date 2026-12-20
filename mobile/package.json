@@ -27,7 +27,8 @@
     "react-native-url-polyfill": "^2.0.0",
     "expo-image-picker": "~59.0.1",
     "expo-document-picker": "~59.0.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "expo-font": "~59.0.0"
   },
   "devDependencies": {
     "@types/react": "~19.3.0",
