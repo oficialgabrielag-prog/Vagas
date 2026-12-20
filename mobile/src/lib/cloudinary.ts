@@ -10,7 +10,7 @@ async function upload(asset: UploadAsset, resource: 'image' | 'auto', folder: st
   if (typeof asset.size === 'number' && asset.size > maxBytes) {
     throw new Error(resource === 'image' ? 'A imagem excede o limite de 10 MB.' : 'O documento excede o limite de 20 MB.');
   }
-  if (!asset.uri || !/^(file|content):\\/\\//i.test(asset.uri)) {
+  if (!asset.uri || !/^(file|content):\/\//i.test(asset.uri)) {
     throw new Error('O ficheiro seleccionado não tem um endereço local válido. Escolhe novamente na galeria.');
   }
 
@@ -53,6 +53,6 @@ export async function uploadImage(asset: UploadAsset, folder: 'avatars' | 'commu
 
 export async function uploadCv(asset: UploadAsset) {
   const ext = (asset.name || asset.uri).toLowerCase();
-  if (!/\\.(pdf|doc|docx)(?:$|[?#])/.test(ext)) throw new Error('O currículo deve estar em PDF, DOC ou DOCX.');
+  if (!/\.(pdf|doc|docx)(?:$|[?#])/.test(ext)) throw new Error('O currículo deve estar em PDF, DOC ou DOCX.');
   return upload(asset, 'auto', 'cunenevagas/cv');
 }
