@@ -41,6 +41,7 @@ export default function App() {
   const [exams,setExams] = useState<ExamItem[]>([]), [posts,setPosts] = useState<any[]>([]);
   const [applications,setApplications] = useState<any[]>([]), [notifications,setNotifications] = useState<any[]>([]), [examAttempts,setExamAttempts] = useState<any[]>([]);
   const [saved,setSaved] = useState<string[]>([]), [savedJobItems,setSavedJobItems] = useState<JobItem[]>([]), [search,setSearch] = useState('');
+  const [marketplaceSearch,setMarketplaceSearch] = useState(''), [marketplaceCategory,setMarketplaceCategory] = useState('Todas');
   const [municipalityFilter,setMunicipalityFilter] = useState(''), [categoryFilter,setCategoryFilter] = useState('');
   const [job,setJob] = useState<JobItem|null>(null), [exam,setExam] = useState<ExamItem|null>(null);
   const [answers,setAnswers] = useState<Record<string,string>>({}), [form,setForm] = useState<Record<string,string>>({});
@@ -146,6 +147,8 @@ export default function App() {
   const filtered = useMemo(() => jobs.filter(j => [j.titulo,j.company_name,j.municipio,j.categoria].join(' ').toLowerCase().includes(search.toLowerCase()) && (!municipalityFilter || j.municipio===municipalityFilter) && (!categoryFilter || j.categoria===categoryFilter)),[jobs,search,municipalityFilter,categoryFilter]);
   const jobMunicipalities = useMemo(() => Array.from(new Set(jobs.map(j=>j.municipio || 'Angola'))),[jobs]);
   const jobCategories = useMemo(() => Array.from(new Set(jobs.map(j=>j.categoria || 'Outros'))),[jobs]);
+  const marketplaceCategories = useMemo(() => ['Todas',...Array.from(new Set(products.map(p=>p.categoria || 'Outros')))], [products]);
+  const filteredProducts = useMemo(() => products.filter(p => [p.titulo,p.descricao,p.categoria].join(' ').toLocaleLowerCase().includes(marketplaceSearch.trim().toLocaleLowerCase()) && (marketplaceCategory==='Todas' || (p.categoria || 'Outros')===marketplaceCategory)), [products,marketplaceSearch,marketplaceCategory]);
   const saveJob = async (item:JobItem) => { if(!user) return; try { const added = await api.toggleSavedJob(user.id,item.id); setSaved(old => added ? [...old,item.id] : old.filter(id=>id!==item.id)); setSavedJobItems(old=>added?[item,...old.filter(row=>row.id!==item.id)]:old.filter(row=>row.id!==item.id)); } catch(e) { fail(e); } };
   const rateCompany = async () => {
     if(!user || !job?.company_id || selectedCompany?.id===user.id || selectedCompany?.user_id===user.id) return;
@@ -322,9 +325,28 @@ export default function App() {
     if(!user || !form.productTitle?.trim() || !form.productDescription?.trim() || !form.productPrice?.trim()) return Alert.alert('Dados em falta','Preenche nome, descrição e preço.');
     const price = api.parseAngolanAmount(form.productPrice);
     if(!Number.isFinite(price) || price <= 0) return Alert.alert('Preço inválido','Indica um preço válido, superior a zero.');
-    setLoading(true); try { await api.createProduct(user.id,{title:form.productTitle,description:form.productDescription,price,category:form.productCategory || 'Outros',condition:form.productCondition || 'Novo',phone:form.productPhone || profile?.whatsapp || '',imageUrl:form.productImage || null}); setForm({}); await refresh(); setScreen('marketplace'); Alert.alert('Produto publicado','O produto foi publicado no Marketplace.'); }
-    catch(e) { fail(e,'Não foi possível publicar o produto.'); } finally { setLoading(false); }
+    setLoading(true);
+    try {
+      const payload={title:form.productTitle,description:form.productDescription,price,category:form.productCategory || 'Outros',condition:form.productCondition || 'Novo',phone:form.productPhone || profile?.whatsapp || '',imageUrl:form.productImage || null};
+      if(selectedProduct && selectedProduct.company_id===user.id) {
+        await api.updateMarketplaceProduct(user.id,selectedProduct.id,payload);
+        Alert.alert('Produto actualizado','As alterações foram guardadas.');
+      } else {
+        await api.createProduct(user.id,payload);
+        Alert.alert('Produto publicado','O produto foi publicado no Marketplace.');
+      }
+      setForm({}); setSelectedProduct(null); await refresh(); setScreen('marketplace');
+    } catch(e) { fail(e,'Não foi possível guardar o produto.'); } finally { setLoading(false); }
   };
+  const editProduct = (item:ProductItem) => {
+    setSelectedProduct(item);
+    setForm({productTitle:item.titulo,productDescription:item.descricao || '',productPrice:String(item.preco ?? ''),productCategory:item.categoria || 'Outros',productCondition:item.condicao || 'Novo',productPhone:item.whatsapp_contact || '',productImage:item.imagem_url || ''});
+    setScreen('create-product');
+  };
+  const removeProduct = (item:ProductItem) => Alert.alert('Remover produto','Esta acção remove o anúncio do Marketplace. Queres continuar?',[
+    {text:'Cancelar',style:'cancel'},
+    {text:'Remover',style:'destructive',onPress:async()=>{if(!user)return;setLoading(true);try{await api.deleteMarketplaceProduct(user.id,item.id);setProducts(old=>old.filter(p=>p.id!==item.id));setSelectedProduct(null);setScreen('marketplace');Alert.alert('Produto removido','O anúncio foi removido.');}catch(e){fail(e,'Não foi possível remover o produto.');}finally{setLoading(false);}}}
+  ]);
 
   const tabItems = [{id:'home',label:'Início',icon:'home-outline'},{id:'jobs',label:'Vagas',icon:'briefcase-outline'},{id:'community',label:'Comunidade',icon:'people-outline'},{id:'exams',label:'Exames',icon:'document-text-outline'},{id:'profile',label:'Perfil',icon:'person-outline'}] as const;
   const showTabs = ['home','jobs','community','exams','profile'].includes(screen);
