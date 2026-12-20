@@ -26,11 +26,6 @@
       "output": "static"
     },
     "icon": "./assets/icon.png",
-    "owner": "gabrielvdn",
-    "extra": {
-      "eas": {
-        "projectId": "1e805769-1512-44ed-8df7-297951de43f9"
-      }
-    }
+    "owner": "cunenevagas"
   }
 }
