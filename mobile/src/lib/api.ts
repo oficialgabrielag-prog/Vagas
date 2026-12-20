@@ -75,22 +75,7 @@ export function parseVaga(raw = ''): { meta: Record<string, unknown>; descriptio
   return { meta, description };
 }
 
-export async function getPublicMembers(): Promise<PublicMember[]> {
-  const { data, error } = await supabase.from('profiles')
-    .select('id,full_name,role,avatar_url,profession,headline,municipio,bio')
-    .order('created_at', { ascending: false }).limit(100);
-  if (error) throw error;
-  return (data || []).map((row: any) => ({
-    id: String(row.id),
-    full_name: row.full_name || 'Membro CuneneVagas',
-    role: row.role === 'empresa' ? 'empresa' : row.role === 'admin' ? 'admin' : 'candidato',
-    avatar_url: row.avatar_url || null,
-    profession: row.profession || null,
-    headline: row.headline || null,
-    municipio: row.municipio || null,
-    bio: row.bio || null,
-  }));
-}
+export async function getPublicMembers():Promise<PublicMember[]>{const {data,error}=await supabase.from('profiles').select('id,full_name,role,avatar_url,profession,headline,municipio,bio').order('created_at',{ascending:false}).limit(100);if(error)throw error;const ids=(data||[]).map((r:any)=>String(r.id));if(!ids.length)return [];const [{data:companies,error:ce},{data:settings,error:se}]=await Promise.all([supabase.from('companies').select('user_id,name,logo_url').in('user_id',ids),supabase.from('user_settings').select('user_id,profile_visibility').in('user_id',ids)]);if(ce)throw ce;if(se)throw se;const cm=new Map((companies||[]).map((c:any)=>[String(c.user_id),c])),vm=new Map((settings||[]).map((s:any)=>[String(s.user_id),s.profile_visibility]));return (data||[]).filter((r:any)=>vm.get(String(r.id))!=='private').map((r:any)=>{const c:any=cm.get(String(r.id));return {id:String(r.id),full_name:c?.name||r.full_name||'Membro CuneneVagas',role:c?'empresa':r.role==='empresa'?'empresa':r.role==='admin'?'admin':'candidato',avatar_url:c?.logo_url||r.avatar_url||null,profession:r.profession||null,headline:r.headline||null,municipio:r.municipio||null,bio:r.bio||null};});}
 
 export async function getFeaturedProducts() {
   const now = new Date().toISOString();
@@ -433,10 +418,15 @@ export async function markNotificationRead(id: string) {
 }
 
 export async function getCommunityPosts() {
-  const { data, error } = await supabase.from('community_posts').select('id,author_id,author_type,author_name,author_avatar,content,image_url,video_url,link_url,category,likes_count,comments_count,created_at,poll').order('created_at', { ascending: false }).limit(60);
-  if (error) throw error;
-  return data || [];
+  const {data,error}=await supabase.from('community_posts').select('id,author_id,author_type,author_name,author_avatar,content,image_url,video_url,link_url,category,likes_count,comments_count,created_at,poll,is_pinned,pinned_at').order('is_pinned',{ascending:false}).order('pinned_at',{ascending:false,nullsFirst:false}).order('created_at',{ascending:false}).limit(60);
+  if(error)throw error;const rows=data||[],ids=[...new Set(rows.filter((r:any)=>!r.author_avatar||!r.author_name).map((r:any)=>r.author_id).filter(Boolean))];if(!ids.length)return rows;
+  const [{data:profiles,error:pe},{data:companies,error:ce}]=await Promise.all([supabase.from('profiles').select('id,full_name,avatar_url').in('id',ids),supabase.from('companies').select('user_id,name,logo_url').in('user_id',ids)]);
+  if(pe)throw pe;if(ce)throw ce;const pm=new Map((profiles||[]).map((x:any)=>[String(x.id),x])),cm=new Map((companies||[]).map((x:any)=>[String(x.user_id),x]));
+  return rows.map((r:any)=>{const p:any=pm.get(String(r.author_id)),c:any=cm.get(String(r.author_id));return {...r,author_name:r.author_name||c?.name||p?.full_name||'Membro CuneneVagas',author_avatar:r.author_avatar||c?.logo_url||p?.avatar_url||null};});
 }
+export async function getPublicProfile(profileId:string,viewerId?:string){const {data,error}=await supabase.from('profiles').select('*').eq('id',profileId).maybeSingle();if(error)throw error;if(!data)return null;if(viewerId!==profileId){const {data:s,error:se}=await supabase.from('user_settings').select('profile_visibility').eq('user_id',profileId).maybeSingle();if(se)throw se;if(s?.profile_visibility==='private')return null;}const company=await getCompanyProfile(profileId);return {...data,role:company?'empresa':(data.role==='empresa'?'empresa':'candidato'),company};}
+export async function getPublicProfileContent(profileId:string){const [posts,jobs,products]=await Promise.all([supabase.from('community_posts').select('id,author_id,author_name,author_avatar,content,image_url,link_url,category,likes_count,comments_count,created_at,is_pinned,pinned_at').eq('author_id',profileId).order('is_pinned',{ascending:false}).order('created_at',{ascending:false}).limit(40),supabase.from('jobs').select('*').eq('company_id',profileId).eq('status','active').order('created_at',{ascending:false}).limit(40),supabase.from('marketplace').select('*').eq('company_id',profileId).eq('status','active').order('created_at',{ascending:false}).limit(60)]);for(const r of [posts,jobs,products])if(r.error)throw r.error;return {posts:posts.data||[],jobs:jobs.data||[],products:products.data||[]};}
+export async function recordProfileVisit(profileId:string){const {data,error}=await supabase.rpc('record_profile_visit',{p_profile_id:profileId});if(error)throw error;return Number(data||0);}
 
 export async function createCommunityPost(user: AppProfile, content: string, category: string, imageUrl?: string | null, linkUrl?: string | null) {
   const { error } = await supabase.from('community_posts').insert({
@@ -501,13 +491,7 @@ export async function togglePostLike(postId: string, userId: string): Promise<bo
   return true;
 }
 
-export async function getPostComments(postId: string) {
-  const { data, error } = await supabase.from('post_comments')
-    .select('id,post_id,author_id,author_name,content,created_at,parent_comment_id')
-    .eq('post_id', postId).order('created_at', { ascending: true }).limit(100);
-  if (error) throw error;
-  return data || [];
-}
+export async function getPostComments(postId:string){const {data,error}=await supabase.from('post_comments').select('id,post_id,author_id,author_name,content,created_at,parent_comment_id').eq('post_id',postId).order('created_at',{ascending:true}).limit(100);if(error)throw error;const rows=data||[],ids=[...new Set(rows.map((r:any)=>r.author_id).filter(Boolean))];if(!ids.length)return rows;const {data:profiles,error:pe}=await supabase.from('profiles').select('id,full_name,avatar_url').in('id',ids);if(pe)throw pe;const byId=new Map((profiles||[]).map((p:any)=>[String(p.id),p]));return rows.map((r:any)=>({...r,author_avatar:byId.get(String(r.author_id))?.avatar_url||null,author_name:r.author_name||byId.get(String(r.author_id))?.full_name||'Membro'}));}
 
 export async function addPostComment(postId: string, user: AppProfile, content: string) {
   const clean = content.trim();
@@ -715,13 +699,7 @@ export async function publishCompanyExam(examId: string, userId: string) {
   return data;
 }
 
-export async function getCompanyRatings(companyId: string) {
-  const { data, error } = await supabase.from('company_ratings')
-    .select('company_id,user_id,stars,comment,created_at').eq('company_id', companyId)
-    .order('created_at', { ascending: false }).limit(100);
-  if (error) throw error;
-  return data || [];
-}
+export async function getCompanyRatings(companyId:string){const {data,error}=await supabase.from('company_ratings').select('company_id,user_id,stars,comment,created_at').eq('company_id',companyId).order('created_at',{ascending:false}).limit(100);if(error)throw error;const rows=data||[],ids=[...new Set(rows.map((r:any)=>r.user_id).filter(Boolean))];if(!ids.length)return rows;const {data:profiles,error:pe}=await supabase.from('profiles').select('id,full_name,avatar_url').in('id',ids);if(pe)throw pe;const byId=new Map((profiles||[]).map((p:any)=>[String(p.id),p]));return rows.map((r:any)=>({...r,reviewer:byId.get(String(r.user_id))||null}));}
 
 export async function saveCompanyRating(companyId: string, userId: string, stars: number, comment: string) {
   if (!Number.isInteger(stars) || stars < 1 || stars > 5) throw new Error('Selecciona uma classificação entre 1 e 5 estrelas.');
@@ -743,3 +721,5 @@ export async function trackMarketplaceInteraction(productId: string, userId: str
   });
   if (error) throw error;
 }
+
+export async function setCommunityPostPinned(postId:string,pinned:boolean){const {data,error}=await supabase.rpc('admin_set_community_post_pinned',{p_post_id:postId,p_pinned:pinned});if(error)throw error;if(data!==true)throw new Error('Publicação não encontrada ou não actualizada.');}
