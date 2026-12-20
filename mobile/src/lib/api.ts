@@ -223,7 +223,7 @@ export async function isCuneneAdmin(): Promise<boolean> {
 
 export async function getCompaniesDirectory() {
   const { data, error } = await supabase.from('companies')
-    .select('id,user_id,name,industry,setor,municipality,logo_url,cover_url,slogan,website,business_type,business_category')
+    .select('id,user_id,name,industry,setor,municipality,logo_url,cover_url,slogan,website,business_type,business_category,descricao,nif,address,email,phone,whatsapp,services')
     .order('created_at', { ascending: false }).limit(200);
   if (error) throw error;
   return (data || []).map((row: any) => ({
