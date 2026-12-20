@@ -356,7 +356,7 @@ export default function App() {
     if(!profile || !form.post?.trim()) return Alert.alert('Publicação vazia','Escreve alguma coisa antes de publicar.');
     const company=isCompanyMode?(ownCompanyProfile||await api.getCompanyProfile(user.id)):null;
     if(isCompanyMode&&!company)return Alert.alert('Perfil empresarial necessário','Configura primeiro o perfil da empresa.');
-    const authorProfile={...profile,full_name:isCompanyMode?(company.name||profile.full_name):profile.full_name,avatar_url:isCompanyMode?(company.logo_url||profile.avatar_url):profile.avatar_url,role:isCompanyMode?'empresa':'candidato'};
+    const authorProfile: AppProfile = {...profile,full_name:isCompanyMode?(company.name||profile.full_name):profile.full_name,avatar_url:isCompanyMode?(company.logo_url||profile.avatar_url):profile.avatar_url,role:isCompanyMode?'empresa':'candidato'};
     setLoading(true); try { await api.createCommunityPost(authorProfile,form.post,form.postCategory || 'Geral',form.postImage || null,form.postLink || null); setForm({}); setPosts(await api.getCommunityPosts()); }
     catch(e) { fail(e,'Não foi possível publicar.'); } finally { setLoading(false); }
   };
