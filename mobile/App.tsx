@@ -259,7 +259,7 @@ export default function App() {
     catch(e) { fail(e,'Não foi possível enviar a candidatura.'); } finally { setLoading(false); }
   };
   const startExam = async (item:ExamItem) => {
-    setLoading(true); try { const attempt = await api.startExam(item.id); const started = Date.parse(attempt?.started_at || ''); const startTime=Number.isFinite(started) ? started : Date.now(); autoSubmitRef.current=false; setExamStartedAt(startTime); setExamRemaining(Math.max(0,startTime+item.duration_minutes*60000-Date.now())); setExam(item); setAnswers({}); setScreen('exam-detail'); } catch(e) { fail(e,'Não foi possível iniciar o exame.'); } finally { setLoading(false); }
+    setLoading(true); try { const attempt = await api.startExam(item.id); const started = Date.parse(attempt?.started_at || ''); const startTime=Number.isFinite(started) ? started : Date.now(); autoSubmitRef.current=false; setExamStartedAt(startTime); setExamRemaining(Math.max(0,startTime+item.duration_minutes*60000-Date.now())); setExam(item); setAnswers(attempt?.answers && typeof attempt.answers==='object' ? attempt.answers as Record<string,string> : {}); setScreen('exam-detail'); } catch(e) { fail(e,'Não foi possível iniciar o exame.'); } finally { setLoading(false); }
   };
   const submitExam = async () => {
     if(!exam) return;
