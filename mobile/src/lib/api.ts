@@ -62,7 +62,7 @@ export type PublicMember = {
 };
 
 export function parseVaga(raw = ''): { meta: Record<string, unknown>; description: string } {
-  const marker = /<!--META:([\\s\\S]*?)-->/;
+  const marker = /<!--META:([\s\S]*?)-->/;
   const match = raw.match(marker);
   let meta: Record<string, unknown> = {};
   if (match) {
@@ -71,7 +71,7 @@ export function parseVaga(raw = ''): { meta: Record<string, unknown>; descriptio
       if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) meta = parsed as Record<string, unknown>;
     } catch { /* metadata inválida não deve impedir a apresentação da vaga */ }
   }
-  const description = raw.replace(marker, '').replace(/<!--META:[\\s\\S]*$/, '').trim();
+  const description = raw.replace(marker, '').replace(/<!--META:[\s\S]*$/, '').trim();
   return { meta, description };
 }
 
