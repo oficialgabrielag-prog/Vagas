@@ -77,7 +77,7 @@ export function parseVaga(raw = ''): { meta: Record<string, unknown>; descriptio
 
 export async function getPublicMembers():Promise<PublicMember[]>{const [{data,error},{data:visibleIds,error:visibilityError}]=await Promise.all([supabase.from('profiles').select('id,full_name,role,avatar_url,profession,headline,municipio,bio').order('created_at',{ascending:false}).limit(100),supabase.rpc('get_public_profile_ids')]);if(error)throw error;if(visibilityError)throw visibilityError;const ids=(data||[]).map((r:any)=>String(r.id));if(!ids.length)return [];const visible=new Set((visibleIds||[]).map(String));const {data:companies,error:ce}=await supabase.from('companies').select('user_id,name,logo_url').in('user_id',ids);if(ce)throw ce;const cm=new Map((companies||[]).map((c:any)=>[String(c.user_id),c]));return (data||[]).filter((r:any)=>visible.has(String(r.id))).map((r:any)=>{const c:any=cm.get(String(r.id));return {id:String(r.id),full_name:c?.name||r.full_name||'Membro CuneneVagas',role:c?'empresa':r.role==='empresa'?'empresa':r.role==='admin'?'admin':'candidato',avatar_url:c?.logo_url||r.avatar_url||null,profession:r.profession||null,headline:r.headline||null,municipio:r.municipio||null,bio:r.bio||null};});}
 
-export async function getFeaturedCompanies(){const {data,error}=await supabase.from('companies').select('id,user_id,name,industry,business_type,business_category,municipality,logo_url,cover_url,is_featured,featured_at').eq('is_featured',true).order('featured_at',{ascending:false}).limit(20);if(error)throw error;return data||[];}
+export async function getFeaturedCompanies(){const {data,error}=await supabase.from('companies').select('id,user_id,name,industry,business_type,business_category,municipality,logo_url,cover_url,is_featured,featured_at').eq('is_featured',true).eq('approval_status','approved').or('featured_until.is.null,featured_until.gt.'+new Date().toISOString()).order('featured_at',{ascending:false}).limit(20);if(error)throw error;return data||[];}
 export async function setCompanyFeatured(companyId:string,featured:boolean){const {data,error}=await supabase.rpc('admin_set_company_featured',{p_company_id:companyId,p_featured:featured});if(error)throw error;if(data!==true)throw new Error('Empresa não encontrada ou não actualizada.');}
 
 export async function getFeaturedProducts() {
@@ -131,7 +131,7 @@ export async function saveProfile(userId: string, values: Partial<AppProfile> & 
 }
 
 export async function getJobs(): Promise<JobItem[]> {
-  const { data, error } = await supabase.from('jobs').select('*').eq('status', 'active').order('created_at', { ascending: false }).limit(100);
+  const { data, error } = await supabase.from('jobs').select('*').eq('status', 'active').eq('approval_status','approved').order('created_at', { ascending: false }).limit(100);
   if (error) throw error;
   const rows = data || [];
   const companyIds = [...new Set(rows.map((r: any) => r.company_id).filter(Boolean))];
@@ -212,7 +212,7 @@ export async function isCuneneAdmin(): Promise<boolean> {
 export async function getCompaniesDirectory() {
   const { data, error } = await supabase.from('companies')
     .select('id,user_id,name,industry,setor,municipality,logo_url,cover_url,slogan,website,business_type,business_category,descricao,nif,address,email,phone,whatsapp,services')
-    .order('created_at', { ascending: false }).limit(200);
+    .eq('approval_status','approved').order('created_at', { ascending: false }).limit(200);
   if (error) throw error;
   return (data || []).map((row: any) => ({
     ...row, business_type: row.business_type === 'loja' ? 'loja' : 'empresa',
@@ -274,7 +274,7 @@ export async function createProduct(userId: string, input: { title: string; desc
     condicao: input.condition,
     whatsapp_contact: input.phone.trim(),
     imagem_url: input.imageUrl || null,
-    status: 'active',
+    status: 'active', approval_status: 'pending_review', approval_requested_at: new Date().toISOString(),
     stock: 1,
     minimum_order_quantity: Math.max(1, Math.floor(input.minimumOrderQuantity || 1)),
     wholesale_price: input.wholesalePrice || null,
@@ -313,7 +313,7 @@ export async function deleteMarketplaceProduct(userId: string, productId: string
 }
 
 export async function getPublishedExams(): Promise<ExamItem[]> {
-  const { data, error } = await supabase.from('recruitment_exams').select('id,title,description,duration_minutes,passing_score,max_attempts,job_id,exam_scope').eq('status', 'published').order('created_at', { ascending: false });
+  const { data, error } = await supabase.from('recruitment_exams').select('id,title,description,duration_minutes,passing_score,max_attempts,job_id,exam_scope').eq('status', 'published').eq('approval_status','approved').order('created_at', { ascending: false });
   if (error) throw error;
   const exams = data || [];
   if (!exams.length) return [];
@@ -371,6 +371,8 @@ export async function createCompany(userId: string, profile: AppProfile, input: 
     website: input.website?.trim() || null, address: input.address?.trim() || null,
     slogan: input.slogan?.trim() || null, services: input.services || [],
     logo_url: input.logo_url || null, cover_url: input.cover_url || null,
+    business_type: input.business_type || 'empresa', business_category: input.business_category?.trim() || null,
+    approval_status: 'pending_review', approval_requested_at: new Date().toISOString(),
   }, { onConflict: 'id' });
   if (error) throw error;
   // A criação da empresa não altera o tipo original da conta. O modo activo
@@ -404,7 +406,7 @@ export async function createJob(userId: string, input: { title: string; descript
     requisitos: input.requirements.trim(),
     whatsapp_contato: input.whatsapp.trim(),
     company_name: input.companyName.trim(),
-    status: 'active',
+    status: 'active', approval_status: 'pending_review', approval_requested_at: new Date().toISOString(),
   });
   if (error) throw error;
 }
@@ -696,7 +698,7 @@ export async function reviewCompanyExamAttempt(attemptId: string, manualScores: 
 export async function publishCompanyExam(examId: string, userId: string) {
   const companyId = await resolveCompanyId(userId);
   const { data, error } = await supabase.from('recruitment_exams')
-    .update({ status: 'published', updated_at: new Date().toISOString() })
+    .update({ approval_status: 'pending_review', approval_requested_at: new Date().toISOString(), updated_at: new Date().toISOString() })
     .eq('id', examId).eq('company_id', companyId).select('id,status').single();
   if (error) throw error;
   return data;
@@ -726,3 +728,17 @@ export async function trackMarketplaceInteraction(productId: string, userId: str
 }
 
 export async function setCommunityPostPinned(postId:string,pinned:boolean){const {data,error}=await supabase.rpc('admin_set_community_post_pinned',{p_post_id:postId,p_pinned:pinned});if(error)throw error;if(data!==true)throw new Error('Publicação não encontrada ou não actualizada.');}
+
+
+export async function reviewPlatformContent(entityType:'company'|'job'|'product'|'exam',entityId:string,approve:boolean,note?:string){
+  const {data,error}=await supabase.rpc('admin_review_platform_content',{p_entity_type:entityType,p_entity_id:entityId,p_approve:approve,p_admin_note:note||null});
+  if(error)throw error;return data;
+}
+export async function setContentPinned(entityType:'company'|'job'|'product'|'post',entityId:string,pinned:boolean,durationDays=30){
+  const {data,error}=await supabase.rpc('admin_set_content_pin',{p_entity_type:entityType,p_entity_id:entityId,p_pinned:pinned,p_duration_days:durationDays});
+  if(error)throw error;if(data!==true)throw new Error('Conteúdo não encontrado ou não actualizado.');
+}
+export async function sendBroadcastNotification(title:string,message:string){
+  const {data,error}=await supabase.rpc('admin_send_broadcast_notification',{p_title:title,p_message:message});
+  if(error)throw error;return Number(data||0);
+}
