@@ -1,12 +1,22 @@
 # CuneneVagas Android
 
+> **Expo SDK 59 beta** — esta branch está em migração e validação. O SDK 59 ainda é beta; não tratar o APK como versão de produção até concluir os testes Android.
+
 Aplicação nativa Android construída com Expo, React Native e TypeScript. O site continua dedicado à consulta de vagas e informação; as operações avançadas ficam na aplicação.
+
+## Requisitos
+
+- Node.js `>=22.13.0` (requisito do Expo SDK 59).
+- Expo SDK `~59.0.5`, React Native `0.89.1` e React `19.3.0`.
 
 ## Configuração
 
 ```bash
 cd mobile
 npm install
+npx expo install --check
+npx expo-doctor
+npm run typecheck
 cp .env.example .env
 ```
 
@@ -22,7 +32,7 @@ npx expo start
 
 ## Android
 
-O perfil EAS `preview` está configurado para APK e `production` para Android App Bundle. Nenhuma compilação é iniciada automaticamente.
+O perfil EAS `preview` está configurado para APK e `production` para Android App Bundle. Para esta migração, validar primeiro com `npx expo install --check`, `npx expo-doctor` e `npm run typecheck`. A compilação APK só deve ser iniciada depois de resolver todos os avisos e executar testes funcionais no Android. Nenhuma compilação é iniciada automaticamente.
 
 ## Integração
 
