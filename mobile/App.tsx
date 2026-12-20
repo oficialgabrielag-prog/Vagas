@@ -345,7 +345,7 @@ export default function App() {
 
   const post = async () => {
     if(!profile || !form.post?.trim()) return Alert.alert('Publicação vazia','Escreve alguma coisa antes de publicar.');
-    const authorProfile = {...profile, role: userSettings?.active_mode === 'empresa' ? 'empresa' : profile.role};
+    const authorProfile = {...profile, role: userSettings?.active_mode === 'empresa' ? 'empresa' : 'candidato'};
     setLoading(true); try { await api.createCommunityPost(authorProfile,form.post,form.postCategory || 'Geral',form.postImage || null,form.postLink || null); setForm({}); setPosts(await api.getCommunityPosts()); }
     catch(e) { fail(e,'Não foi possível publicar.'); } finally { setLoading(false); }
   };
