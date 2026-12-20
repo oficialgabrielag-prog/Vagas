@@ -9,13 +9,26 @@ async function upload(asset: UploadAsset, resource: 'image' | 'auto', folder: st
   const name = asset.name || asset.uri.split('/').pop() || (resource === 'image' ? 'imagem.jpg' : 'curriculo.pdf');
   const mime = asset.mimeType || asset.type || (name.toLowerCase().endsWith('.pdf') ? 'application/pdf' : resource === 'image' ? 'image/jpeg' : 'application/octet-stream');
   const body = new FormData();
-  body.append('file', { uri: asset.uri, name, type: mime } as any);
-  body.append('upload_preset', UPLOAD_PRESET);
-  body.append('folder', folder);
-  const response = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/${resource}/upload`, { method: 'POST', body });
-  const result = await response.json().catch(() => ({}));
-  if (!response.ok || !result.secure_url) throw new Error(result?.error?.message || 'O envio para o Cloudinary falhou. Verifica a ligação e tenta novamente.');
-  return { url: result.secure_url, name };
+  const endpoint = `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/${resource}/upload`;
+  const send = async (includeFolder: boolean) => {
+    const payload = new FormData();
+    payload.append('file', { uri: asset.uri, name, type: mime } as any);
+    payload.append('upload_preset', UPLOAD_PRESET);
+    if (includeFolder) payload.append('folder', folder);
+    const response = await fetch(endpoint, { method: 'POST', body: payload });
+    const result = await response.json().catch(() => ({}));
+    return { response, result };
+  };
+  let attempt = await send(true);
+  const cloudinaryMessage = String(attempt.result?.error?.message || '');
+  if ((!attempt.response.ok || !attempt.result?.secure_url) && /folder|preset.*locked|not allowed.*parameter|unknown parameter/i.test(cloudinaryMessage)) {
+    attempt = await send(false);
+  }
+  if (!attempt.response.ok || !attempt.result?.secure_url) {
+    const message = attempt.result?.error?.message || `HTTP ${attempt.response.status}`;
+    throw new Error(`Cloudinary recusou o ficheiro (${message}). Confirma se o preset ${UPLOAD_PRESET} permite uploads unsigned de imagens.`);
+  }
+  return { url: attempt.result.secure_url, name };
 }
 
 export async function uploadImage(asset: UploadAsset, folder: 'avatars' | 'community' | 'marketplace' | 'payments' | 'company') {
